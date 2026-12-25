@@ -12,3 +12,4 @@ Cannot be tested here: a real phone, sound.
 - `DIST=dist-you tools/slot.sh node tools/menutest.cjs shots/you/w_`: opens the page as a player does, main menu, winding the clock, opening again at another hour.
 - Speed of the simulation: `node tools/bench.mjs . .6` (processor time a tick, steadier than the wall clock; its fingerprint tells whether a change kept the results identical), `tools/prof.sh .5` (which functions).
 - Whole days: `tools/slot.sh node tools/landside/day.mjs . 24 360 7` (six minutes): who stands long, and what is at the root of it.
+- `node tools/memtest.cjs dist-you`: script memory and triangles in six views. `node tools/bench.mjs`: milliseconds a tick (goal 1). `node tools/visit.cjs`: the page as a visitor uses it.

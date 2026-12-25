@@ -4,16 +4,21 @@ import { Stage } from './render.js'; import { U } from './kit.js'; import { Rig 
 export const Q = new URLSearchParams(location.search), TEST = Q.has('test'), wait = ms => new Promise(r => setTimeout(r, ms));
 const DEG = Math.PI / 180, cl = (v, a, b) => Math.max(a, Math.min(b, v));
 export async function createEngine({ canvas, seed = 7, onProgress = () => { } }) {
-  const E = { THREE, U, speed: 1, paused: false, time: 0, onTap: null, onUser: null, before: null, after: null, camera: null /* a game sets its own camera: return true when it did */, has: {}, view: {}, blur: false, dof: null, sel: null, follow: null }; window.G = E;
+  const E = { THREE, U, speed: 1, rate: 1 /* the speed really reached */, paused: false, time: 0, onTap: null, onUser: null, before: null, after: null, camera: null /* a game sets its own camera: return true when it did */, has: {}, view: {}, blur: false, dof: null, sel: null, follow: null }; window.G = E;
   const prog = async (p, t) => { onProgress(p, t); await wait(TEST ? 0 : 16); }; await prog(4, 'Filling the harbour');
   const mob = matchMedia('(pointer:coarse)').matches, S = E.S = new Stage(canvas, { dpr: Q.has('dpr') ? +Q.get('dpr') : mob ? 1.8 : 1.6, shadow: TEST ? 2048 : mob ? 2560 : 4096 });
   await prog(8, 'Calling the shift'); const sim = E.sim = createSim({ seed, day: +(Q.get('day') ?? 1), minute: +(Q.get('t') ?? 450) }); if (Q.has('run')) sim.advance(+Q.get('run')); // ?run=600 lets it run for so many seconds first
   const rig = E.rig = new Rig(S.cam, canvas);
   for (const [k, [name, words, mod]] of parts.entries()) { await prog(12 + 76 * k / parts.length, words); const t = performance.now(); try { const v = mod.create(E); E.view[name] = v; if (v.group) S.scene.add(v.group); v.ms = Math.round(performance.now() - t); } catch (e) { console.error('view ' + name, e); } }
   await prog(90, 'Waking the crews'); const crowd = E.crowd = new Crowd(S.scene, sim.agents.MAX); new ResizeObserver(() => S.resize()).observe(canvas);
+  // big standing geometry lives on the graphics card only: its copy in script memory is let go after the upload (over 200 MB). Whoever needs the numbers later sets geometry.userData.keep.
+  // If the browser takes the graphics card away (long time in the background) there is nothing left to send again: the page opens anew.
+  const drop = function () { this.array = GONE; }, GONE = new Float32Array(0), big = q => q.isBufferAttribute && !q.isInstancedBufferAttribute && q.usage == THREE.StaticDrawUsage && q.version == 0 && q.array.byteLength > 6e4;
+  for (const k of ['port', 'hub', 'world']) E.view[k]?.group?.traverse(o => { const g = o.geometry; if (!o.isMesh || o.isInstancedMesh || !g || g.userData.keep || !g.attributes.position) return; if (!g.boundingSphere) g.computeBoundingSphere(); for (const q of [...Object.values(g.attributes), g.index]) if (q && big(q)) q.onUpload(drop); });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); E.lost = true; S.r.setAnimationLoop(null); }); canvas.addEventListener('webglcontextrestored', () => location.reload());
   let slow = 0, fast = 0; function adapt(dt) { if (dt > .024) { slow++; fast = 0; } else { fast++; slow = Math.max(0, slow - .5); } if (slow > 50 && S.q.dpr > 1) { S.q.dpr = Math.max(1, S.q.dpr - .2); slow = 0; S.resize(); } else if (slow > 90 && S.q.ao) { S.q.ao = false; slow = 0; } if (dt < .0125 && fast > 700 && S.q.dpr < Math.min(devicePixelRatio, 2)) { S.q.dpr += .15; fast = 0; S.resize(); } }
   // the simulation may use at most 14 ms of a frame: at high speed on a slow phone time runs a little slower, but the picture stays smooth
-  function advance(dt) { if (E.paused) return; let r = Math.min(dt, .05) * E.speed; const t0 = performance.now(); while (r > 0) { const h = Math.min(r, .2); sim.advance(h); r -= h; if (!TEST && performance.now() - t0 > 14) break; } }
+  function advance(dt) { if (E.paused) return; let r = Math.min(dt, .05) * E.speed; const want = r, t0 = performance.now(); while (r > 0) { const h = Math.min(r, .2); sim.advance(h); r -= h; if (!TEST && performance.now() - t0 > 14) break; } if (want > 0) E.rate += ((want - Math.max(0, r)) / want * E.speed - E.rate) * Math.min(1, dt * 2); }
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v3 = new THREE.Vector3(); E.aim = (x, y) => (rc.setFromCamera(v2.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), S.cam), rc);
   E.ground = (x, y, h = 0) => { const r = E.aim(x, y).ray, k = (h - r.origin.y) / r.direction.y; return k > 0 ? { x: r.origin.x + r.direction.x * k, z: r.origin.z + r.direction.z * k } : null; };
   E.project = (x, y, z) => { v3.set(x, y, z).project(S.cam); return { x: (v3.x + 1) / 2 * innerWidth, y: (1 - v3.y) / 2 * innerHeight, front: v3.z < 1 }; };

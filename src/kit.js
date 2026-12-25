@@ -113,7 +113,8 @@ export class Builder {
   bar(mt, a, b, w, h = w) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B); const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(A, B, Math.abs(B.y - A.y) > L * .99 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0))); return this.geo(mt, cached('b1,1,1', () => new THREE.BoxGeometry(1, 1, 1)), new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5), q, new THREE.Vector3(w, h, L))); }
   // grid surface f(u,v)->[x,y,z], smooth normals
   surf(mt, f, nu, nv) { const g = new THREE.PlaneGeometry(1, 1, nu, nv), p = g.attributes.position; let i = 0; for (let v = 0; v <= nv; v++) for (let u = 0; u <= nu; u++, i++) p.setXYZ(i, ...f(u / nu, v / nv)); g.computeVertexNormals(); return this.geo(mt, g); }
-  build() { return { opaque: this.o.geo(), glass: this.g.geo(), tris: (this.o.i.length + this.g.i.length) / 3 }; }
+  // a builder is used up by build(): its big work arrays are let go, whoever still holds it holds nothing
+  build() { const tris = (this.o.i.length + this.g.i.length) / 3, r = { opaque: this.o.geo(), glass: this.g.geo(), tris }; this.o = new Sink(); this.g = new Sink(); return r; }
 }
 // TEXT: one canvas atlas per Signs instance. place() adds a lettered quad (local +z is the readable face)
 export class Signs {
