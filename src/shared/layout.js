@@ -79,6 +79,9 @@ R('H4', 'TOWN', { v: 14, kind: 'public' }); R('H4', 'MWAY', { v: 17, kind: 'publ
 // staff car park bays: nose at x, zn, pointing to dir (-1 north, 1 south); aisle = z of the lane that serves it. Bus stops: lay-bys at the kerb side of the lane
 export const CARPARK = [-104, -87, -79, -62].flatMap((zn, r) => Array.from({ length: 15 }, (_, i) => ({ id: r * 15 + i, x: 356 + i * 2.6, zn: zn + (r % 2 ? -.4 : .4), dir: r % 2 ? 1 : -1, aisle: r < 2 ? -95.5 : -70.5 })));
 export const STOPS = [{ id: 'Port gate', to: 'COAST', road: 'H3>H2', x: 403.8, z: -232 }, { id: 'Parcel hub', to: 'TOWN', road: 'H3>H4', x: 416.2, z: -384 }, { id: 'Quay road', to: 'COAST', road: 'H0>COAST', x: 470, z: -54.4 }, { id: 'Quay road', to: 'TOWN', road: 'COAST>H0', x: 500, z: -68 }];
+// where a crew bus of any length can halt beside quay lane 3, between the lane and the crane rail: x, z = front of the halted bus (bow west), from = x in lane 3 where it leaves the lane, back = x in lane 3 where it is on the road again.
+// The way in, as [part of the distance from x to `from`, z]: with less than this the tail of the long bus stays in the lane
+export const BUSBAYS = [16, -16, -66, -114, -196, -246, -296].map(x => ({ x, z: -31, lane: 3, from: x + 32, back: x - 15 })), BUSWAY = [[.81, -28], [.63, -30.2], [.44, -31.2], [.22, -31.1]];
 export const PORTALS = ['TOWN', 'MWAY', 'COAST'];
 // hub, trailer side: in from H2, east along the trailer park, back west along the dock apron
 J('S0', 451, GATE.inZ, 9, 9); J('S1', 451, -122, 9, 8); J('S2', 690, -122, 9, 8); J('S3', 690, -176, 9, 8);
