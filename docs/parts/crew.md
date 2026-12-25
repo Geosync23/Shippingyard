@@ -31,7 +31,7 @@ Everything outside a person's routine comes as `s.call = {run}` (`gangs.give`): 
 - Twistlock hands: a few samples in a hundred lie inside a trailer that is still turning.
 - `repair()` works on foot or by bus; no service truck yet. `plug()` does nothing.
 - Landside may `lend(id)` a clerk or officer and must `back(id)`; if it only poses the person, his own routine argues with it.
-- Not seen yet: sound; a real phone.
+- Seen by day and night, near, middle, upright 412x915. From 250 m people are only dots. Mooring was tested by numbers (lines made fast), not looked at.
 
 ## Mistakes worth remembering
 - A person who stands still on a road keeps his entry in `traffic.blockers` and closes the road: `offRoad` at the end of every walk, on boarding, riding, dropping.

@@ -7,10 +7,10 @@ Status: [ ] open · [~] in work · [x] done and looked at
 | lead | `layout.js`, `shipplans.js`, `core.js`, `engine.js`, `kit.js`, `render.js`, docs | contracts, looking at everything, publishing |
 | terminal | `src/sim/terminal/*`, `src/sim/boxes.js` | [~] ship calls, stowage, quay cranes, tractors, yard planning, yard cranes, empties, reefers, performance figures: run; long test with all parts open |
 | landside | `src/sim/traffic.js`, `src/sim/landside/*` | [ ] smooth traffic, gate, road trucks, customs, trains and rail gantry, public traffic |
-| harbour | `src/sim/harbour/*`, `src/view/{water,ships,boats}.js` | [x] pilots, tugs, mooring, other boats; the water; ship and boat models · [ ] departure, hose, ladder, rain and fog not looked at yet |
+| harbour | `src/sim/harbour/*`, `src/view/{water,ships,boats}.js` | [x] pilots, tugs, mooring, other boats; the water; ship and boat models · [ ] cover in the spreader, tugs still brush each other |
 | cranes | `src/view/{cranes,boxes}.js` | [~] all cranes and containers, close up and by the thousand: both drawn; still to check against real motion |
 | vehicles | `src/view/{vehicles,trains}.js` | [ ] tractors, trucks, vans, handlers, forklifts, cars, trains |
-| crew | `src/sim/{people,nav}.js`, `src/sim/crew/*`, `src/people.js`, `src/people/*` | [ ] shifts, gangs, breaks; work clothes and work movements |
+| crew | `src/sim/{people,nav}.js`, `src/sim/crew/*`, `src/people.js`, `src/people/*` | [x] shifts, gangs, breaks; work clothes and work movements |
 | portside (now hubview) | `src/shared/portplan.js`, `src/view/port/*` | [x] paving, markings, quay edge, masts, gate · [~] operations building, workshop, customs (stand, by day) · [ ] small life, night and rain, deeper interiors |
 | world | `src/view/world/*` | [x] town edge, hills, breakwater, lighthouse, marina, cruise quay, roads, plants, birds, weather |
 | hubsim | `src/shared/hubplan.js`, `src/sim/hub/*` | [x] (runs; notes: docs/parts/hubsim.md) receiving, belts, sorter, small sort, vans, trailers, shifts |
