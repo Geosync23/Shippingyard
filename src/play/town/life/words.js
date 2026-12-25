@@ -1,0 +1,5 @@
+// small helpers for the words of the day
+import { DISHES as ALL } from '../../../sim/town/needs.js';
+let memo = null; export const DISHES = N => memo ||= ALL.filter(d => d[1].includes('d') && d[3] >= .55).map(d => ({ name: d[0], min: d[2], fill: d[3], need: d[4] })).filter(d => d.need.every(a => a.split('|').some(id => N.item(id))));
+// what one can bring up in a talk, by what it belongs to
+export const TOPIC = { read: 'The book with the page missing', cook: 'How long an onion really takes', bake: 'Why bread sulks when it rains', plants: 'The plant that has moved to the light', music: 'The song from the bus', listen: 'A record with a scratch in the best part', paint: 'The colour of the harbour at six', knit: 'A scarf that never ended', games: 'The game of cards that lasted a week', fix: 'The clock with two screws left over', sport: 'Running along the water before breakfast', photo: 'The gull with the bad character', coffee: 'Where the coffee is worst', nice: 'The chair that stands wrong' };
