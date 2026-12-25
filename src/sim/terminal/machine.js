@@ -6,14 +6,16 @@ export const H = u => u.lidOf ? LID.H : boxH(u.type);
 const SPEED = { sts: { hl: 1.75, he: 2.9, ha: 1.2, tv: 4.2, ta: .95, gv: 1.15, ga: .22, rope: STS.railY - 2 }, rtg: { hl: .95, he: 1.45, ha: .8, tv: 1.9, ta: .6, gv: 2.7, ga: .42, rope: RTG.girderY },
   mhc: { hl: 1.7, he: 2.6, ha: 1, sv: .2, sa: .055, rv: 1.6, ra: .5, gv: .7, ga: .15, rope: MHC.pivotY + 24 } };
 const HALF = 1.3; // half width of a box plus a little air
-export function makeCrane(o) { const c = { x: 0, z: 0, ry: 0, trolley: 0, hoist: 12, boom: 0, spread: 1, sway: 0, slew: 0, radius: 16, flip: 0, locked: 0, load: null, lid: false, op: null, state: 'idle', phase: 'wait', fault: null, moves: 0, cycle: 0, avg: 0, queue: [], next: [], tilt: 0,
+export function makeCrane(o) { const c = { x: 0, z: 0, ry: 0, trolley: 0, hoist: 12, boom: 0, spread: 1, sway: 0, slew: 0, radius: 16, flip: 0, locked: 0, quiet: false, load: null, lid: false, op: null, state: 'idle', phase: 'wait', fault: null, moves: 0, cycle: 0, avg: 0, queue: [], next: [], tilt: 0,
     vx: 0, vt: 0, vh: 0, vs: 0, vr: 0, sv: 0, tx: 0, tz: 0, ty: 12, tb: 0, tspread: 1, ts: 0, tr: 16, obs: [], safe: 14, at: true, ox: 0, oz: 0, tox: 0, stop: false, ...o };
   c.S = SPEED[c.kind]; c.tx = c.x; c.tz = c.trolley; c.ty = c.hoist; c.ts = c.slew; c.tr = c.radius; c.tb = c.boom; snap(c); return c; }
 function snap(c) { c.px = c.x; c.pz = c.z; c.ptrolley = c.trolley; c.phoist = c.hoist; c.pboom = c.boom; c.psway = c.sway; c.pslew = c.slew; c.pradius = c.radius; c.pspread = c.spread; }
 let P = 0, V = 0; // result of ax()
 function ax(p, v, t, max, acc, dt) { const d = t - p, a = Math.abs(d); if (a < .012 && Math.abs(v) < .12) { P = t; V = 0; return; } const w = Math.min(max, Math.sqrt(1.7 * acc * a), a / dt) * Math.sign(d); let dv = w - v; const m = acc * dt * (Math.abs(w) < Math.abs(v) ? 1.6 : 1); if (dv > m) dv = m; else if (dv < -m) dv = -m; V = v + dv; P = p + V * dt; if ((t - P) * d < 0 && Math.abs(V) < .5) { P = t; V = 0; } }
 const over = (c, a, b, hw) => { let m = .1; const lo = Math.min(a, b) - hw, hi = Math.max(a, b) + hw; for (const o of c.obs) if (o.b > lo && o.a < hi && o.top > m) m = o.top; return m; };
-export function step(c, dt) { snap(c); if (c.yf) c.ty = c.yf(); const S = c.S, stop = c.stop, u = c.load, bot = u ? H(u) : 0, hw = u?.lidOf ? u.w / 2 : HALF;
+// nothing to do and nothing swinging: a crane at rest costs nothing until somebody gives it a goal
+const rest = c => c.at && !c.load && !c.yf && c.vx === 0 && c.vh === 0 && c.hoist === c.ty && c.x === c.tx && c.boom === c.tb && c.spread === c.tspread && c.sway < .001 && c.sway > -.001 && c.sv < .001 && c.sv > -.001 && Math.abs(c.ox - c.tox) < .002 && Math.abs(c.oz) < .002 && (c.kind == 'mhc' ? c.slew === c.ts && c.radius === c.tr && c.vs === 0 && c.vr === 0 : c.trolley === c.tz && c.vt === 0);
+export function step(c, dt) { if (rest(c)) { if (!c.quiet) { snap(c); c.quiet = true; } return; } c.quiet = false; snap(c); if (c.yf) c.ty = c.yf(); const S = c.S, stop = c.stop, u = c.load, bot = u ? H(u) : 0, hw = u?.lidOf ? u.w / 2 : HALF;
   if (c.boom != c.tb && !stop) { const d = Math.sign(c.tb - c.boom) * dt / 34; c.boom = Math.abs(c.tb - c.boom) < Math.abs(d) ? c.tb : c.boom + d; }
   if (c.spread != c.tspread) { const d = Math.sign(c.tspread - c.spread) * dt / 5; c.spread = Math.abs(c.tspread - c.spread) < Math.abs(d) ? c.tspread : c.spread + d; }
   // gantry: only with the load high up

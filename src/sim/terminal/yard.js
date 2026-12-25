@@ -4,13 +4,13 @@ const HIGH = YARD.high, NB = BLOCKS.length, NS = YARD.slots, NR = YARD.across, F
 export const REEFER = BLOCKS.findIndex(b => b.use == 'reefer');
 export function makeYard(T) { const { sim } = T, { core, boxes } = sim;
   const stacks = BLOCKS.map(() => Array.from({ length: NS }, () => Array.from({ length: NR }, () => []))), res = BLOCKS.map(() => Array.from({ length: NS }, () => new Uint8Array(NR))), jobs = BLOCKS.map(() => []);
-  const Y = { stacks, res, jobs, digs: 0, moves: 0, house: 0, cranes: [], coming: new Int16Array(NB), wait: new Int16Array(NB) }; // coming: reserved, truck on its way; wait: booked by road, rail or hub
+  const Y = { stacks, res, jobs, digs: 0, moves: 0, house: 0, cranes: [], coming: new Int16Array(NB), wait: new Int16Array(NB), soon: new Int16Array(NB) }; // coming: reserved, truck on its way; wait: booked by road, rail or hub
   const height = s => { let y = 0; for (const u of s) y += H(u); return y; }, top = s => s[s.length - 1], cap = s => s.length && s[s.length - 1].type == 'flat' ? 0 : HIGH - s.length;
   const count = (b, i) => { let n = 0; const S = stacks[b][i], R = res[b][i]; for (let r = 0; r < NR; r++) n += (S[r].length && S[r][S[r].length - 1].type == 'flat' ? HIGH : S[r].length) + R[r]; return n; };
   Y.height = height; Y.count = () => { let n = 0; for (const b of stacks) for (const s of b) for (const r of s) n += r.length; return n; };
   Y.each = f => { for (const b of stacks) for (const s of b) for (const r of s) for (const u of r) f(u); };
   Y.fill = b => { let n = 0; for (const s of stacks[b]) for (const r of s) n += r.length; return n / (NS * NR * HIGH); };
-  Y.load = b => jobs[b].length + Y.coming[b]; //                 how busy a block is
+  Y.load = b => jobs[b].length + Y.coming[b] + Y.soon[b]; //                 how busy a block is
   Y.place = (u, b, i, r) => { const s = stacks[b][i][r], y = height(s); s.push(u); boxes.set(u, { k: 'yard', block: b, bay: i, row: r, tier: s.length - 1 }, slotX(BLOCKS[b], i), y, slotZ(BLOCKS[b], r), Math.PI); };
   Y.digsFor = u => { const a = u.at; return a.k == 'yard' ? stacks[a.block][a.bay][a.row].length - 1 - a.tier : 0; };
   Y.name = (b, i, r, t) => `${BLOCKS[b].id} ${String(i * 2 + 1).padStart(2, 0)}${r != null ? ` row ${r + 1}` : ''}${t != null ? ` tier ${t + 1}` : ''}`;
@@ -18,13 +18,13 @@ export function makeYard(T) { const { sim } = T, { core, boxes } = sim;
   const score = (u, s, r) => { const n = s.length + r; if (n >= HIGH || cap(s) - r <= 0) return 1e9; if (!n) return u.flow == 'import' ? 6 : 12; let q = n * (u.flow == 'import' ? 5 : 1.5); for (const w of s) { if (w.booked) q += 70; if (w.due < u.due) q += 16; } const t = top(s); if (t && u.out?.mode == 'ship') { if (t.out?.call == u.out.call) q -= 9; q += Math.max(0, t.wt - u.wt) * .3; } if (u.type == 'flat') q += n == HIGH - 1 ? -20 : 25; return q; };
   // books a slot: {block, bay, row}. o: {x: where the truck is, block: prefer}
   Y.reserve = (u, o = {}) => { let best = null, bs = 1e8; const cool = u.type == 'reefer' && u.flow != 'empty'; const goal = u.out?.mode == 'ship' ? T.calls.berthX(u.out.call) : null;
-    for (let b = 0; b < NB; b++) { const B = BLOCKS[b]; let q = 0; const l = Y.load(b); if (cool ? b != REEFER : b == REEFER) q += 160; else if (!cool) q += B.use == u.flow || B.use == 'transship' && u.flow != 'import' ? 0 : B.use == 'transship' ? 14 : 34; q += l * 13 + (l > 4 ? (l - 4) * 60 : 0); if (o.x != null) q += Math.abs((B.x0 + B.x1) / 2 - o.x) * .06; if (o.block == b) q -= 60; if (goal != null) q += Math.abs((B.x0 + B.x1) / 2 - goal) * .07; const f = Y.fill(b); q += f > .7 ? (f - .7) * 300 : 0; if (q > bs + 40) continue; const cx = Y.cranes[b]?.x ?? 0;
+    for (let b = 0; b < NB; b++) { const B = BLOCKS[b]; let q = 0; const l = Y.load(b); if (cool ? b != REEFER : b == REEFER) q += 160; else if (!cool) q += B.use == u.flow || B.use == 'transship' && u.flow != 'import' ? 0 : B.use == 'transship' ? 14 : 34; q += l * 13 + (l > 4 ? (l - 4) * 60 : 0); if (o.x != null) q += Math.abs((B.x0 + B.x1) / 2 - o.x) * .06; if (o.block == b) q -= 60; if (goal != null) q += Math.abs((B.x0 + B.x1) / 2 - goal) * .05 + Y.fill(b) * 45; const f = Y.fill(b); q += f > .7 ? (f - .7) * 300 : 0; if (q > bs + 40) continue; const cx = Y.cranes[b]?.x ?? 0;
       for (let i = 0; i < NS; i++) { if (count(b, i) >= FULL) continue; const k = q + Math.abs(slotX(B, i) - cx) * .035; if (k > bs + 20) continue; for (let r = 0; r < NR; r++) { const v = k + score(u, stacks[b][i][r], res[b][i][r]); if (v < bs) { bs = v; best = { block: b, bay: i, row: r }; } } } }
     if (best) { res[best.block][best.bay][best.row]++; Y.coming[best.block]++; } return best; };
   Y.cancel = r => { res[r.block][r.bay][r.row]--; Y.coming[r.block]--; };
   Y.lane = (b, bay, v) => { const B = BLOCKS[b]; return T.place(`Y${B.row}${B.col + 1}>Y${B.row}${B.col}`, slotX(B, bay), v, 0); }; // where the truck stands for a bay
   // ---- the truck's side: drive to the bay, wait until the crane is done. put: j.u is on v and the slot is reserved
-  Y.visit = function* (v, j) { j.v = v; jobs[j.block].push(j); if (j.kind == 'put') Y.coming[j.block]--; else j.u.job = j; try { for (; ;) { const bay = j.bay, p = Y.lane(j.block, bay, v); j.here = false; j.lane = p.lane; yield* T.drive(v, p); j.here = true; j.t0 = core.t; yield () => j.done || j.bay != bay && !j.busy; if (j.done) return; } } finally { const i = jobs[j.block].indexOf(j); if (i >= 0) jobs[j.block].splice(i, 1); } };
+  Y.visit = function* (v, j) { j.v = v; jobs[j.block].push(j); if (j.kind == 'put') Y.coming[j.block]--; else { j.u.job = j; if (j.u.soon != null) { Y.soon[j.u.soon]--; j.u.soon = null; } } try { for (; ;) { const bay = j.bay, p = Y.lane(j.block, bay, v); j.here = false; j.lane = p.lane; yield* T.drive(v, p); j.here = true; j.t0 = core.t; yield () => j.done || j.bay != bay && !j.busy; if (j.done) return; } } finally { const i = jobs[j.block].indexOf(j); if (i >= 0) jobs[j.block].splice(i, 1); } };
   // ---- the crane's side
   const obsOf = (b, i) => { const B = BLOCKS[b], o = [{ a: B.laneZ - 1.5, b: B.laneZ + 1.5, top: 4.1 }]; for (let r = 0; r < NR; r++) { const z = slotZ(B, r), y = height(stacks[b][i][r]); if (y) o.push({ a: z - 1.22, b: z + 1.22, top: y }); } return o; };
   const LIFT = HIGH * 2.7 + .5;
