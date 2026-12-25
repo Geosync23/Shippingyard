@@ -11,6 +11,7 @@ import * as couriers from './couriers.js';
 import * as water from './water.js';
 import * as ships from './ships.js';
 import * as crewgear from './crewgear.js';
+import * as folkgear from './folkgear.js';
 import * as athome from '../goods/athome.js';
 import * as debug from './debug.js';
 export const parts = [
@@ -26,6 +27,7 @@ export const parts = [
   ['water', 'Letting the water in', water],
   ['ships', 'Launching the ships', ships],
   ['crewgear', 'Calling the cat', crewgear],
+  ['folkgear', 'Tuning the ukulele', folkgear],
   ['athome', 'Sharpening the scissors', athome],
   ['debug', 'Drawing the plan', debug],
 ];
