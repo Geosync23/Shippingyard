@@ -10,7 +10,7 @@ Checked on (nearly) this version: three whole days with all parts (seeds 1001, 7
 |---|---|
 | terminal | a move takes up to 64 s in some runs; ships sometimes sail short of exports |
 | landside | rush hour behind the gate about 09:00: single trucks stand up to 350 s; a morning jam on Harbour Road was seen by hubsim and never reproduced |
-| harbour | foam looks like paper scraps from some angles; trucks and open boxes close up |
+| harbour | trucks and open boxes close up; the glitter fix (white patches seen from above) is newer than the second preview |
 | hub | a parcel that circled for hours was seen once and never reproduced; 340 parcels at most from one container |
 | hall, buildings, town | open hall .98 million triangles; rain at the hub and snow never looked at |
 | crew | last tractor drivers are relieved late at a change of shift |
