@@ -16,6 +16,8 @@ bay('load', 'M2>M1', 520.5, N, W, 14); row('M2>M1', N, W, 4, 537); bay('load', '
 row('O1>O0', O, W, 3, 445); bay('load', 'O1>O0', 464.4, O, W, 11); row('O1>O0', O, W, 2, 476.2); row('O2>O1', O, W, 4, 516); bay('load', 'O2>O1', 551, O, W, 11); row('O2>O1', O, W, 4, 562.4); row('D0>D1', -462.35, E, 4, 466);
 // where lorries unload: the first goods door or dock of every shop that gets pallets. x, z = middle of the lorry's TAIL, ry = its heading (nose to the lane), road = the lane it backs in from, door = the door behind it
 export const DOCKS = Object.values(SHOP).filter(s => s.by != 'van').flatMap(s => { const L = DOORS.filter(d => d.b == s.b && (d.to == 'dock' || d.to == 'goods')); return L.map((d, i) => { const n = BUILDING[s.b].front == 'n', k = n ? 1 : -1; return { id: s.id + (i || ''), biz: s.id, x: d.x, z: d.z + k * .7, ry: -k * Math.PI / 2, road: n ? (d.x < 500 ? 'D0>D1' : 'D1>D2') : d.x < 500 ? 'O1>O0' : 'O2>O1', door: d }; }); });
+// bicycle racks: x, z = middle of the row (along x, .85 m apart), n places, ry = heading of the bicycles in them
+export const RACKS = [[494, -502, 4], [566.2, -501.2, 2], [522.6, -519.2, 3], [588.6, -501.1, 3], [474, -518.9, 3], [500, -559.9, 4], [452, -559.9, 3]].map(([x, z, n]) => ({ x, z, n, ry: z < -510 ? Math.PI / 2 : -Math.PI / 2 }));
 // how people come in from the streets round about, on foot: inside the tunnel mouth, out of sight
 export const FOOT = [{ id: 'tunnel', x: 415.6, z: -628 }, { id: 'arch', x: 614, z: -521 }, { id: 'hub', x: 417.5, z: -349 }];
 // seats on Linnet Green and along Main Street (facades): one entry per seat, ry = where the person looks (0 = +z), seat height .45. Benches are drawn round pairs of them
