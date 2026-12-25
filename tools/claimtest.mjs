@@ -1,0 +1,12 @@
+// node tools/claimtest.mjs [seed]: a script plays quay crane and yard crane jobs in many ways (whole job, half of it, nothing, slowly, with cheating) and the accounts must stay right
+import { createSim } from '../src/sim/index.js'; import { check } from '../src/sim/terminal/check.js';
+const s = createSim({ seed: +(process.argv[2] || 7), minute: 420, only: ['goods', 'weather', 'harbour', 'terminal'] }), T = s.terminal.T, log = {}, note = k => log[k] = (log[k] || 0) + 1; let fails = 0; const bad = t => { fails++; console.log('FAIL', t); };
+const until = function* (f, max) { const t = s.core.t; yield () => f() || s.core.t > t + max; return !!f(); };
+const ways = {
+  'nothing at all': function* () { }, 'normal() at once': function* (M, normal) { yield* normal(); if (M.stage != 2) bad('normal did not finish'); },
+  'cheating': function* (M) { if (!M.near() && M.pick()) bad('picked from afar'); if (M.put()) bad('put down before picking'); },
+  'drive there, no pick': function* (M) { yield* M.go(); }, 'pick, then leave': function* (M) { yield* M.go(); yield 1; if (!M.pick()) return note('pick refused'); if (M.pick()) bad('picked twice'); if (M.put()) bad('put into the air'); },
+  'pick, dawdle 120 s, leave': function* (M) { yield* M.go(); if (!M.pick()) return note('pick refused'); yield 120; }, 'pick, then normal()': function* (M, normal) { yield* M.go(); if (M.pick()) yield 3; yield* normal(); },
+  'the whole job': function* (M) { yield* M.go(); if (!M.pick()) return note('pick refused'); yield 1; if (!(yield* until(() => M.aim(), 200))) return note('no truck came'); yield* M.go(); if (M.put()) { note('  done by the script'); if (M.stage != 2) bad('stage after put'); } else note('  put refused'); } };
+for (const kind of ['crane.move', 'rtg.move']) { let n = 0; const W = Object.entries(ways); s.core.claim({ kind, once: false, test: () => s.core.rng.chance(.35), work: function* (M, normal) { const [k, f] = W[n++ % W.length]; note(`${kind} ${M.dir || M.kind}: ${k}`); yield* f(M, normal); } }); }
+for (let h = 1; h <= 10; h++) { for (let i = 0; i < 4800; i++) s.core.tickOnce(); const b = check(s); if (b.length) { fails += b.length; console.log('h' + h, b.slice(0, 4)); } } console.log(log); const r = s.terminal.report(); console.log('quay moves', r.quay, 'yard lifts', r.lifts, 'errors', s.core.errors.length, fails + s.core.errors.length ? 'FAILED ' + fails : 'ALL GOOD'); if (s.core.errors[0]) console.log(s.core.errors[0].slice(0, 600));
