@@ -28,7 +28,7 @@ export function makeQuay(T) { const { sim } = T, { core, boxes } = sim, C = T.qu
   // ---- one box off
   function* discharge(c, st) { const s = c.shipObj, w = c.w, u = st.s[st.s.length - 1], k = st.s.length - 1, X = bayX(s, w), t0 = core.t; c.phase = 'find'; c.state = 'work'; yield* to(c, X, worldOf(s, 0, st.z).z, () => s.y + cell(s, st, k).y + H(u), obs(c)); yield* T.lock(c); st.s.pop(); boxes.toWorld(u, s); const from = u.at; T.grab(c, u); s.call.dis[0]++; boxes.note(u, 'crane', `Lifted off ${s.name} by ${c.name}, from ${cellName(s, from)}`);
     if (st.deck && core.rng.chance(.004)) { c.phase = 'wait'; T.alarm('warn', `${c.name}: a twistlock is stuck. A lasher frees it with the pole.`, { kind: 'crane', id: c.id }); yield* lift(c, .25); yield 20 + core.rng.range(0, 30); }
-    c.phase = 'carry'; let k1 = first(c); if (!k1 || k1.u) { yield* to(c, c.sx, laneZ(c), 6.2 + H(u), obs(c)); c.phase = 'wait'; for (; ;) { k1 = first(c); if (k1 && !k1.u) break; if (k1) { K.rounds++; k1.turn = true; } const was = k1; yield () => { const f = first(c); return f && (f != was || !f.turn); }; } }
+    c.phase = 'carry'; let k1 = first(c); if (!k1 || k1.u) { yield* to(c, c.sx, laneZ(c), 6.2 + H(u), obs(c)); c.phase = 'wait'; c.hang = true; for (; ;) { k1 = first(c); if (k1 && !k1.u) break; if (k1) { K.rounds++; k1.turn = true; } const was = k1; yield () => { const f = first(c); return f && (f != was || !f.turn); }; } c.hang = false; }
     const v = k1.v, q = T.boxOn(v); c.tox = c.kind == 'mhc' ? 0 : q.x - c.x; yield* to(c, tx(c, q), q.z, q.y + H(u) + (st.deck ? 1.5 : .3), obs(c)); if (st.deck) { c.phase = 'cone'; if (sim.crew?.cone) yield* sim.crew.cone(c, q.x, q.z, 'off'); else yield 3; }
     c.phase = 'land'; yield* to(c, tx(c, q), q.z, q.y + H(u), c.obs); yield .7; T.release(c); T.load(v, u); boxes.note(u, 'truck', `Set down on ${T.vname(v)}`); core.emit('box.moved', { u, by: c.id }); done(c, t0); yield* lift(c, 1.2); k1.done = true; }
   // ---- one box on, from the truck of ticket k. both: the truck stays for a box from the ship
@@ -40,6 +40,7 @@ export function makeQuay(T) { const { sim } = T, { core, boxes } = sim, C = T.qu
     else { yield* to(c, X, z, l.y + LID.H, obs(c)); yield* T.lock(c, 2); l.moving = 1; w.pile.pop(); c.load = l; c.lid = true; yield* to(c, X, worldOf(s, 0, h.z).z, () => s.y + h.y + LID.H, obs(c)); yield 1; sim.harbour.lidHome(s, l); }
     T.release(c); c.lid = false; K.lids++; c.last = core.t; yield* lift(c, 1); }
   // a loaded truck without a place for its box: one more on a stack that has room
+  const nearest = c => { let b = null, bd = 1e9; for (const k of c.tks) if (!k.fetch && !k.done) { const d = Math.abs(k.v.x - c.sx) + Math.abs(k.v.z + 22) * 1.5 + (k.v.x < c.sx - 12 ? 150 : 0); if (d < bd) { bd = d; b = k; } } return b; }; // who will be under the crane next
   const squeeze = w => { for (const s of w.deck) if (s.on && s.s.length < s.max && s.lids.every(i => w.lids[i].on) && s.s[s.s.length - 1]?.type != 'flat') { s.goal = Math.max(s.goal, s.s.length + 1); return true; } return false; };
   const send = c => { for (const k of c.tks) if (k.at) k.u ? k.away = true : k.done = true; };
   function finish(c) { const w = c.w, s = c.shipObj; w.state = 'done'; w.crane = null; c.w = null; c.bay = -1; c.there = false; send(c); core.emit('bay.done', { ship: s, bay: w.i }); }
@@ -50,7 +51,7 @@ export function makeQuay(T) { const { sim } = T, { core, boxes } = sim, C = T.qu
       const w = c.w, k = first(c); let l; if (l = lidToOpen(w)) { yield* cover(c, l, true); continue; } if (l = lidToClose(w)) { yield* cover(c, l, false); continue; }
       const off = nextOff(w), on = nextOn(w, k?.u), more = offLeft(w); if (k && !k.u && !more) { k.done = true; yield .2; continue; }
       if (k?.u) { if (on) { yield* core.job('crane.move', { crane: c, unit: k.u, dir: 'in', v: k.v }, () => load(c, k, on, !!off)); continue; } if (off) { K.rounds++; k.turn = true; yield () => !k.turn; continue; } if (!more && !onLeft(w) && !squeeze(w)) k.away = true; yield .3; continue; }
-      if (off) { if (on && c.tks.some(q => q.u && !q.done) && !k && (c.patience = (c.patience || 0) + 1) < 60) { c.phase = 'wait'; yield .5; continue; } c.patience = 0; yield* core.job('crane.move', { crane: c, unit: off.s[off.s.length - 1], dir: 'out' }, () => discharge(c, off)); continue; }
+      if (off) { if (on && !k && nearest(c)?.u) { c.phase = 'wait'; yield .5; continue; } yield* core.job('crane.move', { crane: c, unit: off.s[off.s.length - 1], dir: 'out' }, () => discharge(c, off)); continue; }
       if (!more && !onLeft(w)) { if (!w.pile.length) { finish(c); continue; } } else if (!more && c.dry && !c.tks.some(q => q.u || q.fetch)) { trim(w); continue; }
       c.phase = 'wait'; yield .5; } }
   K.start = () => { for (const c of C) core.run(work(c), c.id); };

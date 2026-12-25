@@ -14,3 +14,5 @@ export const depotZ = c => DEPOT.z0 + (c + .5) * DEPOT.pitchZ, depotX = r => DEP
 // ---- lay-bys: tractors without work wait south of the driving lane of each block row, heading east. {x (front), z, row, col}
 export const LAYBYS = [];
 YARD.rows.forEach((zs, row) => { for (let col = 0; col < 3; col++) { const z = zs + 10; let x = AISLES[col] + 48; const end = AISLES[col + 1] - 26; while (x < end) { const m = MASTS.xs.find(q => q > x - 30 && q < x + 14); if (m != null) { x = m + 30.5; continue; } LAYBYS.push({ x, z, row, col }); x += 33; } } });
+// ---- where the middle of a ship lies (x) when it is not the middle of the berth: so that trucks under her cranes do not stand in the junctions Q1 and Q2
+export const LIE = { ocean: { B1: -219.5, B2: 49 }, panamax: { B1: -215, B2: 17 } };
