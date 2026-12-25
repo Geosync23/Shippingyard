@@ -22,7 +22,9 @@ export class People {
   show(p, on) { this.A.alive[p.i] = on ? 1 : 2; }
   put(p, x, z, ry = 0, y = 0, grid) { const A = this.A, i = p.i; A.x[i] = A.px[i] = x; A.y[i] = A.py[i] = y; A.z[i] = A.pz[i] = z; A.ry[i] = A.pry[i] = ry; if (grid) p.grid = grid; }
   pose(p, name, ry) { this.A.pose[p.i] = POSE[name] ?? 0; if (ry != null) p.turn = ry; }
-  say(p, text) { p.doing = text; p.log.push({ clock: this.core.clock, text }); if (p.log.length > 24) p.log.shift(); }
+  // what somebody does now, and a line in the log of the day. quiet = only now: for what goes on every minute. The same line does not come twice within the last eight
+  say(p, text, quiet) { p.doing = text; if (quiet) return; const L = p.log; for (let i = L.length - 1; i >= 0 && i > L.length - 9; i--) if (L[i].text === text) return; L.push({ clock: this.core.clock, text }); if (p.log.length > 24) p.log.shift(); }
+  log(p, text) { p.log.push({ clock: this.core.clock, text }); if (p.log.length > 24) p.log.shift(); }
   take(p, thing) { this.A.hold[p.i] = HOLD[thing] || 0; }
   *act(p, pose, secs, ry) { this.pose(p, pose, ry); yield secs; if (!p.gone) this.A.pose[p.i] = 0; }
   // ---- riding: `at` = function(out) that fills out.x, y, z, ry every tick
