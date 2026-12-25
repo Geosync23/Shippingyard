@@ -21,7 +21,7 @@ export const plural = (n, a, b = a + 's') => `${num(n)} ${n == 1 ? a : b}`;
 const CUT = new Set('ABDOPQRCGS0689234&'); export const stencil = s => `<span class="st" aria-label="${esc(s)}">${[...String(s)].map(c => CUT.has(c) ? `<i aria-hidden="true">${esc(c)}</i>` : `<u aria-hidden="true">${c == ' ' ? '&nbsp;' : esc(c)}</u>`).join('')}</span>`;
 export const lum = h => { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
 export const inkOn = h => lum(h) > .3 ? '#14212c' : '#ffffff';
-export const kv = rows => { const r = rows.filter(x => x && x[1] != null && x[1] !== ''); return r.length ? `<dl class="kv">${r.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${b}</dd>`).join('')}</dl>` : ''; };
+export const kv = rows => { const r = rows.filter(x => x && x[1] != null && x[1] !== '' && x[1] !== false); return r.length ? `<dl class="kv">${r.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${b}</dd>`).join('')}</dl>` : ''; };
 export const link = (sel, text) => sel && sel.id != null ? `<button class="ln" data-sel="${esc(sel.kind + ':' + sel.id)}">${text}</button>` : text;
 export const parseSel = s => { const i = s.indexOf(':'), id = s.slice(i + 1); return { kind: s.slice(0, i), id: /^-?\d+$/.test(id) ? +id : id }; };
 export const meter = (v, cls = '') => `<span class="mt ${cls}"><i style="width:${(Math.max(0, Math.min(1, v || 0)) * 100).toFixed(1)}%"></i></span>`;
