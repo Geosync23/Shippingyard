@@ -27,6 +27,7 @@
 - Cranes on one ship work in different truck lanes (`laneOf`).
 - Boxes change hands only in `pick()` and `put()` of a move M (quay.js, yard.js), for the simulation and for games.
 - Nothing is put on a flat rack; a stack with one on top counts as finished.
+- A crane at rest is skipped (`rest(c)` in machine.js): whoever changes its goal outside `to()` or `lift()` must also set `c.at = false`. New number fields of a crane go into `makeCrane` and the list `FR`.
 - `v.free` and `v.stop` belong to traffic / cranes: never use these names for other things.
 
 ## Numbers
