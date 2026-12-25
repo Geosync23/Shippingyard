@@ -11,7 +11,7 @@ Status: [ ] open · [~] in work · [x] done and looked at
 | cranes | `src/view/{cranes,boxes}.js` | [~] all cranes and containers, close up and by the thousand: both drawn; still to check against real motion |
 | vehicles | `src/view/{vehicles,trains}.js` | [ ] tractors, trucks, vans, handlers, forklifts, cars, trains |
 | crew | `src/sim/{people,nav}.js`, `src/sim/crew/*`, `src/people.js`, `src/people/*` | [ ] shifts, gangs, breaks; work clothes and work movements |
-| portside | `src/view/port/*` | [ ] quay, paving, markings, gate, control building with inside, workshop, customs, masts |
+| portside (now hubview) | `src/shared/portplan.js`, `src/view/port/*` | [x] paving, markings, quay edge, masts, gate · [~] operations building, workshop, customs (stand, by day) · [ ] small life, night and rain, deeper interiors |
 | world | `src/view/world/*` | [ ] town edge, hills, breakwater, lighthouse, marina, cruise quay, roads, plants, birds, weather |
 | hubsim | `src/shared/hubplan.js`, `src/sim/hub/*` | [~] (plan, belts and sorter done, not registered: docs/parts/hubsim.md) receiving, belts, sorter, small sort, vans, trailers, shifts |
 | hubview | `src/view/hub/*` | [ ] building, roof, inside, machines, parcels |

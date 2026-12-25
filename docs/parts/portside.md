@@ -1,21 +1,56 @@
 # Portside: everything inside the fence that does not drive
-**Files.** `src/shared/portplan.js` (all positions, plain data, also the operations building with rooms, seats and walking grids). `src/view/port/`: `index.js` (puts it together), `mats.js` (materials, cutting open), `ground.js` (paving and paint), `quay.js`, `yard.js` and the files named there.
-**Ground.** One flat sheet. A map of distances (.5 m a pixel; asphalt, concrete, grass, ballast in the four channels) is worked out at the start from the traffic lanes and lists of areas; the shader mixes the materials, so edges stay sharp at any zoom and nothing flickers. New area: add a rectangle to `CONC`, `ASPH`, `GRASS` or `BALLAST`. Paint and tyre tracks are separate see-through meshes (`Paint`), lettering lies in a `Signs` atlas.
-**Cutting open.** `U.uCut.y` = height in metres above which the operations building is left out, `.z` workshop roof, `.w` customs roof; shadows leave out the same parts (`customDepthMaterial`).
-**Yard** (`yard.js`, small parts in `bits.js`): masts from `MAST_LIST`, lit block cubes, reefer racks, tracks (sleepers are a strip with gaps in the shader), fences with wire drawn in the shader, dangerous goods pad, tractor ranks with chargers, washing place, substation, fire water tank, shelters, lashing gear, spare spreaders. `S2` signal follows `sim.rail.signals`.
+Written for somebody who does not know this code. Handed over to hubview on 25 December.
 
-## State at the pause
-Looked at by day only: ground, markings, quay edge, yard fittings. View from the north-east corner: 62 draw calls, 340,000 triangles for all parts together; making it takes about .6 s here. Not looked at yet: dusk, night, rain, snow, 412x915.
-`E.has.port` and `E.has.roads` are set, `E.has.buildings` is **not**: OPS, customs and workshop are still the plain blocks of `view/debug.js`. The interface section already promises `E.view.port.level`, `pick`, places and the reading of `sim.gate` and `sim.customs`: none of that is built. `mats.js` has the materials for cutting open, but nothing uses them yet.
+## Files
+| File | What |
+|---|---|
+| `src/shared/portplan.js` | All positions, plain data, also read by the simulation (crew walks and sits by it). Change plan and picture together |
+| `src/view/port/index.js` | Puts it together: order, `near`, opening of workshop and customs, `pick`, `pos` |
+| `mats.js` | Materials: `C` colours, `mat(cut, {inside, glass})`, `add(group, builder, cut, {inside})`, `cutSigns` |
+| `ground.js` | Paving and all paint | 
+| `quay.js`, `yard.js` | Quay edge; masts, signs, reefer racks, tracks, fences, corner in the north-east, shelters |
+| `bits.js` | Parts for outdoors: `wall` with openings, `gable` roof, `fence`, `lampPost`, `bench`, `planter`, `tree`, `spreader`, `Lamps` (lights that change, one draw call) |
+| `furn.js` | Furniture: desks, chairs, monitors, shelves, lockers, sofas, kitchenette, plants .. |
+| `gate.js` | Canopies, kiosks, barriers, portal, gate office, coffee van, turnstile, crew bus shelter |
+| `ops.js`, `opsdeco.js` | Operations building; what hangs and lies about in it |
+| `halls.js` | Workshop and customs, dog, cartons |
 
-## Next steps, in this order
-1. `gate.js`: canopies with lit signs (in x 312..332, out x 331..346), camera portal, kiosks and barrier arms from `GATES` + `sim.gate.lanes[].bar / light`, weighbridges, office, toilets, coffee van, trouble cabin, turnstile, crew bus shelter (`HALT`).
-2. `ops.js`: building from `OPS_PLAN`, `opsWalls`, `FURN`, `STAIRS`; glass control room, 1.6 m overhang; `SCREENS` with `E.ui.screen(name, w, h)` fetched lazily in `update`; cut height by camera, `level` or the floor of the followed person.
-3. `shop.js` (`SHOP`), `customs.js` (`SCANNER`, `EXAM`; also the dog and plain cartons of `sim.customs.exam.out`, promised to landside), then set `E.has.buildings`.
-4. `life.js`: staff park lamps and bicycles, `FLOWERS`, `CAT`, `PITCH`, `NOTICE`, brick `PUMPHOUSE` with the faded name, anchors, wind sock, weather mast; trees on the lawns (`tree`, `planter`, `bench` are ready in `bits.js`).
-5. `pick`, `pos`, `places`; night picture of the quay: the lead asks whether it is too dark under the cranes since the first mast row moved to z = -60. Canopies and wall lamps must stand where the shader has light pools without a mast.
+## How a room is furnished
+Kit: `Builder` (`kit.js`) merges boxes, cylinders, tubes; `push(x, y, z, ry)` / `pop()` set a frame. Everything ends in a few meshes per floor.
+Operations building: `b` is in the plan's metres, u east 0..44, w south 0..22, y = 0 on that floor.
+1. **Rooms, doors, seats, solid furniture**: `OPS_PLAN`, `SEATS`, `STANDS`, `FURN` in portplan.js. New solid furniture needs a line there (`fu(floor, kind, u, w, a, b)`), otherwise people walk through it.
+2. **How a kind looks**: `furnish()` at the end of `ops.js`, one `case` per kind. It turns the piece to the nearest seat.
+3. **Traces of life**: `deco()` in `opsdeco.js`, one block per floor: posters, mugs, a birthday cake, the cat's sister. Free to add, nothing in the simulation knows them. Keep walking space clear.
+A piece in `furn.js` stands on y = 0, its user is at +z and looks to -z. `turn(face)` gives the `ry` for a person's `face`. `rnd(a, b, ..)` is the only source of chance (same picture every time).
 
-## Known faults
-A darker see-through patch over the tracks at the west fence (x about -450, z -258), perhaps an overlap with the world's ground. The green paint of the walkways wears in patches that look too large near by. The mast row at z = -231.3 leaves the walkway there narrow.
+## Opening
+`U.uCut.value`: `.y` height in metres above which the operations building is left out (99 = closed; the crowd obeys it too), `.z` 0..1 workshop roof, `.w` 0..1 roofs of customs and gate office. The shader discards; `customDepthMaterial` does the same for shadows; cut walls show a dark section.
+Automatic: camera closer than 82 m, looking down, aimed at the building: control room, or the floor of the person that is followed. `E.view.port.level = 0..3` forces a floor, 4 keeps it closed, null is automatic.
+Insides are drawn only when near (`V.near`, or in `ops.js` 125 m closed and 190 m open); farther away warm cards stand behind the windows.
+
+## Ground
+One flat sheet. A map of distances (.5 m a pixel; asphalt, concrete, grass, ballast in four channels) is made at the start from the traffic lanes and the lists `CONC`, `ASPH`, `GRASS`, `BALLAST`; the shader mixes the materials, so edges stay sharp. New area: add a rectangle. Paint (`Paint`), tyre tracks and lettering are separate see-through meshes.
+
+## What it reads
+`sim.gate.lanes[]`, `sim.gate.flash`, `sim.customs.scanner / picture / exam / dog`, `sim.rail.signals`, `E.ui.screen(name, w, h)`. Without them: barriers open for any vehicle near by, the dog sits in its basket, signals are red. **With the real gate and customs none of this has run yet.**
+
+## Numbers
+Triangles inside the operations building, floors 0 to 3: 70,000, 78,000, 191,000, 78,000. Making the whole part takes about 3 s here, with a busy machine. Whole page near the workshop: 2.0 million triangles, 197 draw calls, all parts and shadows.
+
+## Looked at, not looked at
+Looked at by day: gate, gate office, control room, canteen, planning, parts of mustering hall, lockers and kitchen, workshop, customs. One night view from far. **Not looked at**: rain, snow, dusk, night inside and under the quay cranes; toilets, first aid, drying room, manager, archive, terrace, stairs close up; picking and `places` by hand; the lift.
+
+## Open, in this order
+1. Night on the quay: the masts stand at z = -60, the lanes at -12 to -27. The lead asks whether it is too dark; talk to cranes about lamps on the portals.
+2. Making time: `Builder.geo` works vertex by vertex. Make the insides of the building only when the camera first comes near.
+3. Dark see-through patch over the tracks at the west fence (x -450, z -258): probably overlaps with the world's ground.
+4. People on floors that are cut away still throw shadows into the open floor: crew has been asked.
+5. Lettering: anything wider than its atlas is cut off; the console says `sign atlas full` when one overflows (last run: not reported).
+6. Not built: bicycles (`BIKES`), `FLOWERS`, workshop `CAT`, goals on the `PITCH`, `NOTICE` board, brick `PUMPHOUSE` with the faded name, anchor sculptures, wind sock, weather mast, trees on the lawns. All have places in portplan.js.
+7. Triangles of floor 2: the many binders on the shelves; draw rows of them more simply.
+
+## Interiors that deserve more
+Examination shed (large empty floor: pallets, scales, a strip-out in progress), workshop (bays look sparse from above: hoses, cables, parts, a pit, notices), scanner hall (officers' room), locker rooms, corridors, stairs, kitchen, the shelters and the trouble desk.
+
 ## Mistakes worth remembering
-Long files sent in one command are lost when a message arrives first: write one file at a time.
+Long files sent in one command are lost when a message arrives first: one file at a time. A label's `px` times its width to height ratio must stay below the atlas size.
