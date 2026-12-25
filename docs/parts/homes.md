@@ -14,7 +14,19 @@ Outer walls belong to facades. Mine are sheets 1 cm in front of them; the part a
 Moving: front door, fridge door, television, shower, taps, bath water, steam, washing machine, pendulum clock, lift. They look whether somebody stands at the thing's `use` spot.
 Goods: every board of a fridge, pantry, shelf or bathroom is a `place` of goods/shelf.js, filled from `home.store` and `home.placed` once in .8 s. One `Stock` for each open house.
 
+**Full rooms.** After the needed pieces `furnish` goes on with `FILL` (baskets, washing on the rack, plants in groups, floor lamps, a bench and boxes in the hall, a tent for children, the corner of the hobby) until little bare floor is left (`bare`; tidy people keep more of it). `island` puts things in the middle of a room. At the end `blocked` walks on the .3 m grid; what stands in the way goes again. `plan.spare` = places left free for large things that are bought.
+**Who lives there.** `household.hobby` has a scene of its own (`hobby` in `extra.js`), children leave toys, sharers pizza boxes, a cat its bowls and scratching post. `home.party` = today: garland and balloons.
+**Light.** `mats.set(room, 0..1)`; `mats.from(room, place)` moves the light from the ceiling to a small lamp: after 20:50, or when somebody has it dim. Ceiling lamps are one mesh (`hang`) that fades when the camera is above the walls; their light stays. `api.lamps`, `api.soft`, `api.party` force these for pictures.
+**When somebody is there** (within .3 to .6 m of a use spot): plates at the table, pot and pan with steam on the stove, water, shower, open fridge.
+**Bought things** (`home.placed`): small ones on side tables and shelves, pictures, clocks and mirrors on free walls, rugs beside the bed, large ones on `plan.spare`.
+
+## Numbers
+Furnishing: median 2 to 3 ms a home, up to 40 ms for the first ones after the start; `warmHomes(ms)` does it ahead. When you change `put`, `free` or `table` for speed, compare a checksum of all `things` before and after.
+A filled flat: about 74,000 triangles, 29,000 of them small things (under 16 cm, class `Sorter`) that are drawn only within about 15 m and throw no shadow.
+
 ## Weak or missing
-- Seen by day and alone: n1.1.2 and n4.2.0. Not yet seen: the others, night, inside the port page, with residents, with real goods.
-- Large things that people buy (`placed` over 42 cm: chairs, lamps, rugs) are not shown yet.
-- No roof garden and laundry line yet. The lift moves for the eye only unless `sim.town.lift[b].y` exists.
+- Of 123 homes about six have been looked at closely. Not seen: most of the twelve hobby scenes, some tastes, plates on the table and pots on the stove with a real resident there.
+- A whole floor of four filled flats is above the budget in docs/TOWN.md. Next step: simple versions of furniture for the view from above.
+- Building one flat had a step of more than 200 ms twice on the busy machine: look for the largest piece of work in `work()`.
+- The lift moves for the eye only unless `sim.town.lift[b].y` exists.
+- Inner walls towards the camera are never cut, only outer ones.
