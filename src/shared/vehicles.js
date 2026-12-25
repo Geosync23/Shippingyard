@@ -19,6 +19,9 @@ export const INSIDE = {
   boxed: { r: TAIL - BOX_BACK - 6.045, L: 12.03, floor: DECK + .16, w: 2.35, h: 2.38 }, // container on a chassis
   van: { r: .08, L: 4.1, floor: .78, w: 1.98, h: 2 }, vansmall: { r: .08, L: 2.75, floor: .62, w: 1.66, h: 1.66 }, lorry: { r: .06, L: 5.8, floor: 1.1, w: 2.36, h: 2.3 } };
 export const SHELF = { van: { x0: .5, x1: 3.9, tiers: [.12, .72, 1.32], deep: .42 }, vansmall: { x0: .3, x1: 2.6, tiers: [.1, .6, 1.1], deep: .34 } }; // both sides; x from the rear end, tiers above the floor
+// the eight shelf sections of a van: 1..4 on the left from front to back, 5..8 on the right. x0 > x1 in the frame of the van (front = 0), y = tops of the three boards, z0..z1 usable depth, high = room above each board
+export const shelfAt = (model, sec) => { const S = SHELF[model], I = INSIDE[model], len = MODELS[model].len, side = sec > 4 ? 1 : -1, k = (sec - 1) % 4, w = (S.x1 - S.x0) / 4, front = -len + S.x1 - k * w, wall = I.w / 2 - .03;
+  return { side, x0: front - .03, x1: front - w + .03, y: S.tiers.map(t => I.floor + t + .013), z0: side * (wall - S.deep), z1: side * wall, high: S.tiers.map((t, i) => (S.tiers[i + 1] ?? I.h - .25) - t - .06) }; };
 // ---- rail. A car's x, z, ry is its middle; the train stands on rails whose top is at y = RAILTOP
 export const RAILTOP = .18;
 const flat = D.wagon - RAILTOP;
@@ -43,7 +46,7 @@ export const bodyOf = v => { const k = v.model || v.kind; return k == 'truck' ? 
 const pair = (b, u, r) => ({ drive: [b, u, -r], ride: [[b, u, r]] });
 const auto = (b, sy, z) => ({ drive: [b, sy - .26, -z], ride: [[b, sy - .26, z], [b + .92, sy - .24, -z], [b + .92, sy - .24, z]] });
 export const SEATS = {
-  tractor: { drive: [1.43, 1.01, -.7] }, jockey: { drive: [1.58, 1.11, 0] }, truck0: pair(1.25, 1.25, .62), truck1: pair(1.25, 1.25, .62), truck2: pair(3.07, 1.25, .62), truck3: pair(1.25, 1.25, .62),
+  tractor: { drive: [1.43, 1.01, -.7] }, jockey: { drive: [1.58, 1.11, 0] }, truck0: pair(1.25, 1.25, .62), truck1: pair(1.25, 1.25, .62), truck2: pair(2.77, 1.25, .62), truck3: pair(1.25, 1.25, .62),
   van: pair(1.95, .89, .5), vansmall: pair(1.95, .65, .46), customs: pair(1.95, .65, .46), ambulance: pair(1.95, .65, .46), lorry: pair(1.12, .97, .52), service: pair(1.12, .97, .52), bucket: pair(1.12, .97, .52),
   crew: { drive: [1.95, .65, -.46], ride: [[1.95, .65, .46], [2.95, .65, -.62], [2.95, .65, -.16], ...[1, 2].flatMap(r => [-.62, -.16, .52].map(z => [2.95 + r * .92, .65, z]))] },
   fire: { drive: [1.12, .97, -.52], ride: [[1.12, .97, .52], [2.3, .97, -.6], [2.3, .97, 0], [2.3, .97, .6]] },

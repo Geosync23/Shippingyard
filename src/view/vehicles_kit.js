@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, U, m, patch } from '../kit.js';
 // parts. pivot = three numbers whose meaning depends on the part
-export const PART = { body: 0, wheel: 1, steer: 2, rear: 3, still: 4, slide: 5, hinge: 6, roll: 7, lift: 8, boom: 9, tele: 10, tip: 11, ram: 12, driver: 13, legs: 14, fifth: 15, roof: 16, pallet: 17, tail: 18, brush: 19, level: 20, bars: 21, riser: 22 };
+export const PART = { body: 0, wheel: 1, steer: 2, rear: 3, still: 4, slide: 5, hinge: 6, roll: 7, lift: 8, boom: 9, tele: 10, tip: 11, ram: 12, driver: 13, legs: 14, fifth: 15, roof: 16, pallet: 17, tail: 18, brush: 19, level: 20, bars: 21, riser: 22, some: 23 };
 export const LAMP = { head: 1, tail: 2, left: 3, right: 4, beacon: 5, back: 6, cabin: 7, mark: 8, work: 9, blueA: 10, blueB: 11, sign: 12 };
 export const BIT = { on: 1, brake: 2, left: 4, right: 8, beacon: 16, back: 32, siren: 64, cut: 128, man: 256, inside: 512 };
 export const STRIDE = 20; // floats per instance: A pose, B steer roll pitch lean, C paint paint livery bits, D four moving numbers, E number seed heave pivot-x
@@ -36,13 +36,14 @@ void vpose(inout vec3 p,inout vec3 n){int id=int(aPart.w+.5);vec3 v=aPart.xyz;bo
  else if(id==19){p-=v;vrY(p,n,uTime*7.*iD.x);p+=v;}
  else if(id==20){p.xy+=vec2(iD.x,iD.z);}
  else if(id==21){p-=v;vrY(p,n,iB.x);p+=v;}
+ else if(id==23){if(abs(mod(floor(mod(iE.y,1000.)),4.)-v.x)>.4)p=vec3(-1.,.5,0.);}
  else if(id==22){if(vbit(256.)<.5)p=v;else p.y+=max(0.,iD.z);}
  if(sprung)p.y+=(p.x-iE.w)*iB.z+p.z*iB.w+iE.z;
  vrY(p,n,iA.w);p+=iA.xyz;}
 `;
 const UNP = 'vec3 vunp(float c){vec3 k=vec3(floor(c/65536.),mod(floor(c/256.),256.),mod(c,256.))/255.;return pow(k,vec3(2.2));}';
 const VERT = `transformed=vPp;vON=objectNormal;
-{float pt=aExt.x;vec3 sd=fract(vec3(iE.y*.137,iE.y*.317,iE.y*.713)),pc=vec3(1.);
+{float pt=aExt.x;float sq=mod(iE.y,1000.),wr=floor(iE.y/1000.)*.1;vec3 sd=fract(vec3(sq*.137,sq*.317,sq*.713)),pc=vec3(1.);
  if(pt>.5&&pt<1.5)pc=vunp(iC.x);else if(pt>1.5&&pt<2.5)pc=vunp(iC.y);
  else if(pt>2.5&&pt<3.5)pc=mix(mix(vec3(.02,.05,.13),vec3(.35,.08,.04),step(.5,sd.x)),vec3(.5,.48,.42),step(.72,sd.y));else if(pt>3.5)pc=mix(vec3(.72,.46,.32),vec3(.13,.06,.035),sd.z*sd.z);
  vColor.rgb*=pc;vArt=vec4(aExt.zw,0.,0.);float md=aTag;
@@ -53,6 +54,7 @@ const VERT = `transformed=vPp;vON=objectNormal;
  else if(md>2.5&&md<3.5)vArt.w=1.;
  else if(md>3.5){float d=mod(floor(iE.x/pow(10.,md-4.)+.001),10.);vArt=vec4(aExt.z+d*${f8(40 / 2048)},aExt.w,0.,1.);}}
  #endif
+ vArt.z=wr+(pt>.5&&pt<2.5||md>.5&&md<2.5?10.:0.);
  int lp=int(aExt.y+.5);vec3 L=vec3(0.);float on=vbit(1.)*smoothstep(.12,.4,uNight),bl=step(.5,fract(uTime*1.35+sd.x));
  if(lp==1)L=vec3(1.,.93,.78)*(on*5.+vbit(1.)*.35);
  else if(lp==2)L=vec3(1.,.03,.02)*(on*.9+vbit(2.)*2.6);
@@ -73,7 +75,11 @@ export function vehicleMaterials(atlas) { if (MATS) return MATS;
   const vdecl = VDECL + UNP, fdecl = 'varying vec4 vArt;varying vec3 vLamp;uniform sampler2D uAtlas;', uniforms = { uAtlas: { value: atlas } };
   const mat = addPose(patch(new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: 1.05 }), { key: 'veh', local: true, vdecl, fdecl, uniforms, vert: VERT,
     frag: `if(vArt.w>.5){vec4 q=texture2D(uAtlas,vArt.xy);if(q.a<.4)discard;diffuseColor.rgb=q.rgb/q.a;}
-     {float g=smoothstep(1.15,.25,vOP.y)*(.35+.65*vn(vOP.xy*1.7+vOP.z*3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.20,.165),g*.3);kR=mix(kR,.85,g*.4);}`, emis: 'totalEmissiveRadiance+=vLamp;' }));
+     {float w=vArt.z,pn=step(5.,w);w-=pn*10.;vec2 q=abs(vON.z)>.6?vOP.xy:abs(vON.x)>.6?vOP.zy:vOP.xz;float nr=1.-smoothstep(.004,.03,fwidth(q.x)+fwidth(q.y)),n1=vn(q*1.7+vOP.z*3.);
+      float g=smoothstep(1.25,.2,vOP.y)*(.35+.65*n1);vec3 dust=vec3(.23,.20,.165);diffuseColor.rgb=mix(diffuseColor.rgb,dust,g*(.14+.5*w));kR=mix(kR,.85,g*.4);
+      if(abs(vON.y)<.5){float st=smoothstep(.55,.95,vn(vec2(q.x*7.,q.y*.55+n1)));diffuseColor.rgb*=1.-st*w*.28*pn;}
+      else if(vON.y>.6)diffuseColor.rgb=mix(diffuseColor.rgb,dust,w*.35*vn(q*.9+4.));
+      float wc=clamp((w-.35)*1.6,0.,1.),ch=vn(q*9.)*.5+vn(q*31.)*.5,e=ch-(.97-wc*.2),k=smoothstep(0.,.02,e)*pn*nr*step(.01,wc);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.34,.3,.26),vec3(.11,.045,.022),smoothstep(.0,.05,e)),k*.9);kR=mix(kR,.9,k);}`, emis: 'totalEmissiveRadiance+=vLamp;' }));
   const glass = addPose(patch(new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, envMapIntensity: 1.4, side: THREE.DoubleSide }), { key: 'vehglass', local: true, vdecl: '\n#define VGLASS\n' + vdecl, fdecl, uniforms, vert: VERT, frag: 'diffuseColor.a=vTag;', emis: 'totalEmissiveRadiance+=vLamp*.4;' }));
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depth.onBeforeCompile = sh => { sh.uniforms.uTime = U.uTime; sh.uniforms.uCut = U.uCut;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTag;uniform float uTime;' + VDECL.replace('varying vec4 vArt;varying vec3 vLamp;', '')).replace('#include <begin_vertex>', 'vec3 vPp=position;vec3 vNn=vec3(0.,1.,0.);vpose(vPp,vNn);vec3 transformed=vPp;'); }; depth.customProgramCacheKey = () => 'vehdepth';
@@ -84,12 +90,16 @@ export const K = { P: m('#ffffff', { r: .34 }), S: m('#ffffff', { r: .5 }), blk:
   wood: m('#a57c4c', { r: .85 }), ply: m('#b99a6c', { r: .8 }), zinc: m('#c8ccce', { r: .5, m: .35 }), yel: m('#f2b91d', { r: .5 }), org: m('#ee6a1c', { r: .5 }), rope: m('#1f5fa8', { r: .6 }), hv: m('#ff6a13', { r: .8, e: .12 }), blue: m('#1b4fd1', { r: .2 }), glass: m('#1d2c33', { r: .05, m: .1, g: 1, a: .42 }), clear: m('#cfe0e4', { r: .05, g: 1, a: .16 }) };
 export class VB extends Builder {
   // L: 0 near, 1 middle, 2 far
-  constructor(L = 0) { super(); this.L = L; this.pt = [0, 0, 0, 0]; this.pa = 0; this.la = 0; this.ar = 0; this.uv = null; this.uc = null; this.x = { o: { a: [], b: [] }, g: { a: [], b: [] } }; }
+  constructor(L = 0, best = false) { super(); this.L = L; this.best = best; this.pt = [0, 0, 0, 0]; this.pa = 0; this.la = 0; this.ar = 0; this.uv = null; this.uc = null; this.x = { o: { a: [], b: [] }, g: { a: [], b: [] } }; }
   geo(mt, geom, mat4) { const k = mt.g ? 'g' : 'o', S = this[k], v0 = S.v; super.geo(mt, geom, mat4); const X = this.x[k], n = S.v - v0, q = this.uv, c = this.uc; for (let i = 0; i < n; i++) { X.a.push(...this.pt); X.b.push(this.pa, this.la, q ? q[i * 2] : c ? c[0] : 0, q ? q[i * 2 + 1] : c ? c[1] : 0); if (!mt.g) S.t[v0 + i] = this.ar; } return this; }
   part(id, x, y, z, f) { const o = this.pt; this.pt = [x, y, z, PART[id]]; f(); this.pt = o; return this; }
   paint(k, f) { const o = this.pa; this.pa = k; f(); this.pa = o; return this; }
   lamp(k, f) { const o = this.la; this.la = LAMP[k]; f(); this.la = o; return this; }
   near(f) { if (this.L == 0) f(); return this; } mid(f) { if (this.L < 2) f(); return this; } far(f) { if (this.L == 2) f(); return this; }
+  // only on the model one sees from two metres
+  hero(f) { if (this.best) f(); return this; }
+  // things only every fourth vehicle has: k = 0..3
+  some(k, f) { return this.part('some', k, 0, 0, f); }
   // boxes: chamfered up close, plain otherwise
   bx(mt, x, y, z, w, h, d, o = {}) { return this.box(mt, x, y, z, w, h, d, this.L == 0 && o.b ? o : { ...o, b: 0 }); }
   seg(n) { return this.L == 0 ? n : this.L == 1 ? Math.max(6, Math.round(n * .55)) : Math.max(5, Math.round(n * .35)); }
