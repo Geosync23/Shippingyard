@@ -1,6 +1,6 @@
 // GEOMETRY + MATERIAL KIT. Everything solid in the world shares ONE uber-material driven by vertex attributes, so a whole building is one draw call.
 import * as THREE from 'three';
-import { MASTS } from './shared/layout.js';
+import { MASTS } from './shared/layout.js'; import { GLSL_HUB } from './shared/hublights.js';
 // uCut: how far the roof of a building is taken off (x = hub, y = operations building, z = workshop). uPool: strength of the light masts
 export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uStyle: { value: 0 }, uWet: { value: 0 }, uSnow: { value: 0 }, uGlow: { value: new THREE.Color(1, .8, .56) }, uCut: { value: new THREE.Vector4() } };
 // uNight 0 day..1 night; uStyle 0 real,1 clay,2 poster,3 blueprint; uSnow 0..1 snow on outdoor tops
@@ -41,7 +41,7 @@ attribute vec4 pbr;attribute float aTag;varying vec4 vPbr;varying vec3 vWP;varyi
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvPbr=pbr;vTag=aTag;vON=normal;vOP=position;${opts.vert || ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\nvec4 kwp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nkwp=instanceMatrix*kwp;\n#endif\nvWP=(modelMatrix*kwp).xyz;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vPbr;varying vec3 vWP;varying vec3 vOP;varying vec3 vON;varying float vTag;uniform float uTime,uNight,uStyle,uSnow,uWet;uniform vec3 uGlow;uniform vec4 uCut;float kR;vec3 kE;${GLSL_PAT}${GLSL_MASTS}
+varying vec4 vPbr;varying vec3 vWP;varying vec3 vOP;varying vec3 vON;varying float vTag;uniform float uTime,uNight,uStyle,uSnow,uWet;uniform vec3 uGlow;uniform vec4 uCut;float kR;vec3 kE;${GLSL_PAT}${GLSL_MASTS}${GLSL_HUB}
 // light masts of the terminal: distance to the nearest one of the grid in layout.js
 float masts(vec2 p){float a=1e9,b=1e9;for(int i=0;i<NMX;i++)a=min(a,abs(p.x-MX[i]));for(int i=0;i<NMZ;i++)b=min(b,abs(p.y-MZ[i]));return exp(-(a*a+b*b)*.0011);}
 ${opts.fdecl || ''}`)
@@ -57,7 +57,8 @@ ${opts.frag || ''}`)
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=kE+diffuseColor.rgb*vPbr.z*mix(.35,1.,uNight);
 { // pools of light under the masts at night (no real lights needed). Indoor places add their own light with opts.emis
  float land=smoothstep(4.,-4.,vWP.z)*smoothstep(-450.,-430.,vWP.x)*(1.-smoothstep(395.,415.,vWP.x))*smoothstep(-300.,-280.,vWP.z)*(1.-smoothstep(26.,34.,vWP.y));
- totalEmissiveRadiance+=diffuseColor.rgb*uGlow*uNight*land*(.1+.55*masts(vWP.xz))*(.55+.45*clamp(vON.y,0.,1.));}
+ totalEmissiveRadiance+=diffuseColor.rgb*uGlow*uNight*land*(.1+.55*masts(vWP.xz))*(.55+.45*clamp(vON.y,0.,1.));
+ totalEmissiveRadiance+=diffuseColor.rgb*hubLight(vWP,vON,uNight);}
 ${opts.emis || ''}`);
   };
   mat.customProgramCacheKey = () => 'kit' + (opts.key || '') + (opts.local ? 'L' : '') + (opts.outdoor ? 'O' : '');
