@@ -2,7 +2,7 @@
 // Nothing is made up: a portion eaten comes out of a real pack, an empty pack goes into the bin, a full bin has to be carried down.
 import { hash, hash01, clamp } from '../rng.js';
 // need per clock minute, awake. Sleep and doing things fill them again (gain)
-const FALL = { food: .0021, rest: .00098, wash: .0006, fun: .0011, company: .0007 }, ASLEEP = { food: .0007, rest: 0, wash: .0004, fun: 0, company: 0 };
+const FALL = { food: .0021, rest: .00078, wash: .0006, fun: .0016, company: .0013 }, ASLEEP = { food: .0007, rest: 0, wash: .0004, fun: 0, company: 0 };
 export const NEEDS = ['food', 'rest', 'wash', 'fun', 'company', 'order'];
 // how much of it one person uses in a day, in portions (portions in a pack, and where it is kept, come from the catalogue: item.eat, item.uses, item.keep). Not named here: .3
 export const RATE = { coffee: 1.2, groundtin: 1.2, teatin: 1.2, teabags: 1.2, instantcoffee: 1.2, milk: .8, cowmilk: .9, butter: .8, cereal: .5, oats: .5, muesli: .5, cornflakes: .5, loaf: 1.6, sourdough: 1.6, rye: 1.4, eggs: .7, pasta: .3, penne: .3, ricebag: .4, rice: .4, potatoes: .5, onion: .3, salt: .8, sugar: .8, oliveoil: .5, sunoil: .5, soup: .2, beans: .2, choppedtoms: .3, wedge: .5, gouda: .5, apple: .4, bananas: .5, yoghurt: .3, spices: .4, carrots: .3,
@@ -69,7 +69,7 @@ export class Needs {
   pickOf(H, alt, k) { for (const id of alt.split('|')) if (this.have(H, id) >= k) return id; return null; }
   owns(H, id) { return H.placed.find(q => q.item == id) || null; }
   // a dish that can be made now for k people at that time of day ('b', 'l', 'd'); not the same as last time
-  dish(H, when, k, r) { let best = null, bs = -1; DISHES.forEach((D, n) => { if (!D[1].includes(when)) return; const need = []; for (const a of D[4]) { const id = this.pickOf(H, a, k); if (!id) return; need.push(id); } const nice = D[5].map(a => this.pickOf(H, a, k)).filter(Boolean); const s = D[3] + .12 * nice.length - (H.lastDish == n ? .5 : 0) + .35 * hash01(this.core.day, H.plan.i, n) - (k == 1 ? D[2] * .008 : 0); if (s > bs) { bs = s; best = { n, name: D[0], min: D[2], fill: Math.min(1, D[3] + .06 * nice.length), items: [...need, ...nice] }; } }); return best; }
+  dish(H, when, k, r) { let best = null, bs = -1; DISHES.forEach((D, n) => { if (!D[1].includes(when)) return; const need = []; for (const a of D[4]) { const id = this.pickOf(H, a, k); if (!id) return; need.push(id); } const nice = D[5].map(a => this.pickOf(H, a, k)).filter(Boolean); const s = D[3] + .12 * nice.length - (H.ate?.includes(n) ? .5 : 0) + .5 * hash01(this.core.day, H.plan.i, n) - (k == 1 ? D[2] * .008 : 0); if (s > bs) { bs = s; best = { n, name: D[0], min: D[2], fill: Math.min(1, D[3] + .06 * nice.length), items: [...need, ...nice] }; } }); return best; }
   snack(H) { return SNACKS.find((id, i) => this.have(H, id) >= 1 && hash01(this.core.day, H.plan.i, i) < .7) || SNACKS.find(id => this.have(H, id) >= 1) || null; }
   drink(H) { return this.pickOf(H, hash01(H.plan.i, 9) < .6 ? 'coffee|groundtin|instantcoffee|teabags|teatin' : 'teabags|teatin|coffee|groundtin|instantcoffee', 1); }
   // ---- what this household always wants to have in

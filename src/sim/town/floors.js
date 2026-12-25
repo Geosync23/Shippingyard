@@ -1,9 +1,33 @@
-// INSIDE THE HOUSES: which thing in a flat is used, by whom, and how one walks there. A floor nobody looks at costs nothing: the walk is a waiting time and the person is set down where the thing stands.
-import { slow } from '../crew/slow.js';
-export class Floors { constructor(F) { this.F = F; this.core = F.core; this.town = F.town; this.stuck = 0; }
-  start() {}
-  *go(r) { yield 4; return null; }
-  leave() {}
-  *up(r) { if (r.p) this.F.sim.people.show(r.p, false); yield 8 + 14 * r.H.plan.floor; }
-  *down(r) { yield 6 + 11 * r.H.plan.floor; }
+// INSIDE THE HOUSES: which thing in a home is used, by whom, and how one gets there. Plans: src/shared/town/homes.js.
+// A floor nobody looks at costs nothing: a walk is a waiting time of the same length, and r.pos says where somebody is. When a floor is opened (town.look), those on it get a body where they are, and walk from then on.
+import { hash01 } from '../rng.js'; import { homePlan, commonPlan, paintFloor, stairDoors } from '../../shared/town/homes.js'; import { BUILDING, floorY } from '../../shared/townplan.js';
+const ELSE = { company: ['sit', 'eat'], fun: ['sit', 'eat'], read: ['sit', 'eat'], work: ['eat', 'sit'], order: ['hands', 'cook'], sit: ['company', 'read', 'eat'], food: ['cook'], cook: ['hands', 'food'], hands: ['wash'], dress: ['order', 'hands'], eat: ['sit', 'company'], rest: ['sit', 'company'], toilet: ['hands'], wash: ['hands'] }, UP = new Set(['reach', 'stand', 'operate', 'lift', 'sweep', 'play', 'kneel']);
+const FLIGHT = 11; // seconds for one flight of stairs
+export class Floors { constructor(F) { this.F = F; this.core = F.core; this.town = F.town; this.stuck = 0; this.memo = {}; this.opens = 0; }
+  start() { const me = this; this.core.run((function* () { for (; ;) { yield me.town.changed; me.refresh(); } })(), 'floors opened'); }
+  // every place of a home where something can be done
+  uses(id) { return this.memo[id] ||= homePlan(id).things.flatMap(t => (t.use || []).map(u => ({ ...u, f: t.f ?? homePlan(id).floors[0], t: t.k, thing: t.id, room: t.room, by: null }))); }
+  seen(r) { return r.pos && this.town.seen(r.H.plan.b, r.pos.f); }
+  grid(b, f) { const G = this.F.sim.nav.grids, id = this.town.grid(b, f); if (!G[id] || !G[id].homes) { const B = BUILDING[b], g = G[id] || this.F.sim.nav.grid({ id, x0: B.x0, z0: B.z0, x1: B.x1, z1: B.z1, cell: .3, y: floorY(B, f) }); if (!g.shop) { g.cost.fill(0); paintFloor(g, b, f); } g.homes = true; } return id; }
+  // somebody's own bed: the first two of a couple share the wide one
+  bed(r) { if (r.bed) return r.bed; const L = this.uses(r.home).filter(u => u.need == 'rest'), T = r.H.people.map(o => o.bed).filter(Boolean); return r.bed = L.find(u => !T.includes(u)) || L[0] || null; }
+  pick(r, need, near) { if (need == 'rest') { const b = this.bed(r); if (b && (!b.by || b.by == r)) return b; } const L = this.uses(r.home), at = near?.pos || r.pos; for (const k of [need, ...ELSE[need] || []]) { let b = null, bd = 1e9; for (let i = 0; i < L.length; i++) { const u = L[i]; if (u.need != k || u.by) continue; const d = (at ? Math.hypot(u.x - at.x, u.z - at.z) + (u.f != at.f ? 6 : 0) : 0) * (near ? 1 : .5) + (near ? 0 : 4 * hash01(r.key, i)); if (d < bd) { bd = d; b = u; } } if (b) return b; } return null; }
+  *go(r, need, pose, o = {}) { const s = this.pick(r, need, o.near); if (!s) { yield 3; return null; } this.leave(r, r.seat); s.by = r; r.seat = s; const to = s.from || s; yield* this.move(r, to.x, to.z, s.f); const how = s.seat > 0 && UP.has(pose) ? s.pose : pose; if (s.from && this.seen(r) && r.p) yield* this.F.sim.people.line(r.p, s.x, s.z, null, .8); r.pos = { x: s.x, z: s.z, f: s.f }; r.how = { pose: how, ry: s.ry, seat: s.seat || 0, hold: o.hold || null }; this.pose(r); return s; }
+  leave(r, s) { if (s && s.by == r) s.by = null; if (r.seat) { r.rise = r.seat.from || null; r.seat = null; } r.how = null; if (r.p && this.seen(r) && r.at == 'home') { const P = this.F.sim.people; P.A.sit[r.p.i] = 0; P.take(r.p, null); P.pose(r.p, 'stand'); } }
+  pose(r) { const h = r.how, p = r.p, P = this.F.sim.people; if (!h || !p || !this.seen(r)) return; P.A.sit[p.i] = h.seat > 0 ? h.pose == 'sleep' ? 150 + Math.round(h.seat * 100) : Math.max(10, Math.round(h.seat * 100)) : 0; P.take(p, h.hold); P.pose(p, h.pose, h.ry); }
+  // ---- moving about
+  *move(r, x, z, f) { const b = r.H.plan.b; if (!r.pos) r.pos = this.inside(r); if (r.rise) { const u = r.rise; r.rise = null; if (r.p && this.seen(r)) yield* this.F.sim.people.line(r.p, u.x, u.z, null, .9); r.pos = { x: u.x, z: u.z, f: r.pos.f }; } while (r.pos.f != f) yield* this.flight(r, r.pos.f < f); yield* this.seg(r, x, z); }
+  // one floor, from r.pos to x, z
+  *seg(r, x, z) { const P = this.F.sim.people, d = Math.hypot(x - r.pos.x, z - r.pos.z) * 1.25; r.moving = true; const end = this.core.t + d / 1.05; while (!this.seen(r) && this.core.t < end) yield Math.min(1.5, Math.max(.1, end - this.core.t)); if (this.seen(r) && this.core.t < end) { const p = this.show(r); if (p) { const ok = yield* P.walk(p, x, z, { grid: this.grid(r.H.plan.b, r.pos.f), v: r.pace * .8 }); if (ok === false) this.stuck++; if (p.gone) { r.moving = false; return; } } } r.pos = { x, z, f: r.pos.f }; r.moving = false; }
+  // one flight of stairs up or down. The parts on an open floor are really climbed
+  *flight(r, up) { const b = r.H.plan.b, f = up ? r.pos.f : r.pos.f - 1, D = (this.memo['s' + b] ||= stairDoors(b)).find(d => d.a == this.town.grid(b, f)); if (!D) { yield 5; r.pos.f += up ? 1 : -1; return; } const P = this.F.sim.people, W = [[D.ax, D.az, floorY(BUILDING[b], f)], ...D.via, [D.bx, D.bz, floorY(BUILDING[b], f + 1)]]; if (!up) W.reverse(); yield* this.seg(r, W[0][0], W[0][1]); const mid = Math.ceil(W.length / 2), T = this.town, g = up ? f + 1 : f; r.moving = true;
+    if (T.seen(b, r.pos.f) && r.p) { for (const w of W.slice(1, mid)) yield* P.line(r.p, w[0], w[1], w[2], .8); P.show(r.p, false); yield FLIGHT / 2; } else if (T.seen(b, g)) { yield FLIGHT / 2; const p = this.F.body(r), w0 = W[mid - 1]; if (p) { P.A.sit[p.i] = 0; P.put(p, w0[0], w0[1], r.pos.ry || 0, w0[2]); P.pose(p, 'stand'); P.show(p, true); for (const w of W.slice(mid)) yield* P.line(p, w[0], w[1], w[2], .8); } } else yield r.old ? FLIGHT * 1.5 : FLIGHT;
+    const e = W[W.length - 1]; r.pos = { x: e[0], z: e[1], f: g }; r.moving = false; if (T.seen(b, g)) this.show(r); else if (r.p) P.show(r.p, false); }
+  inside(r) { const d = homePlan(r.home).door, i = d.in || d; return { x: i.x, z: i.z, f: homePlan(r.home).floors[0] }; }
+  // from the house door up to the flat, and back
+  *up(r) { const b = r.H.plan.b, C = commonPlan(b), P = this.F.sim.people, d = C.door?.in; if (r.p) P.show(r.p, false); r.how = null; r.rise = null; r.pos = d ? { x: d.x, z: d.z, f: 0 } : this.inside(r); if (this.seen(r)) this.show(r); const i = this.inside(r); yield* this.move(r, i.x, i.z, i.f); }
+  *down(r) { const C = commonPlan(r.H.plan.b), d = C.door?.in || this.inside(r); this.leave(r, r.seat); yield* this.move(r, d.x, d.z, 0); }
+  // ---- bodies
+  show(r) { const P = this.F.sim.people, had = r.p && P.A.alive[r.i] == 1, p = this.F.body(r); if (!p) return null; if (!had) { P.put(p, r.pos.x, r.pos.z, r.how?.ry ?? r.k % 6, floorY(BUILDING[r.H.plan.b], r.pos.f)); P.A.sit[p.i] = 0; P.pose(p, 'stand'); P.show(p, true); this.pose(r); } p.grid = this.grid(r.H.plan.b, r.pos.f); return p; }
+  refresh() { this.opens++; for (const r of this.F.list) { if (r.at != 'home' && r.at != 'stairs' || !r.pos) continue; const P = this.F.sim.people; if (this.seen(r)) this.show(r); else if (r.p && !(r.moving && P.A.alive[r.i] == 2)) P.show(r.p, false); } }
 }
