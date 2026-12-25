@@ -1,14 +1,15 @@
 // HOW CRANES MOVE. Every crane has a goal (x, load position z, hoist y) and a list of obstacles; step() drives gantry, trolley, hoist and boom with real acceleration,
 // lets trolley and hoist overlap where the way is free, lets the load swing a little and slows down before it lands.
-import { STS, RTG, MHC, boxH } from '../../shared/cranegeo.js'; import { LID } from '../../shared/harbourplan.js'; import { MHC_RANGE } from '../../shared/termplan.js';
+import { fractions } from '../rng.js'; import { STS, RTG, MHC, boxH } from '../../shared/cranegeo.js'; import { LID } from '../../shared/harbourplan.js'; import { MHC_RANGE } from '../../shared/termplan.js';
 export const H = u => u.lidOf ? LID.H : boxH(u.type);
 // hoist loaded, hoist empty, its acceleration; trolley; gantry (m/s, m/s2)
 const SPEED = { sts: { hl: 1.75, he: 2.9, ha: 1.2, tv: 4.2, ta: .95, gv: 1.15, ga: .22, rope: STS.railY - 2 }, rtg: { hl: .95, he: 1.45, ha: .8, tv: 1.9, ta: .6, gv: 2.7, ga: .42, rope: RTG.girderY },
   mhc: { hl: 1.7, he: 2.6, ha: 1, sv: .2, sa: .055, rv: 1.6, ra: .5, gv: .7, ga: .15, rope: MHC.pivotY + 24 } };
+const FR = 'x z ry trolley hoist boom spread sway slew radius flip tilt vx vt vh vs vr sv tx tz ty tb tspread ts tr safe ox oz tox px pz ptrolley phoist pboom psway pslew pradius pspread turned turnTo cycle avg'.split(' ');
 const HALF = 1.3; // half width of a box plus a little air
 export function makeCrane(o) { const c = { x: 0, z: 0, ry: 0, trolley: 0, hoist: 12, boom: 0, spread: 1, sway: 0, slew: 0, radius: 16, flip: 0, locked: 0, quiet: false, load: null, lid: false, op: null, state: 'idle', phase: 'wait', fault: null, moves: 0, cycle: 0, avg: 0, queue: [], next: [], tilt: 0,
     vx: 0, vt: 0, vh: 0, vs: 0, vr: 0, sv: 0, tx: 0, tz: 0, ty: 12, tb: 0, tspread: 1, ts: 0, tr: 16, obs: [], safe: 14, at: true, ox: 0, oz: 0, tox: 0, stop: false, id: undefined, kind: undefined, name: undefined, block: undefined, S: null, px: 0, pz: 0, ptrolley: 0, phoist: 0, pboom: 0, psway: 0, pslew: 0, pradius: 0, pspread: 0, yf: null, operator: null, turned: 0, turnTo: 0, n: undefined, lane: undefined, berths: undefined, sx: undefined, tks: undefined, w: undefined, shipObj: undefined, ship: undefined, bay: undefined, nx: undefined, there: undefined, last: undefined, push: undefined, coneZ: undefined, hang: undefined, want: undefined, dry: undefined, ...o }; /* every field from the start: cranes of one shape are quicker */
-  c.S = SPEED[c.kind]; c.tx = c.x; c.tz = c.trolley; c.ty = c.hoist; c.ts = c.slew; c.tr = c.radius; c.tb = c.boom; snap(c); return c; }
+  fractions(c, FR); c.S = SPEED[c.kind]; c.tx = c.x; c.tz = c.trolley; c.ty = c.hoist; c.ts = c.slew; c.tr = c.radius; c.tb = c.boom; snap(c); return c; }
 function snap(c) { c.px = c.x; c.pz = c.z; c.ptrolley = c.trolley; c.phoist = c.hoist; c.pboom = c.boom; c.psway = c.sway; c.pslew = c.slew; c.pradius = c.radius; c.pspread = c.spread; }
 const R = new Float64Array(2); // result of ax(): place, speed (a typed array: numbers in variables of a module are made anew at every change)
 function ax(p, v, t, max, acc, dt) { const d = t - p, a = Math.abs(d); if (a < .012 && Math.abs(v) < .12) { R[0] = t; R[1] = 0; return; } const w = Math.min(max, Math.sqrt(1.7 * acc * a), a / dt) * Math.sign(d); let dv = w - v; const m = acc * dt * (Math.abs(w) < Math.abs(v) ? 1.6 : 1); if (dv > m) dv = m; else if (dv < -m) dv = -m; const n = v + dv, q = p + n * dt; if ((t - q) * d < 0 && Math.abs(n) < .5) { R[0] = t; R[1] = 0; } else { R[0] = q; R[1] = n; } }

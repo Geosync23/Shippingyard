@@ -9,6 +9,9 @@ export class Rng {
   gauss() { return (this.next() + this.next() + this.next() + this.next() - 2) * 1.0; } // roughly -1..1
   weighted(obj) { let t = 0; for (const k in obj) t += obj[k]; let r = this.next() * t; for (const k in obj) if ((r -= obj[k]) <= 0) return k; for (const k in obj) return k; }
 }
+// tells the engine at birth which fields of an object will hold fractions. Without it every first fraction changes the inner shape of the object, and functions that
+// have seen many shapes make a new number object for every single change (that was 100 KB a tick)
+export const fractions = (o, keys) => { for (const k of keys) { const v = o[k]; o[k] = .5; o[k] = v ?? 0; } return o; };
 export const hash = (...a) => { let h = 2166136261; for (const v of a) { h = Math.imul(h ^ (v | 0), 16777619); h ^= h >>> 13; } h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); return (h ^ (h >>> 16)) >>> 0; };
 export const hash01 = (...a) => hash(...a) / 4294967296;
 export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
