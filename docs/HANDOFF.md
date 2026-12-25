@@ -1,8 +1,8 @@
 # Handing over, or picking up after a break
 Read this first if you are new here, in another session, or if your memory has just been shortened. It says where things stand and points to the rest. Keep it short and true: a wrong handoff is worse than none.
 
-## Where things stand (25 December, 08:30 UTC)
-**Planned pause in phase 1 (port and hub).** Nothing is playable or published. All parts are saved. The saved state was checked as a whole: one hour of simtest with 0 errors, the page builds and opens. In the page the cargo work is still done by stand-ins (`src/sim/stub.js`).
+## Where things stand (25 December, 10:45 UTC)
+**Phase 1 (port and hub) goes on since 10:45 with all twelve parts at work.** The table shows the state at the start of this round. Nothing is playable or published. All parts are saved. The saved state was checked as a whole: one hour of simtest with 0 errors, the page builds and opens. In the page the cargo work is still done by stand-ins (`src/sim/stub.js`).
 
 | Part | Runs | Written, never run or seen | Missing |
 |---|---|---|---|
