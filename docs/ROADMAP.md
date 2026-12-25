@@ -9,6 +9,7 @@ The order matters more than the dates. Each stage must be good by itself before 
 6. **The worlds connected**: airport and railway station as further portals. Separate places, one stream of people and goods. The means is the travel document described in docs/CITY.md.
 
 ## What must stay true all the way, so that later stages fit
+- Every place offers the same doors: watch, understand, people, connections, play, scaled to its size (docs/CITY.md). What the interface builds for port and hub (cards, places, control room) has to be reusable for a cafe.
 - The simulation runs without a picture and without a page, so that several worlds can run side by side.
 - Things have identity and history: a box, a parcel and a single article keep their number and their list of what happened to them.
 - Everything enters and leaves through portals with a record of who, what, from, to and when.

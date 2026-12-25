@@ -4,6 +4,25 @@ Status: **size, look, phases and first shops agreed; building is paused** until 
 ## What it is for
 The port and the hub end at a road to the north. The town is where the story of the package ends: van, doorstep or loading bay, box cut open, object on the shelf, wall or table. Later it becomes a complete simulated town: every building, floor and room enterable, somebody living behind every door.
 
+## The guiding idea: every business is a hub of its own
+Click any business and it opens as a complete little world, in the same spirit as the port, the airport and the railway station, **scaled to what that business is**. A cafe is not a decorated box with an "enter" button; it is a small airport for coffee.
+
+What opens, for every place in town:
+| Layer | Large hub (port) | Grocery | Cafe |
+|---|---|---|---|
+| **Watch** | whole port, roof off, follow anybody | hall, bakery, cold store, loading bay | counter, kitchen, six tables |
+| **Understand** | control room, bay plans, figures | stock, deliveries, rota, tills, waste | orders, beans and milk, the day's takings |
+| **People** | name, job, shift, what they do now and next | the same | the same |
+| **Connections** | ships, trains, vans | which van, which box, which ship; who bought it and where it is now | who supplies it, who sits there and where they came from |
+| **Play** | many jobs, management, stories | several jobs, a manager's week, stories | one or two jobs, a morning rush, one good story |
+
+What follows from it:
+- **One shared frame, own content.** Every place offers the same handful of doors (watch, understand, people, connections, play), so a player who knows one knows all. What lies behind them is made for that business, with its own rhythm, own troubles and own look. Never a form filled in with other words.
+- **Depth follows size.** A kiosk may have one screen and one job; that is right as long as it is real. No empty menus: an option that has nothing behind it is not shown.
+- **Not only businesses.** Homes, vans, a bench, a parcel, a person: everything can be clicked and offers what makes sense for it.
+- **Connections are a way to travel.** From the vase on the shelf to the van, the hub, the crane and the ship, and back. Every link leads to the real thing, wherever it is now.
+- **Technically**: each business is a module that registers itself (plan of its rooms, processes, staff roles, goods in and out, figures, jobs through `core.job`, stories). Town, interface and games know only that contract. The hub at the port is the first and largest example; the grocery, T1's first business, turns its pattern into the general contract.
+
 ## How big
 Compact rather than wide: about 480 x 420 m, 25 to 30 blocks, 80 to 90 buildings, 600 to 800 residents. That is the size of the earlier open-world experiment, but with everybody and every room real. Bigger would be emptier. A town feels large through height differences, winding streets and views, not through hectares.
 
