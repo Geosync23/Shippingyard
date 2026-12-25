@@ -180,3 +180,10 @@ I build against `cranegeo.js` (cranes), `harbourplan.js` (ships, covers), landsi
 - trade: `town.trade.make(item, v, from)` -> lot; `town.trade.use(lot, n, how)` = goods leave the world (`'eaten' | 'used' | 'worn' | 'binned'`); `town.trade.order(homeId, [{item, v, n}], r)` = by parcel through hub and van.
 - roads: grid `town`; `town.roads.door(bId)` -> `{x, z, ry}` on the pavement in front of the house door and `town.roads.door(bId, 'shop')`; `yield* town.roads.leave(r, how)` and `yield* town.roads.back(r, how)` with how = `'bus' | 'car' | 'foot'` out of and into the town through a portal; `home.parcel {home, parcel}` when the courier has handed one over (at home: `folk.atDoor(homeId)` -> somebody who opens, or null).
 - homes: `homePlan(id)`, `commonPlan(bId)`; `use.need` one of `cook, eat, food (snack at the fridge), rest (bed), sit, wash (shower), hands, toilet, fun, read, work, company, order, dress`.
+
+## town, openings of the outside walls (`src/shared/town/fronts.js`; owner: facades)
+Rooms, halls and shops are laid out by these, the outside is built from them. Outside walls are `WALL` = .3 m thick, inside the outline of `townplan.js`.
+- `windowsOf(bId, floor)` -> `[{id, x, z (middle, outer face), ry (outwards), w, h, y (sill above the floor), k: 'sash'|'arch'|'mill'|'steel'|'bay'|'french'|'small'|'shop'|'door'|'dock', to}]`. No window stands on the line between two flats of the front; bays stand out by .75 m.
+- `DOORS` = every door of the street: `{id, b, to: 'shop'|'stair'|'home'|'yard'|'goods'|'dock', x, z (pavement, .9 m outside), ix, iz (1.1 m inside), ry, w}`. `stair` = house door of the flats. They open by themselves when somebody is within 1.5 m.
+- `homeAt(bId, floor, side, u)` -> id of the home behind a window: homes count from west to east, street side first; of 5 homes 3 lie on the street, of 3 two.
+
