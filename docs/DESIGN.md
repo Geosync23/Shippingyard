@@ -22,3 +22,10 @@ It should lean towards real enterprise software: real plans, queues, documents, 
 - Cranes, trucks and people are real size. Ships are a smaller class (128 to 236 m) with every box drawn.
 - A lift is one 40 ft box or a pair of 20 ft boxes that stay together.
 - Robots that carry shelves: kept as a later upgrade of the hub, see docs/CITY.md, "Later".
+- **Town**: size, phases and a north-eastern harbour look are agreed, homewares and furniture follow the grocery; building it is paused (docs/CITY.md). The port's surroundings should already belong to that town.
+- **Documentation is part of the work**: thorough handoff notes and design documents, renewed at milestones rather than constantly.
+
+## Open points for the owner
+- Are the names Port Linnet and Magpie Parcels right?
+- Is our reading of the town's look right? See docs/CITY.md.
+- When should the shelf-carrying robots come?

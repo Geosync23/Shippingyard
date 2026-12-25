@@ -21,5 +21,5 @@ Status: [ ] open · [~] in work · [x] done and looked at
 ## Phase 2: hard looks
 [ ] whole days without anything stuck · [ ] every view upright and sideways · [ ] cost on a phone · [ ] independent review · [ ] page published
 
-## Phase 3: the town
-See docs/CITY.md.
+## Phase 3: the town (agreed, paused)
+Starts when phase 2 is done. See docs/CITY.md; the way beyond it is in docs/ROADMAP.md.

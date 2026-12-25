@@ -1,5 +1,5 @@
 # The town: proposal
-Status: proposal, waiting for the owner. Nothing here is built yet except the seeds named under "Already growing".
+Status: **size, look, phases and first shops agreed; building is paused** until port and hub are finished. Nothing here is built yet except the seeds named under "Already growing".
 
 ## What it is for
 The port and the hub end at a road to the north. The town is where the story of the package ends: van, doorstep or loading bay, box cut open, object on the shelf, wall or table. Later it becomes a complete simulated town: every building, floor and room enterable, somebody living behind every door.
@@ -17,11 +17,11 @@ Buildings are made from room kits (a kitchen has 30 variations, not one model pe
 ## One of each, done properly
 First delivered to, and first simulated, in this order:
 1. **Grocery** (the big one): loading bay, cold store, bakery oven, produce hall, fish on ice, end-of-aisle displays, tastings, tills, trolleys, staff rota, shelf filling at night. Pallets from the port's reefers arrive by truck.
-2. Homewares and hardware · 3. Toys and books · 4. Clothes · 5. Pharmacy · 6. Cafe and bakery · 7. Office house with a post room · 8. Parcel point and corner shop · 9. Homes: three apartment houses and a row of small houses.
+2. Homewares and hardware · 3. **Furniture store** (rooms set up as if lived in, warehouse behind) · 4. Toys and books · 5. Clothes · 6. Cafe and bakery · 7. Pharmacy · 8. Office house with a post room · 9. Parcel point and corner shop · 10. Homes: three apartment houses and a row of small houses.
 Later: school, clinic, restaurant, hotel, gym, cinema, library, town hall, police and fire, garage, church, market.
 
 ## Phases
-- **T1, one street, whole truth.** One street with the grocery, five shops, a cafe, an office floor, one apartment house, eight small houses; about 150 residents. Magpie vans really deliver, people really buy, the shelf really empties, the order really goes back to the port. The story of the package is complete here. This is the test of everything.
+- **T1, one street, whole truth.** One street with the grocery, five shops (homewares and furniture first), a cafe, an office floor, one apartment house, eight small houses; about 150 residents. Magpie vans really deliver, people really buy, the shelf really empties, the order really goes back to the port. The story of the package is complete here. This is the test of everything.
 - **T2, the town.** The other blocks, 600 to 800 residents, traffic, buses, parks, school, clinic; all rooms enterable.
 - **T3, the economy.** Money, wages, rents, prices, shortages: when a ship is late, a shelf is empty, a recipe changes, somebody complains, a shop loses a customer.
 - **T4, games.** Courier first, because it needs nothing new; then shop, cafe, resident, mayor, mystery. As in the sister projects: every one is a job or a story inside the one simulation.
@@ -39,7 +39,12 @@ Not one seamless map. Each world runs by itself, and they exchange **travel docu
 ## Later, for the hub
 Robots that drive under shelves and bring them to the packer (kept in mind on the owner's wish): one zone of the rack hall could be converted, as a visible before and after and as a decision in a manager game.
 
-## Questions for the owner
-1. Town of this size and density, or smaller and even deeper?
-2. Look: Mediterranean hill town, northern harbour town, or a mix? (The port's surroundings hint at a colourful northern harbour town.)
-3. Which shop matters most after the grocery?
+## Decided
+- **Size**: as above, about 480 x 420 m, 80 to 90 buildings, 600 to 800 residents. Not smaller.
+- **Phases**: T1 to T5 as above.
+- **Look**: a north-eastern harbour town in cheerful colours. Our reading of it: painted clapboard and weathered shingle houses with porches and bay windows, brick warehouses and mill buildings turned into shops and lofts, a white steeple, a lighthouse, granite kerbs and sea walls, a hill with crooked streets, pines and maples, real autumns and snowy winters.
+- **Shops after the grocery**: homewares **and a furniture store** come next, because their goods are seen again in people's homes. Furniture also gives the vans two-person deliveries, assembly in the room, and old pieces carried out.
+
+## Open
+- Whether that reading of the look is right (ask with a picture).
+- Seasons: one season at a time, or a running year?
