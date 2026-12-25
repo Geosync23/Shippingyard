@@ -28,7 +28,7 @@ export class Core {
   add(f) { this.steps.push(f); }
   tickOnce() { this.tick++; this.t = this.tick * TICK; for (const f of this.steps) f(TICK); while (this.heap.length && this.heap[0].w <= this.t + 1e-6) this.ready.push(this._pop()); const slot = this.tick % WHEEL, due = this.wheel[slot]; if (due !== null && due.length) { const r = this.ready; for (let i = 0; i < due.length; i++) r.push(due[i]); this.nWheel -= due.length; due.length = 0; }
     const p = this.polls, np = p.length; let k = 0; for (let i = 0; i < np; i++) { const t = p[i]; if (t.dead) { this.nTasks--; continue; } let x; try { x = t.poll(); } catch (e) { this.fail(e, t); t.done = true; t.end.fire(); continue; } if (x) { t.val = x; this.ready.push(t); } else p[k++] = t; } for (let i = np; i < p.length; i++) p[k++] = p[i]; p.length = k;
-    let n = 0; while (this.ready.length) { const q = this.ready; this.ready = this.spare; for (let i = 0; i < q.length; i++) this._go(q[i]); q.length = 0; this.spare = q; if (++n > 200) { this.fail(new Error('tasks chase each other')); break; } } }
+    let n = 0; while (this.ready.length) { const q = this.ready; this.ready = this.spare; for (let i = 0; i < q.length; i++) this._go(q[i]); q.length = 0; this.spare = q; if (++n > 200) { this.fail(new Error('tasks chase each other: ' + this.ready.slice(0, 6).map(t => t.name || String(t.st[0]?.constructor?.name)).join(', '))); break; } } }
   advance(dt) { this.acc += dt; while (this.acc >= TICK - 1e-9) { this.acc -= TICK; this.tickOnce(); } this.alpha = this.acc / TICK; }
   // ---- events and the log. say() keeps the last lines for the news ticker; emit() is for modules
   on(ev, f) { (this.subs[ev] ||= []).push(f); } emit(ev, a) { const s = this.subs[ev]; if (s) for (const f of s) f(a); }
