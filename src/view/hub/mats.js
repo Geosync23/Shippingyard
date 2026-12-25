@@ -4,7 +4,7 @@ import { makeOpaque, makeGlass, U } from '../../kit.js'; import { HUB } from '..
 export const uWall = { value: new THREE.Vector4(30, 30, 30, 30) };
 export const EAVE = 10.4; // everything of the shell above this height is roof
 const f = v => v.toFixed(2);
-export const CUT_GLSL = `uniform vec4 uWall;float hubCut(vec3 w){float H=40.;if(w.z>${f(HUB.z1 - .62)})H=min(H,uWall.x);if(w.z<${f(HUB.z0 + .62)})H=min(H,uWall.y);if(w.x<${f(HUB.x0 + .62)})H=min(H,uWall.z);if(w.x>${f(HUB.x1 - .62)})H=min(H,uWall.w);return H;}`;
+export const CUT_GLSL = `uniform vec4 uWall;float hubCut(vec3 w){float H=40.;if(w.z>${f(HUB.z1 - 1)})H=min(H,uWall.x);if(w.z<${f(HUB.z0 + 1)})H=min(H,uWall.y);if(w.x<${f(HUB.x0 + 1)})H=min(H,uWall.z);if(w.x>${f(HUB.x1 - 1)})H=min(H,uWall.w);return H;}`;
 const DIS = `if(vWP.y>hubCut(vWP))discard;if(uCut.x>.001&&vWP.y>${f(EAVE)}&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<uCut.x)discard;`;
 // extra patterns: 16 = ribbed metal panels, 17 = solar cells, 18 = hazard stripes, 19 = roll door slats, 20 = window glass, lit at night, 21 = polished concrete, 22 = wire mesh (glass material)
 const PATS = `int hp=int(vPbr.w+.5);if(hp>15){vec3 an=abs(vON);vec2 q=an.x>an.z?vWP.zy:vWP.xy;float fw=max(fwidth(q.x),fwidth(q.y)),nr=1.-smoothstep(.04,.16,fw),nr2=1.-smoothstep(.2,.8,fw);
