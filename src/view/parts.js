@@ -7,6 +7,7 @@ import * as port from './port/index.js';
 import * as world from './world/index.js';
 import * as vehicles from './vehicles.js';
 import * as trains from './trains.js';
+import * as couriers from './couriers.js';
 import * as water from './water.js';
 import * as ships from './ships.js';
 import * as crewgear from './crewgear.js';
@@ -20,6 +21,7 @@ export const parts = [
   ['port', 'Paving the quay', port],
   ['vehicles', 'Warming up the engines', vehicles],
   ['trains', 'Coupling the wagons', trains],
+  ['couriers', 'Handing out the parcels', couriers],
   ['water', 'Letting the water in', water],
   ['ships', 'Launching the ships', ships],
   ['crewgear', 'Calling the cat', crewgear],
