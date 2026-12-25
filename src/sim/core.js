@@ -4,7 +4,7 @@ export const TICK = .1; //          seconds of motion per tick
 export const CLOCK = 1 / 8; //      clock minutes per second of motion: a day lasts 192 minutes at speed 1, 12 minutes at speed 16
 export const DAY = 1440 / CLOCK; // seconds of motion in a day
 const WHEEL = 2048;
-// tasks: `yield 3` waits 3 s of motion, `yield () => test` waits until it is true (asked every tick, keep it cheap), `yield signal` waits for signal.fire(), `yield* other()` runs another one.
+// tasks: `yield 3` waits 3 s of motion, `yield () => test` waits until it is true (asked every tick, keep it cheap), `yield signal` waits for signal.fire(), `yield* other()` runs another one; `yield other()` does the same and is quicker when the other one asks for every tick (the clockwork then wakes it directly, not through all its callers).
 export class Signal { constructor() { this.w = []; } fire(v) { const w = this.w; this.w = []; for (const t of w) { t.val = v; t.core.ready.push(t); } } }
 export class Core {
   constructor(seed = 7) { this.seed = seed; this.rng = new Rng(seed); this.t = 0; this.tick = 0; this.alpha = 0; this.acc = 0; this.ready = []; this.heap = []; this.polls = []; this.steps = []; this.subs = {}; this.log = []; this.errors = []; this.nTasks = 0; this.claims = []; this.t0 = 0; this.wheel = new Array(WHEEL).fill(null); this.nWheel = 0; this.spare = []; }
@@ -14,7 +14,7 @@ export class Core {
   // ---- tasks
   run(gen, name = '') { const t = { core: this, st: [gen], name, val: undefined, done: false, dead: false, end: new Signal() }; t.cancel = () => { if (t.done || t.dead) return; t.dead = true; for (const g of t.st.reverse()) try { g.return(); } catch (e) { this.fail(e, t); } t.end.fire(); }; this.nTasks++; this.ready.push(t); return t; }
   fail(e, t) { this.errors.push(`${t?.name}: ${e.stack}`); if (this.errors.length < 12) console.error('TASK', t?.name, e); }
-  _go(t) { for (; ;) { if (t.dead) { this.nTasks--; return; } let r; try { r = t.st[t.st.length - 1].next(t.val); } catch (e) { this.fail(e, t); t.done = true; this.nTasks--; t.end.fire(); return; } t.val = undefined; const v = r.value;
+  _go(t) { for (; ;) { if (t.dead) { this.nTasks--; return; } let r; try { r = t.st[t.st.length - 1].next(t.val); } catch (e) { t.st.pop(); let g; while ((g = t.st[t.st.length - 1])) try { r = g.throw(e); break; } catch (x) { e = x; t.st.pop(); } if (!g) { this.fail(e, t); t.done = true; this.nTasks--; t.end.fire(); return; } } t.val = undefined; const v = r.value;
     if (r.done) { t.st.pop(); t.val = v; if (!t.st.length) { t.done = true; t.res = v; this.nTasks--; t.end.fire(v); return; } continue; }
     if (typeof v == 'number') { this._at(this.t + v, t); return; } if (typeof v == 'function') { const x = v(); if (x) { t.val = x; continue; } t.poll = v; this.polls.push(t); return; }
     if (v instanceof Signal) { v.w.push(t); return; } if (v && v.end instanceof Signal) { if (v.done || v.dead) { t.val = v.res; continue; } v.end.w.push(t); return; } if (v && v.next) { t.st.push(v); continue; }
