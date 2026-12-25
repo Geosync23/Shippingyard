@@ -9,3 +9,5 @@ Every picture is drawn in software here: never judge smoothness from it. Count t
 Cannot be tested here: a real phone, sound.
 - `DIST=dist-you tools/slot.sh node tools/uitest.cjs shots/you/t_`: every panel of the interface with real taps at 412x915, 915x412, 1280x800; lists small type, clipped words, overlapping panels, odd words (`undefined`). `SIZES=412x915 ONLY=home,ship` for a part of it. No line of complaint is not a pass: look at the pictures.
 - `DIST=dist-you tools/slot.sh node tools/menutest.cjs shots/you/w_`: opens the page as a player does, main menu, winding the clock, opening again at another hour.
+- Speed of the simulation: `node tools/bench.mjs . .6` (processor time a tick, steadier than the wall clock; its fingerprint tells whether a change kept the results identical), `tools/prof.sh .5` (which functions).
+- Whole days: `tools/slot.sh node tools/landside/day.mjs . 24 360 7` (six minutes): who stands long, and what is at the root of it.
