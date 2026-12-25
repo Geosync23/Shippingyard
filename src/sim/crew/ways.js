@@ -1,5 +1,5 @@
 // THE GROUND FOR WALKERS: what is solid, what is a walkway, what is a road; the stairs of the operations building; how somebody crosses among trucks.
-import { BLOCKS, EMPTIES, HUB, BASIN2 } from '../../shared/layout.js';
+import { BLOCKS, CARPARK, EMPTIES, HUB, BASIN2 } from '../../shared/layout.js';
 import * as P from '../../shared/portplan.js';
 const COST = { ground: 5, walk: 1, strip: 1, zebra: 2, road: 26, edge: 9, rail: 7 };
 export function outdoors(sim) { const G = sim.nav.grid({ id: 'out', x0: -450, z0: -350.9, x1: 730, z1: 1.1, cell: 2, y: 0 }), road = G.road = new Uint8Array(G.w * G.h), C = G.cost; C.fill(COST.ground);
@@ -14,6 +14,7 @@ export function outdoors(sim) { const G = sim.nav.grid({ id: 'out', x0: -450, z0
   fill(HUB.x0 - .5, HUB.z0 - .5, HUB.x1 + .5, HUB.z1 + .5, solid); fill(-450, -.6, 730, 2, solid); fill(BASIN2.x0 - .8, BASIN2.z - .4, 730, 2, solid);
   for (const f of P.FENCE) if (f.gate != 'turnstile') { const q = f.gate ? i => { C[i] = 60; } : solid; fill(Math.min(f.a[0], f.b[0]), Math.min(f.a[1], f.b[1]), Math.max(f.a[0], f.b[0]), Math.max(f.a[1], f.b[1]), q, 2.02); }
   fill(P.TURNSTILE.x - 3, P.TURNSTILE.z - 1, P.TURNSTILE.x + 6, P.TURNSTILE.z + 1, set(1));
+  for (const zn of [...new Set(CARPARK.map(b => b.zn))]) { const d = CARPARK.find(b => b.zn == zn).dir; fill(354.4, zn - d * 4.6, 394, zn, solid, 1); } // nobody squeezes through between parked cars
   // islands without a way in would make people lost: only what hangs together with the operations building stays open
   const start = G.idx(P.OPS_DOORS[0].out.x, P.OPS_DOORS[0].out.z), seen = new Uint8Array(C.length), Q = [start]; seen[start] = 1; while (Q.length) { const i = Q.pop(), a = i % G.w, b = (i / G.w) | 0; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = a + x, q = b + y, j = q * G.w + p; if (p < 0 || q < 0 || p >= G.w || q >= G.h || seen[j] || !C[j]) continue; seen[j] = 1; Q.push(j); } } G.islands = 0; for (let i = 0; i < C.length; i++) if (C[i] && !seen[i]) { C[i] = 0; G.islands++; }
   return G; }
