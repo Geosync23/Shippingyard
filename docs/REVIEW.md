@@ -14,9 +14,9 @@ Owner in brackets. Order: how much it disturbs a visitor.
 9. **A moving thing drives out of the picture** as soon as its card is open (van, truck, tractor): one reads about something that is gone. Follow it by itself while the card is open. R6 pictures 3 and 9. (interface)
 10. **Ship's bridge is no room:** a grey void below and around the view, no window frames, no wheel, no instruments. "Crane cabin" beside it is furnished. R10. (harbour)
 11. **Customs and Workshop in the places menu show roofs.** Two grey surfaces, nothing of the furnished inside. The roof should come off, or the camera look in at the door. R3 pictures 10 and 11. (hubview)
-12. **"The vans leave"** opens at 07:16 on closed doors and vans standing still; the first leaves at 07:27. More than a minute of nothing at speed 1. Open at 07:25. R2. (interface)
+12. **"The vans leave"** opens at 07:16 on closed doors and vans standing still; the first wave is due at 07:26. More than a minute of nothing at speed 1. Open at 07:25. R2. (interface)
 13. **Waves of vans that are long gone stay "loading"** with a full bar at 10:19 (Wave 1, 07:26). The tutorial says "Last wave: Wave 4 08:14" at 07:33. R5, R1. (hubsim)
-14. **A coat rack of news without sense:** "Leaking parcel in tunnel B: Wrist watch", "3 x lemon biscuits". Leaks only for things that can leak. (hubsim, goods)
+14. **News without sense:** "Leaking parcel in tunnel B: Wrist watch", "3 x lemon biscuits". Leaks only for things that can leak. (hubsim, goods)
 15. **Error in the simulation:** `hub drive: Cannot set properties of null (setting 'doing')` in `pause` of `driver`, second day about noon: a driver who has already gone takes a break. (hubsim)
 16. **The journey names two people for one deed:** "Rafa Becker takes it off the wall at door S07, Hugo Olsen", "puts it into van 34, shelf 5070, Yara Pereira". R7. (story)
 17. **"Morning. Back on the belts"** at 23:00; "It does this all night" at 07:53 in the morning. (story)
@@ -32,7 +32,7 @@ Owner in brackets. Order: how much it disturbs a visitor.
 - **What can I tap?** A tap on paving, water or grass does nothing at all. A short name of the place would answer.
 - **28 places in one long list**, some flags twice. Three groups (port, parcel hub, harbour and town) would do. Sideways only four moments are in view and nothing says that there are more.
 - **A moment in the past means a new page** (the clock jumps to the next day, half a minute of loading here). Say "tomorrow" on the tile.
-- **"Follow a package" promises "from the ship"**, but starts in the yard about half the time (first run). It should prefer a box still on board.
+- **"Follow a package" promises "from the ship"**, but one of my two tries began in the yard. It should prefer a box still on board.
 - Why boxes wait, what a day costs, who is late: the control room shows figures, but no sentence that says whether the day goes well.
 - The control pages are complete but dense; Customs, Rail and Alarms are nearly empty pages.
 
@@ -51,10 +51,10 @@ The same view varied by a factor of two between runs: read the order, not the fi
 **Memory**: ten minutes at speed 40 (26 clock hours): 546 -> 583 MB of script memory, even from the sixth minute on; geometries, textures, programs, page elements unchanged. Nothing leaks. But 550 MB from the start is a lot for a phone, and 248 MB of vertex data stay in memory after they have been sent to the graphics card (port 92, hub 74, world 36): they could be let go, except where something is picked or cut. Download 2.4 MB, .9 MB packed.
 
 ## Good as it is (leave it alone)
-Menu and tutorial pages in both formats, story card with its line of dots, unpacking, cards of people, ship section, sideways layout. No panel overlapped another, no text was cut off, leaving half way worked wherever it was tried (story, film, tutorial, cabin, control room).
+Menu and tutorial pages in both formats, story card with its line of dots, unpacking, cards of people, ship section, sideways layout. No panel overlapped another, only the second line of the story card is shortened, leaving half way worked wherever it was tried (story, film, tutorial, cabin, control room).
 
 ## Already repaired by the reviewer
 Gate, customs and trains open with a day behind them (gate said "1 came in today" at 10:19); "waiting" counts only trucks at the gate; a train is at work from 05:20 on; its track number was one too high on the control page; the place "Rail terminal" looked at empty tracks; exhaust comes out of the pipe of each model. The 587 s wait at block 4C is a queue of trucks for one yard crane, not a jam: with 300 trucks a day it still happens once or twice a day (400 to 670 s).
 
 ## Not tried
-Photographs of the owner's phone, sound, every single card kind (boat, parcel, building by touch), games, time-lapse to its end, night and rain in every place.
+A real phone, sound, every single card kind (boat, parcel, building by touch), games, time-lapse to its end, night and rain in every place.
