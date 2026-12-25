@@ -64,7 +64,7 @@ export function create(E) {
   function load(c, k) { // where the spreader is: on top of the box that hangs in it, so that it always fits
     const u = c.load, X = sim.boxes; if (u && X.alive[u.i] && X.moving[u.i] && X.frame[u.i] < 0) { const i = u.i, t = X.tilt[i], h = boxH(u.type), ry = X.pry[i] + turn(X.ry[i] - X.pry[i]) * al, s = Math.sin(t) * h;
       H.x = lerp(X.px[i], X.x[i], al) + s * Math.sin(ry); H.y = lerp(X.py[i], X.y[i], al) + Math.cos(t) * h; H.z = lerp(X.pz[i], X.z[i], al) + s * Math.cos(ry); H.ry = ry; H.tilt = t; return H; }
-    H.x = k.lx; H.z = k.lz + k.sway; H.y = k.hoist; H.ry = c.lry ?? 0; H.tilt = k.sway * .02; return H; }
+    H.x = k.lx + (c.ox || 0); H.z = k.lz + (c.oz || 0) + (c.kind == 'mhc' ? 0 : k.sway); H.y = k.hoist; H.ry = c.lry ?? 0; H.tilt = k.sway * .02; return H; }
   // spreader, its two ends, flippers and ropes. (tx, ty, tz): middle of the sheaves above; pinch < 1 draws the ropes together there
   function hangers(c, k, m, tx, ty, tz, near, px = 1, pz = 1) {
     const h = load(c, k), half = lerp(BOX.L20, BOX.L, m.spread) / 2; W.compose(P.set(h.x, h.y, h.z), Q.setFromEuler(Eu.set(h.tilt, h.ry, 0, 'YXZ')), S1.set(1, 1, 1)); T.spr.add(W, m, near);
@@ -101,7 +101,7 @@ export function create(E) {
   function update(dt, a) {
     al = a; dtt = dt; nc = nh = 0; best = 1e9; const C = sim.cranes; if (!C || !C.length) return; rm.uniforms.uRes.value = E.S.rt.height; nr = 0; np = 0; const sk = C.map(c => c.id + (c.name || '')).join(); if (sk != signKey) { signKey = sk; signs.make(C); }
     for (let i = 0; i < C.length; i++) { const c = C[i]; let m = mem.get(c.id); if (!m) { const L = COL[c.kind] || COL.sts, n = +String(c.id).replace(/\D/g, '') - 1 || 0, q = new THREE.Color(c.color || L[c.kind == 'rtg' ? Math.floor(n / 4) % 3 : n % L.length]); m = { r: q.r, g: q.g, b: q.b, beacon: 0, lit: 1, lock: 0, seed: (n * .37) % 1, flip: 0, spread: 1, k: {} }; mem.set(c.id, m); }
-      const k = m.k; k.x = val(c, 'x'); k.z = val(c, 'z'); k.trolley = val(c, 'trolley'); k.hoist = val(c, 'hoist', 20); k.boom = val(c, 'boom'); k.sway = val(c, 'sway'); k.slew = ang(c, 'slew'); k.radius = val(c, 'radius', 20); if (c.kind == 'mhc') { k.lx = k.x + Math.cos(k.slew) * k.radius; k.lz = k.z - Math.sin(k.slew) * k.radius; } else { k.lx = k.x; k.lz = k.trolley; }
+      const k = m.k; k.x = val(c, 'x'); k.z = val(c, 'z'); k.trolley = val(c, 'trolley'); k.hoist = val(c, 'hoist', 20); k.boom = val(c, 'boom'); k.sway = val(c, 'sway'); k.slew = ang(c, 'slew'); k.radius = val(c, 'radius', 20); if (c.kind == 'mhc') { k.lx = k.x + Math.cos(k.slew) * (k.radius + k.sway); k.lz = k.z - Math.sin(k.slew) * (k.radius + k.sway); } else { k.lx = k.x; k.lz = k.trolley; }
       const moving = Math.abs(c.x - (c.px ?? c.x)) > 1e-4 || c.state == 'move' || c.state == 'boom' || c.state == 'wind' || c.state == 'broken', e = 1 - Math.exp(-dt * 5); m.beacon += ((moving ? 1 : 0) - m.beacon) * e; m.lit += ((c.state == 'idle' && c.boom > .9 ? .35 : 1) - m.lit) * e; m.lock = c.locked || c.load ? 1 : 0; m.flip += ((c.flip ?? 0) - m.flip) * (1 - Math.exp(-dt * 7)); m.spread = val(c, 'spread', 1);
       const cz = c.kind == 'rtg' ? k.z - 12 : c.kind == 'rmg' ? -260 : c.kind == 'mhc' ? 0 : -5, d = Math.hypot(cam.x - k.x, cam.y - 18, cam.z - cz), near = d < NEARD, close = d < 120; signs.at(i, k.x, c.kind == 'rtg' || c.kind == 'mhc' ? k.z : 0, m.cut || 0);
       c.kind == 'sts' ? quayCrane(c, k, m, near, close) : c.kind == 'mhc' ? mobileCrane(c, k, m, near, close) : gantryCrane(c, k, m, near, close); }
