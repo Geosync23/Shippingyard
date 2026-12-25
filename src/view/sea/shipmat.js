@@ -13,7 +13,7 @@ if(vTag>.5&&vTag<1.5){float y=vOP.y;float fw=fwidth(y)+1e-4;vec3 H=mix(uBoot,uHu
 else if(vTag>1.5&&vTag<2.5)diffuseColor.rgb*=uFun;else if(vTag>2.5&&vTag<3.5)diffuseColor.rgb*=uAcc;
 else if(vTag>=4.&&vTag<5.){float k=fract(vTag);kE+=mix(vec3(1.,.62,.3),vec3(1.,.82,.56),fract(k*7.))*uNight*step(.46,k)*(.5+.7*fract(k*13.));}
 else if(vTag>4.9&&vTag<5.5)kE+=vec3(1.,.83,.58)*uNight*3.2;
-else if(vTag<.5&&vPbr.w<.5){float g=vn(vOP.xz*.9+vOP.y*.4)*.5+vn(vec2(vOP.x+vOP.z,vOP.y*.18)*3.1)*.5;diffuseColor.rgb*=.93+.1*g;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.17,.09),smoothstep(.78,1.,g+uWear*.1)*.5);}
+else if(vTag<.5&&vPbr.w<.5){float g=vn(vOP.xz*.9+vOP.y*.4)*.5+vn(vec2(vOP.x+vOP.z,vOP.y*.18)*3.1)*.5;diffuseColor.rgb*=.93+.1*g;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.17,.09),smoothstep(.78,1.,g+uWear*.1)*.5*smoothstep(.06,.2,dot(diffuseColor.rgb,vec3(.33))));}
 float wl=vWP.y-(${WATER.toFixed(2)});diffuseColor.rgb*=1.-.42*(1.-smoothstep(.05,.55,wl));kR=mix(kR,.18,1.-smoothstep(.05,.45,wl));`;
 // at night a ship lights herself: deck lamps, and the quay cranes above her
 const EMIS = `totalEmissiveRadiance+=diffuseColor.rgb*uNight*(vec3(.07,.085,.11)+uGlow*uLit*(.10+.42*clamp(vON.y,0.,1.))*smoothstep(-1.,uTopY,vOP.y));`;
@@ -21,8 +21,8 @@ export function shipMaterial(o = {}) { const u = { uHull: { value: new THREE.Col
 // ---- lettering that follows the plating: name at the bow and stern, home port, the line's word along the side, mark on the funnel
 const FONT = '"Overpass","Helvetica Neue",Arial,sans-serif';
 export function decalGeometry(k, info) { const p = SHIPS[k], L = p.loa, F = p.freeboard, P = [], N = [], T = [], I = []; const patch = (fn, uv, nu, nv = 3) => { const b = P.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = i / nu, c = j / nv; P.push(...fn(a, c)); N.push(0, 0, 0); T.push(uv[0] + (uv[2] - uv[0]) * a, 1 - (uv[1] + (uv[3] - uv[1]) * c)); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = b + j * (nu + 1) + i, r = q + nu + 1; I.push(q, r, q + 1, r, r + 1, q + 1); } };
-  const side = (s, x0, x1, y0, y1, e = .05) => (a, c) => { const x = s > 0 ? x0 + (x1 - x0) * a : x1 - (x1 - x0) * a, y = y1 + (y0 - y1) * c; return [x, y, s * (half(k, x, y) + e)]; }; const h1 = k == 'feeder' ? 1.1 : 1.5, xb = stemX(k, F) - L * .035, wN = h1 * 9; // bow name reads from the stem aft on the port side
-  for (const s of [1, -1]) { patch(side(s, xb - wN - L * .03, xb - L * .03, F + FORECASTLE[k] - h1 * .8, F + FORECASTLE[k] + h1 * .2), [0, 0, .5, .125], 18); const w = Math.min(L * .4, 84), H = w / 8, yc = F * .54; patch(side(s, -L * .03 - w / 2 + 6, -L * .03 + w / 2 + 6, yc - Math.min(H, F * .8) / 2, yc + Math.min(H, F * .8) / 2), [0, .25, 1, .5], 24, 2);
+  const side = (s, x0, x1, y0, y1, e = .05) => (a, c) => { const x = s > 0 ? x0 + (x1 - x0) * a : x1 - (x1 - x0) * a, y = y1 + (y0 - y1) * c; return [x, y, s * (half(k, x, y) + e)]; }; const h1 = k == 'feeder' ? 1.1 : 1.5, xb = stemX(k, F) - L * .035, wN = h1 * 7.4; // bow name reads from the stem aft on the port side
+  for (const s of [1, -1]) { patch(side(s, xb - wN + 1, xb + 1, F - h1 * .45, F + h1 * .5), [0, 0, .5, .125], 18); const w = Math.min(L * .4, 84), H = w / 8, yc = F * .54; patch(side(s, -L * .03 - w / 2 + 6, -L * .03 + w / 2 + 6, yc - Math.min(H, F * .8) / 2, yc + Math.min(H, F * .8) / 2), [0, .25, 1, .5], 24, 2);
     for (const x of [L * .44, 0, -L * .43]) patch(side(s, x - .5, x + .5, -4.2, 2.6), [.5, .5, .5625, 1], 1, 6); // draught marks
     const f = info.funnel; patch((a, c) => [s > 0 ? f.x - f.s / 2 + f.s * a : f.x + f.s / 2 - f.s * a, f.y + f.s * (.5 - c), s * (f.z + .06)], [0, .5, .25, 1], 1, 1); }
   { const y1 = F - .5, z = half(k, -L / 2 + 1, F) * .6, hh = z * 2 / 8; patch((a, c) => { const y = y1 - c * hh * 2; return [sternX(k, y) - .16, y, (a - .5) * 2 * z]; }, [.5, 0, 1, .25], 6, 2); }
