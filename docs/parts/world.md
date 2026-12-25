@@ -10,7 +10,7 @@ Owner: helper world. Contract with the others: INTERFACES.md, "world". Paused at
 | `mats.js` | materials (`townMat` tags: window, cafe, lamp..; `landMat`; `leafMat`), ribbons, plates, `Pools` | done |
 | `ground.js` | one land mesh, `gy(x, z)` = drawn height: place things on that | done |
 | `plants.js` | trees, rocks, blocks; near and far shape per map cell | done; maple missing |
-| `roads.js` | public roads, kerbs, lamps, bus stops, signs, tunnel mouths, railway to the west | built, **only seen from far** |
+| `roads.js` | public roads, kerbs, lamps, bus stops, signs, tunnel mouths, railway to the west | carriageways, crossings, lamps, stops look right by day; tunnels have the fault below |
 | `coast.js` | breakwater, islet with lighthouse and fort, rocks, piers, marina, tank jetty | islet looked at, the rest not |
 | `houses.js` | `house` (shop fronts, dormers), `cottage`, awnings, parasols, benches, cars, crates | written, **never run on screen** except its small helpers |
 | `life.js` | flags, smoke, beacons, beam, rain, gulls, turbines | islet smoke and gulls seen; rain, beam, night not |
@@ -22,7 +22,8 @@ Create about .5 s here. Land and buildings 99 k triangles; whole page 252 k and 
 ## Known faults
 - The land is cut hard at x = 380: fields west, plain grass east (`farm` in ground.js). Must blend.
 - Fields end right at the port fence; the belt north of the port is empty. Hills have no woods yet (`forest()` in ground.js only colours them).
-- Terrain is not cut away inside the tunnels: discard it in `landMat` inside `TUNNELS`, or the hill shows in the mouth.
+- Terrain is not cut away inside the tunnels: discard it in `landMat` inside `TUNNELS`, seen on picture: green hill fills the mouth of the coast tunnel.
+- Grass shows as muddy brown and stretched rock stripes on flat and gentle ground (`landMat`: the shore band `sh` and `rock`): restrict `sh` to land near the water.
 - The far view is pale: fog begins at 700 m (render.js). Fog also jumps when the weather changes: let render.js use `weather.sky` and `weather.mist`.
 - `U.uWet` is set, but only my material reads it; kit.js could do the same for the port.
 - A plain plate lies under the hub at y -.05 until hubview paves its site. Remove it then (index.js, `plate`).
