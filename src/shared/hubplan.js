@@ -106,7 +106,7 @@ export const ROOMS = [
   { id: 'stock', name: 'Stock', x0: X0, z0: -233, x1: 488, z1: -214.6, y: F, wall: 'line', doors: [] },
   { id: 'pack', name: 'Packing', x0: X0, z0: -262, x1: 468, z1: -241, y: F, wall: 'line', doors: [] },
   // upstairs, west end. The control room looks along the whole hall, the sorter passes under its window
-  { id: 'canteen', name: 'Canteen', x0: X0, z0: Z0, x1: 476, z1: -276, y: MEZZ, wall: 'glass', h: 3, doors: [[468, -276]] },
+  { id: 'canteen', name: 'Canteen', x0: X0, z0: Z0, x1: 476, z1: -283, y: MEZZ, wall: 'glass', h: 3, doors: [[470, -283]] },
   { id: 'control', name: 'Control room', x0: 466, z0: -266, x1: 476, z1: -256, y: MEZZ, wall: 'glass', h: 3, doors: [[467.4, -266]] },
   { id: 'planning', name: 'Planning', x0: X0, z0: -266, x1: 463.4, z1: -256, y: MEZZ, wall: 'glass', h: 3, doors: [[463.4, -258]] },
   { id: 'office', name: 'Office', x0: X0, z0: -256, x1: 463.4, z1: -247, y: MEZZ, wall: 'glass', h: 3, doors: [[463.4, -251]] },
@@ -128,7 +128,7 @@ T('spillkit', 640.6, -269, .8, .6); T('drum', 643, -264.4, .7, .7); T('drum', 64
 for (let i = 0; i < 5; i++) T('charger', 644, -256 + i * 4, .6, .8, { i }); T('compactor', 641, -204, 4, 2.4); T('baler', 641, -209, 2.6, 2); T('palletstack', 636.4, -204.4, 1.2, 1.2); T('palletstack', 636.4, -206.2, 1.2, 1.2); for (let i = 0; i < 3; i++) T('palletstack', 457.4, -203 - i * 2, 1.2, 1.2); T('wrapper', 460.6, -210.4, 1.6, 1.6);
 const M = (k, x, z, w, d, o) => T(k, x, z, w, d, { y: MEZZ, ...o });
 for (let i = 0; i < 4; i++) M('controldesk', 474.2, -264.6 + i * 2.4, .9, 1.9, { i }); M('screenwall', 466.4, -260, .2, 5); M('controldesk', 470.2, -261, .9, 3, { i: 4 });
-for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) M('table', 458.6 + c * 2.9, -288 + r * 3.2, 1.6, .8, { use: 'eat', i: r * 6 + c }); M('kitchen', 458, -277.2, 5, .8); M('vending', 463.4, -276.8, 1.8, .8);
+for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) M('table', 458.6 + c * 2.9, -288 + r * 2.4, 1.6, .8, { use: 'eat', i: r * 6 + c }); M('kitchen', 458, -283.8, 5, .8); M('vending', 463.4, -283.6, 1.8, .7); M('sofa', 457, -276, .9, 3); M('sofa', 461.4, -276, .9, 3); M('table', 459.2, -276, 1, 1, { use: 'lounge' });
 for (let i = 0; i < 4; i++) M('officedesk', 458 + (i & 1) * 3, -264 + (i >> 1) * 4, 1.6, .8, { i }); for (let i = 0; i < 4; i++) M('officedesk', 458 + (i & 1) * 3, -254 + (i >> 1) * 4, 1.6, .8, { i: 4 + i }); M('table', 471, -251.5, 4, 1.4, { use: 'meeting' });
 // ---- WALKWAYS painted on the floor. kind 'walk' (green, on foot) | 'fork' (trucks)
 export const AISLES = [{ kind: 'walk', x0: 456, z0: -289.4, x1: 644, z1: -287 }, { kind: 'fork', x0: 632, z0: -286, x1: 634, z1: -202 }, { kind: 'fork', x0: 456, z0: -213.6, x1: 634, z1: -211.8 }, { kind: 'fork', x0: 488.4, z0: -240, x1: 491.4, z1: -213.6 }, { kind: 'walk', x0: 551, z0: -243, x1: 552.6, z1: -213.6 }];
