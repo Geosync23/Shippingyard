@@ -34,6 +34,8 @@ function limbGeo(pts, r, o) {
   const rows = P.length / 3 / (rad + 1); for (let i = 0; i < rows - 1; i++) for (let j = 0; j < rad; j++) { const a = i * (rad + 1) + j, b = a + rad + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } return raw(P, N, I); }
 const E1 = new THREE.Euler(), MM = new THREE.Matrix4(), TV = new V3(), QQ = new THREE.Quaternion(), ONE = new V3(1, 1, 1), chc = new Map();
 function chamferBox(w, h, d, b) { b = Math.min(b, w * .49, h * .49, d * .49); const k = [w, h, d, b].map(v => v.toFixed(3)).join(); let g = chc.get(k); if (g) return g; const t = new Builder(); t.box(m('#fff'), 0, 0, 0, w, h, d, { b }); g = raw(t.o.p, t.o.n, t.o.i); if (chc.size < 400) chc.set(k, g); return g; }
+// a smooth curve through the points of a profile, n steps between two of them
+export const spl = (p, n) => { const q = [], g = i => p[Math.max(0, Math.min(p.length - 1, i))]; for (let i = 0; i < p.length - 1; i++) for (let j = 0; j < n; j++) { const t = j / n, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2), f = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); q.push([Math.max(0, f(0)), f(1)]); } q.push(p[p.length - 1]); return q; };
 export class Kit {
   constructor(it, v, art, br, o = {}) { this.b = new Builder(); this.art = art; this.it = it; this.vi = v; this.o = o; this.c = it.v[v].c; [this.W, this.H, this.D] = it.size; this.p = it.m; this.br = br || BRANDS[it.brand]; this.px = o.px || 14; this.no = 0; this.q = o.detail || 1; }
   _o(o, d) { return this.q == 1 ? o : { ...o, seg: Math.max(5, Math.round((o.seg || d) * this.q)), rad: Math.max(4, Math.round((o.rad || 8) * this.q)), ring: o.ring && Math.max(4, Math.round(o.ring * this.q)), bs: 1 }; } // detail .5 for shelves full of things
@@ -45,7 +47,7 @@ export class Kit {
   g(mt, geo, x, y, z, o = {}) { this.b.geo(mt, geo, this.b._at(x, y, z, o)); return this; }
   // box standing on y, b = edge
   B(mt, x, y, z, w, h, d, b = 0, o = {}) { return this.g(mt, b > .001 ? chamferBox(w, h, d, b) : new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, o); }
-  L(mt, pr, o = {}) { return this.g(mt, latheGeo(pr, this._o(o, 24)), o.x || 0, o.y || 0, o.z || 0, o); }
+  L(mt, pr, o = {}) { if (o.sm) pr = spl(pr, o.sm); return this.g(mt, latheGeo(pr, this._o(o, 24)), o.x || 0, o.y || 0, o.z || 0, o); }
   cyl(mt, x, y, z, r0, r1, h, seg = 20, o = {}) { const e = o.b ?? Math.min(r0, r1, h) * .12; return this.L(mt, e > 0 ? [[0, 0], [r0 - e, 0], [r0, e], [r1, h - e], [r1 - e, h], [0, h]] : [[0, 0], [r0, 0], [r1, h], [0, h]], { ...o, x, y, z, seg }); }
   S(mt, x, y, z, w, h, d, o = {}) { const g = softGeo(this._o(o, 16)), n = g.attributes.normal; if (!(w == h && h == d)) for (let i = 0; i < n.count; i++) { TV.set(n.getX(i) / w, n.getY(i) / h, n.getZ(i) / d).normalize(); n.setXYZ(i, TV.x, TV.y, TV.z); } const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * w / 2, p.getY(i) * h / 2, p.getZ(i) * d / 2); return this.g(mt, g, x, y, z, o); }
   ball(mt, x, y, z, r, seg = 14) { return this.S(mt, x, y, z, r * 2, r * 2, r * 2, { seg }); }
