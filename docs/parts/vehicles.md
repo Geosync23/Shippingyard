@@ -35,12 +35,14 @@ Near models 2,500 to 10,600 triangles, middle 700 to 2,300, far 200 to 700, arm'
 ## Seen
 Every model near by day; middle and far levels of nearly all; lamps, siren, blinkers at night; masts, booms, forks, tail doors, sliding door; 47 of 47 vehicles tapped from above; real drivers in truck, tractor, van, car, workshop van and motorbike; a real train with boxes; port at 1100x620 and 412x915.
 
+Later: seats in car, truck, tractor and forklift; lights at night; spray in the rain (new: `Puffs`, kind 2); parcels on van shelves.
+
 ## Not seen
-Seats after I lowered them (car, truck, forklift, motorbike); a real person going up with the order picker (`S.lift` in `people.ride`); side stripes of customs van and ambulance after the last change; roofs off at the hub; van and trailer with real parcels inside; tail lift moving; unhitched trailers with legs down in the port; exhaust and dust; rain and snow on vehicles; a real phone.
+Seat of the motorbike; a real person going up with the order picker (`S.lift` in `people.ride`); side stripes of customs van and ambulance after the last change; roofs off at the hub; trailer with real parcels inside; tail lift moving; unhitched trailers with legs down in the port; exhaust and dust close up; snow on vehicles; a real phone.
 
 ## Open points, in order
 1. Go through "Not seen".
-2. Real parcels on the van shelves: `shelfAt(model, section)` is offered to hubsim, no answer yet.
+2. (done: the hub puts parcels on the van shelves with `shelfAt`)
 3. Measure draw calls and triangles with five arm's-length models; if too much, lower the 5 in `lodOf()`.
 4. Car fronts are all alike; give the shapes different lamps and grilles.
 5. Cabins of forklift, sweeper, bus and locomotive have no personal things yet.

@@ -24,20 +24,28 @@ Interface for others: docs/INTERFACES.md, "landside". This page: how it works an
 - **rail.js**: four trains a day (`TIMES`), `roll()` moves cars along `trackZ`, mutexes `west` and `east` for the two fans, `round()` the locomotive. Wagons stand at x 153 to -29, so that G1 (west of x = 62) and G2 (east) are served from two different lanes and the way to the empties depot (Y41>Y40) stays free; `way()` keeps the gantries 21 m apart. A box for the train goes to the nearest empty wagon, else into the buffer rows, from where the gantry loads it later. Trucks cannot stop in the junction at x 62: served at 44 or 78, the gantry carries it over. `room()` tells the terminal when to send another tractor.
 - **road.js**: passers-by by the hour (`FLOW`), town bus with lay-bys, couriers, sweeper at 03:40, drays between port and hub. Staff cars, staff coach and crew buses are crew's (`src/sim/crew/bus.js`).
 - **drivers.js**: names, hauliers, mood.
-## Seen and tested (25 December)
+## Seen and tested (25 December, afternoon)
 - `tools/landside/manoeuvres.mjs`: docks, hitching, merging, customs bay, stopping under cranes.
-- `tools/landside/day.mjs`: **whole days with all parts, 24 h, seeds 11 and 23** (7 with the train still further west): no errors, nobody squeezed through, longest wait 263 s of motion (behind trucks being served, or in the evening peak at the gate exit and the staff park). About 200 trucks, 62 boxes off and 62 on the trains, 9 drays, 1,000 passers-by.
-- Pictures by day: gate, train under the gantry, scanner, examination shed, Harbour Road, car, truck, forklift, bus with drivers.
-- Cost: traffic about 17 % of the whole tick (was 24 %).
+- `tools/landside/day.mjs`: whole days with all parts, 24 h, seeds 31, 42, 99, 5 and 303: no errors, nobody squeezed through or driven through (`passed` empty). Usual longest wait 150 to 270 s of motion, always behind a truck that is being served; once 587 s in the lane of block 4C (seed 5). About 200 trucks, 62 boxes off and on the trains, 8 drays, 1,000 passers-by.
+- Speed: roads alone .2 -> .1 ms a tick. Whole simulation 1.7 -> 1.2 ms processor time at the same state of the code; 1.5 since crew, hub and harbour have grown. `tools/bench.mjs`, `tools/prof.sh`.
+- Pictures: gate, train under the gantry, scanner, examination shed, Harbour Road with two lanes, car, truck, tractor, forklift, bus with drivers, lights at night, spray in the rain, parcels on van shelves.
+## How the clockwork was made quicker (`core.js`)
+- Waiting `yield 3` goes into a wheel of ticks instead of a heap: tasks of the same tick run first come first served (a seed gives another day than before, but always the same one).
+- `yield other()` instead of `yield* other()` for something that asks for every tick (`people.line`, `traffic.follow`): the clockwork wakes the innermost one directly. Errors still go up to the caller's `try`.
+- `traffic.drive` waits for a signal, not a poll. All vehicles have every field from the start (`make`): add new fields there.
+- Vehicles with nothing near them look every second tick, standing ones every third to fifth.
 ## Weak
 - Lanes under cranes are single: who has to go to a later bay waits behind the truck being served. `shy` in `_cost` sends through traffic elsewhere.
-- H1>H2 has room for one truck: around 18:00 trucks and staff cars wait two to four minutes of motion there. Cure: two northbound lanes on Harbour Road (layout, world draws it).
-- After 60 s behind something parked in the way a vehicle passes it, possibly through a corner (`passed`, about 4 a day, all at a crew bus standing beside quay lane 3).
-- Trucks need 40 to 60 clock minutes, some 130.
-- Not seen: night, trouble parking with the driver on foot, locomotive running round, sweeper, dray with an empty box.
+- A ring of about 30 vehicles round the van yard (N0, N1, N2) locks up; the hub never sends that many at once.
+- Trucks need 40 to 60 clock minutes, a few 140, nearly all of it waiting for the yard crane.
+- Not seen: trouble parking with the driver on foot, locomotive running round, sweeper, exhaust and dust close up.
 ## Next
-1. The two causes above. 2. Pictures of what is not seen. 3. Vehicle models: docs/parts/vehicles.md, "Not seen" and "Open points" (real parcels on van shelves are already placed by the hub).
+1. Pictures of what is not seen. 2. Vehicle models: docs/parts/vehicles.md, "Open points". 3. The harbour's share of the tick (9 %), people (10 %), belts (7 %) with their owners.
 ## More mistakes worth remembering
 - Never stop a vehicle less than its own length behind a junction (crew bus, depot): its tail shuts the junction, sooner or later in a ring.
+- A vehicle aimed at a lane that is `shut` found no way and stood for the rest of the day: `drive` now takes the lane beside it after 10 s.
+- The long crew bus needs 32 m to pull in with its tail (`BUSBAYS`, `BUSWAY` in layout.js).
+- "First come first served" at every junction halves the flow: on public roads those who follow each other go as a group for 12 s. With 25 s it locked up.
+- Two gantries can want the place of the other: one must step back (`way`).
 - A side road that fills up (staff park with ten coaches) closes the main road within minutes: limit what is under way, not what is inside.
-- People put themselves into `blockers`; call `people.offRoad(p)` before dropping one.
+- People put themselves into `blockers`; call `people.offRoad(p)` before dropping one. Who keeps standing there is passed at walking pace after 12 s.
