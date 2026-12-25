@@ -15,6 +15,8 @@ Read this first if you are new here, in another session, or if your memory has j
 | Goods | catalogue of 374 goods and contents of boxes and parcels exist; models and unboxing are being made |
 | Town | planned (docs/CITY.md), **paused on purpose** until port and hub are finished |
 
+**Planned pause.** The helpers stop at a good point and leave their next steps in `docs/parts/`. To resume: health check below, read those notes, then wake the owners of the parts in this order: terminal, harbour (waves), landside, hub simulation; then the picture side.
+
 **Next, in this order**
 1. Every part registered in `src/sim/parts.js` and `src/view/parts.js`; then remove `stub.js` and `debug.js`.
 2. Whole days in the simulation: 48 h with several seeds, nothing stuck, no errors, plausible figures.

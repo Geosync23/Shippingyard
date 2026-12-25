@@ -42,9 +42,8 @@ Robots that drive under shelves and bring them to the packer (kept in mind on th
 ## Decided
 - **Size**: as above, about 480 x 420 m, 80 to 90 buildings, 600 to 800 residents. Not smaller.
 - **Phases**: T1 to T5 as above.
-- **Look**: a north-eastern harbour town in cheerful colours. Our reading of it: painted clapboard and weathered shingle houses with porches and bay windows, brick warehouses and mill buildings turned into shops and lofts, a white steeple, a lighthouse, granite kerbs and sea walls, a hill with crooked streets, pines and maples, real autumns and snowy winters.
+- **Look** (confirmed): a New England style harbour town in cheerful colours: painted clapboard and weathered shingle houses with porches and bay windows, brick warehouses and mill buildings turned into shops and lofts, a white steeple, a lighthouse, granite kerbs and sea walls, a hill with crooked streets, pines and maples, real autumns and snowy winters.
 - **Shops after the grocery**: homewares **and a furniture store** come next, because their goods are seen again in people's homes. Furniture also gives the vans two-person deliveries, assembly in the room, and old pieces carried out.
 
 ## Open
-- Whether that reading of the look is right (ask with a picture).
 - Seasons: one season at a time, or a running year?
