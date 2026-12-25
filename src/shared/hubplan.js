@@ -44,11 +44,13 @@ const feed = (g, col, L, up, end) => { add('C' + g, 'belt', col, { w: 1.1, v: 1,
 feed('A', round([[520.4, HIGH, -214], [493, HIGH, -214], [493, HIGH, -221], [493, LOW, -230], [493, LOW, -236], [495.4, LOW, -236]], 1.6), { x: 495.4, z: -236, dir: [1, 0] }, [[511.2, LOW, -236], [527, LY, -236], [533, LY, -238.4]], [545, LS]);
 feed('B', round([[548, HIGH, -214], [523, HIGH, -214], [523, HIGH, -217], [523, LOW, -225.4], [523, LOW, -229], [525.4, LOW, -229]], 1.6), { x: 525.4, z: -229, dir: [1, 0] }, [[541.2, LOW, -229], [556.4, LY, -229], [560, LY, -231.6], [564, LY, -238.4]], [573, LS]);
 // what the vans bring back in the afternoon: 17 feeders between the docks climb to a belt under the sorter, then down the west side
-const RY = F + 2.7, RZ = -272.7; export const PAIRX = k => (NX(2 * k) + NX(2 * k + 1)) / 2;
+export const RY = F + 2.7; const RZ = -272.7; export const PAIRX = k => (NX(2 * k) + NX(2 * k + 1)) / 2;
 feed('R', round([[628, RY, RZ], [472, RY, RZ], [472, RY, -270.6], [472, LOW, -263], [472, LOW, -262]], 1.6), { x: 472, z: -262, dir: [0, 1] }, [[472, LOW, -240], [474.4, LOW, -240], [490, LY, -240], [495, LY, -241.4]], [506, LS]);
 for (let k = 0; k < 17; k++) add('RF' + k, 'belt', [[PAIRX(k) + 4.4, LOW, -286.4], [PAIRX(k) + 4.4, LOW, -285], [PAIRX(k) + 4.4, RY + .1, RZ - .6]], { w: .7, v: .8, group: 'R', zone: 'van', to: 'CR' });
 // packed orders: along the packing benches, joins R on its way down
 add('PK', 'belt', round([[469, LOW, -240.6], [469, LOW, -262], [469, LOW + .5, -265.2], [471.4, LOW + .56, -265.2]], 1), { w: .7, v: .6, group: 'P', zone: 'stock', to: 'CR' });
+// hand coding, rewrap: an overhead belt takes the parcels back to the feeding belt of the hold
+add('RB', 'belt', round([[484.6, LOW, -247.8], [489, LOW, -247.8], [497.6, RY, -247.8], [530.4, RY, -247.8], [538.4, LOW, -250], [541, LOW, -250]], 1.4), { w: .8, v: .8, group: 'H', zone: 'ex', to: 'CH' });
 // parcels that waited overnight go back on the sorter
 add('CH', 'belt', [[541, LOW, -250], [553, LOW, -250]], { w: .9, v: .7, group: 'H', zone: 'hold', to: 'TH' }); add('TH', 'tunnel', [[553, LOW, -250], [559, LOW, -250]], { w: .9, v: 1.8, group: 'H', zone: 'hold', to: 'IH' }); TUNNELS.push({ id: 'TH', x: 556, z: -250, ry: 0, len: 1.4 });
 add('IH', 'belt', [[559, LOW, -250], [574.6, LY, -250], [578, LY, -249.6]], { w: .9, v: 1.9, group: 'H', zone: 'hold', to: 'MH' });
