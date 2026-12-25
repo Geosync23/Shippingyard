@@ -1,22 +1,27 @@
 // Materials and small shapes for everything outside the fence. One opaque material for land and buildings, one for leaves, one additive for light on the ground.
-import * as THREE from 'three'; import { m, PAT, patch, Builder, U } from '../../kit.js';
+import * as THREE from 'three'; import { m, PAT, patch, Builder, U } from '../../kit.js'; import * as PLAN from '../../shared/worldplan.js';
 export const T = { uHour: { value: 12 }, uWind: { value: new THREE.Vector3(1, 0, .4) }, uOut: { value: 1 }, uShade: { value: .3 }, uDrift: { value: new THREE.Vector2() } }; // clock hour, wind x, z and strength, cafes open, cloud shadows and how far they have drifted
 export const SHADE = `float cl=vn((vWP.xz+uDrift)*.0032)*.62+vn((vWP.xz+uDrift)*.0091+7.)*.38;diffuseColor.rgb*=1.-uShade*(1.-uNight)*smoothstep(.47,.63,cl);`;
 const DECL = 'uniform float uHour,uOut,uShade;uniform vec2 uDrift;';
 // aTag: 0 plain · 0..1 a home window (its number decides when people go to bed) · 2 lit while cafes are open · 3 lamp or lit sign, dark by day · 4 always glowing a little (signal lights) · 5 office, terminal: lit from dusk to 23 h
 export const townMat = () => patch(new THREE.MeshStandardMaterial({ vertexColors: true }), { key: 'wtown', outdoor: true, uniforms: T, fdecl: DECL, frag: `
 if(uWet>.01){float up=smoothstep(.6,.95,vON.y);diffuseColor.rgb*=1.-.36*uWet*up;kR=mix(kR,kR*.35+.05,uWet*up*.8);}
-if(vTag>.001){if(vTag<1.){float h=vTag,ev=step(15.,uHour)*step(uHour,20.8+h*3.8)+step(uHour,h*3.8-3.2)+step(5.+h*2.6,uHour)*step(uHour,9.5);float on=step(.24,fract(h*7.13))*clamp(ev,0.,1.)*smoothstep(fract(h*5.7)*.8,fract(h*5.7)*.8+.12,uNight);kE+=mix(vec3(1.,.58,.24),vec3(1.,.8,.52),fract(h*3.7))*on*(.5+.6*fract(h*13.7));}
+if(vTag>5.5){float cx=abs(vON.x)>abs(vON.z)?vWP.z:vWP.x,fy=fwidth(vWP.y),fx=fwidth(cx),up=step(abs(vON.y),.5);
+ if(vTag<6.5){float t=fract(vWP.y/.2);diffuseColor.rgb*=1.-up*(.3*smoothstep(.72,1.,t)*(1.-smoothstep(.06,.2,fy))+.03*(1.-t))*1.;diffuseColor.rgb*=.95+.08*vn(vec2(cx*.7,floor(vWP.y/.2)*3.));}
+ else{float row=floor(vWP.y/.26),t=fract(vWP.y/.26),sx=cx/.22+h21(vec2(row,3.))*9.,k=h21(vec2(floor(sx),row)),nr=1.-smoothstep(.07,.25,max(fx,fy));diffuseColor.rgb*=mix(1.,.74+.46*k,nr*up)*(1.-.35*nr*up*max(smoothstep(.8,1.,t),smoothstep(.42,.5,abs(fract(sx)-.5))));diffuseColor.rgb*=.86+.26*vn(vec2(cx,vWP.y)*.6);}}
+else if(vTag>.001){if(vTag<1.){float h=vTag,ev=step(15.,uHour)*step(uHour,20.8+h*3.8)+step(uHour,h*3.8-3.2)+step(5.+h*2.6,uHour)*step(uHour,9.5);float on=step(.24,fract(h*7.13))*clamp(ev,0.,1.)*smoothstep(fract(h*5.7)*.8,fract(h*5.7)*.8+.12,uNight);kE+=mix(vec3(1.,.58,.24),vec3(1.,.8,.52),fract(h*3.7))*on*(.5+.6*fract(h*13.7));}
 else if(vTag<2.5)kE+=diffuseColor.rgb*vec3(1.15,.9,.62)*(.04+.95*uNight*uOut);else if(vTag<3.5)kE+=diffuseColor.rgb*vec3(1.,.8,.5)*3.*uNight;else if(vTag<4.5)kE+=diffuseColor.rgb*(.6+2.6*uNight);else kE+=diffuseColor.rgb*vec3(1.1,1.,.82)*.95*uNight*step(5.5,uHour)*step(uHour,23.2);}
 ${SHADE}` });
+// tag 6 clapboard, 7 shingles (walls)
+const rects = P => P.TUNNELS.map(t => { const c = Math.cos(t.ry), s = -Math.sin(t.ry); return `{vec2 r=vWP.xz-vec2(${t.x.toFixed(2)},${t.z.toFixed(2)});float u=-dot(r,vec2(${c.toFixed(4)},${s.toFixed(4)})),v=dot(r,vec2(${(-s).toFixed(4)},${c.toFixed(4)}));if(u>-.4&&u<${(t.len - 6).toFixed(1)}&&abs(v)<${(t.w / 2 + 1.2).toFixed(2)}&&vWP.y<${(t.h + 1.5).toFixed(2)})discard;}`; }).join('');
 // land: grass, rock on steep slopes, sand by the water, fields where the tag says so (weight 0..1), 2+ = beach weight
 export const landMat = () => patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { key: 'wland', uniforms: T, fdecl: DECL, frag: `
 {vec2 q=vWP.xz;float beach=clamp(vTag-2.,0.,1.),farm=vTag<1.5?vTag:0.,far=smoothstep(.4,3.,max(fwidth(q.x),fwidth(q.y)));vec3 g=diffuseColor.rgb;
- float n=vn(q*.021)*.5+vn(q*.09)*.3+vn(q*.7)*.2;g*=.74+.52*n;g=mix(g,g*vec3(1.22,1.08,.62),smoothstep(.5,.82,vn(q*.013+4.))*.7);
+ ${rects(PLAN)}float n=vn(q*.021)*.42+vn(q*.09)*.28+vn(q*.7)*.3,fine=vn(q*3.1)*(1.-smoothstep(.2,.8,max(fwidth(q.x),fwidth(q.y))));g*=.70+.52*n+.14*fine;g=mix(g,g*vec3(1.22,1.08,.62),smoothstep(.5,.82,vn(q*.013+4.))*.7);
  if(farm>.01){vec2 w=vec2(q.x*.94+q.y*.34,q.y*.94-q.x*.34)+vec2(vn(q*.011),vn(q*.011+9.))*46.;vec2 c=w/vec2(92.,58.);c.x+=.37*mod(floor(c.y),3.);vec2 id=floor(c),f=fract(c);float k=h21(id+.5),k2=h21(id+17.3);vec3 fc=k<.28?vec3(.62,.55,.18):k<.5?vec3(.26,.42,.12):k<.66?vec3(.80,.68,.10):k<.8?vec3(.42,.30,.18):vec3(.36,.52,.18);
   float ang=k2>.5?w.x:w.y;fc*=.86+.2*n+.13*sin(ang*(k<.66?1.5:.7))*(1.-far);vec2 e=min(f,1.-f)*vec2(92.,58.);float hd=1.-smoothstep(1.2,3.4+far*2.,min(e.x,e.y)+vn(q*.4)*1.6);fc=mix(fc,vec3(.10,.19,.06),hd);g=mix(g,fc,smoothstep(.35,.62,farm+(vn(q*.02)-.5)*.3));}
- float rock=smoothstep(.80,.66,vON.y+(vn(q*.13)-.5)*.14);vec3 rc=mix(vec3(.36,.33,.30),vec3(.56,.51,.45),vn(vec2(vWP.y*.9+q.x*.05,(q.x+q.y)*.06)))*(.75+.5*vn(vec2(vWP.y*2.7,(q.x-q.y)*.13)));g=mix(g,rc,rock);
- float sh=smoothstep(1.6,-1.2,vWP.y+(vn(q*.16)-.5)*2.2);g=mix(g,mix(rc*.9,vec3(.80,.66,.44)*(.86+.24*vn(q*1.9)),beach),max(sh,beach*step(-3.2,vWP.y)));g*=1.-.35*smoothstep(-2.4,-3.3,vWP.y);
+ float rock=smoothstep(.76,.60,vON.y+(vn(q*.13)-.5)*.16);vec3 rc=mix(vec3(.36,.33,.30),vec3(.56,.51,.45),vn(vec2(vWP.y*.9+q.x*.05,(q.x+q.y)*.06)))*(.75+.5*vn(vec2(vWP.y*2.7,(q.x-q.y)*.13)));g=mix(g,rc,rock);
+ float sh=vPbr.x*smoothstep(1.2,-.9,vWP.y+(vn(q*.16)-.5)*1.8);g=mix(g,mix(rc*.9,vec3(.80,.66,.44)*(.86+.24*vn(q*1.9)),beach),max(sh,beach*step(-3.2,vWP.y)));g*=1.-.35*smoothstep(-2.4,-3.3,vWP.y);
  g*=1.-.2*uWet;kR=mix(.95,.6,smoothstep(-2.6,-3.2,vWP.y));diffuseColor.rgb=g;}
 if(uSnow>.01){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.96),smoothstep(.45,.8,vON.y)*uSnow);}
 ${SHADE}` });

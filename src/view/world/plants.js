@@ -12,6 +12,7 @@ const farCrown = (b, c, h, cr, ch) => { const cy = h + ch * .8, C = [0, cy, 0, c
 // near and far shape of each kind
 const KIND = {
   oak: [b => crown(b, { h: 2.6, cr: 3.4, ch: 3, n: 8, c: '#4f8436', tr: .3 }), b => farCrown(b, '#4a7a33', 2.4, 3.4, 3)], linden: [b => crown(b, { h: 2.6, cr: 2.5, ch: 2.9, n: 6, c: '#639640', tr: .2 }), b => farCrown(b, '#5d8c3c', 2.4, 2.5, 2.9)],
+  maple: [b => crown(b, { h: 2.3, cr: 3, ch: 3.1, n: 7, c: '#5f9a3a', tr: .24 }), b => farCrown(b, '#58903a', 2.2, 3, 3.1)], fire: [b => crown(b, { h: 2.1, cr: 2.5, ch: 2.6, n: 6, c: '#a8472f', tr: .2 }), b => farCrown(b, '#a0452e', 2, 2.5, 2.6)],
   birch: [b => crown(b, { h: 2.6, cr: 1.7, ch: 3.2, n: 5, c: '#8fba58', tr: .12, wood: birch }), b => farCrown(b, '#86ac54', 2.4, 1.7, 3.2)], poplar: [b => crown(b, { h: 1.4, cr: 1.3, ch: 5.4, n: 6, c: '#5a8a3e', tr: .17 }), b => farCrown(b, '#54803a', 1.2, 1.3, 5.4)],
   apple: [b => crown(b, { h: 1.2, cr: 1.6, ch: 1.3, n: 4, c: '#7aa64c', tr: .13 }), b => farCrown(b, '#719a47', 1.1, 1.6, 1.3)],
   spruce: [b => { limb(b, bark, [0, -.5, 0], [0, 8.6, 0], .2, .03, 5); for (let i = 0; i < 5; i++) cone(b, leaf('#3f6e47', 2), 1 + i * 1.6, 2.2 - i * .38, 2.7, 8); }, b => { cone(b, leaf('#38623f', 2), .7, 2.1, 5, 5); cone(b, leaf('#3f6e47', 2), 4, 1.4, 5.2, 5); }],
