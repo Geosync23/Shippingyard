@@ -20,11 +20,15 @@
 - **Staff**: one generator per person (`work`), tries the tasks of the post in order (`rules.does`), each does one piece and returns true or false. A slot, pallet or oven is claimed with `res` before the first yield.
 - **Seen or not**: people walk only on the floor that is open in the picture (`town.look`). Otherwise the walk is a waiting time of the same length and nobody is drawn. All decisions are the same.
 - **Orders**: aim = shelf full plus part of a carton; what keeps less than a week aims lower, or half of it ends in the bin.
-- **From the hub** (`supply.hubTrip`, `hub/yard.lane`, `hub/work.shoppick`): an order becomes pallet lists; pickers fill pallets from the racks (what is not there counts as coming out of a container opened that day), a forklift loads the lorry at doors S19, S21, S23, it drives to the dock. Fresh goods (`item.local` and fresh departments) come with a second lorry from the motorway.
+- **From the hub** (`supply.hubTrip`, `hub/yard.lane`, `hub/work.shoppick`): an order becomes pallet lists; pickers fill pallets from the racks (what is not there waits for a container), a forklift loads the lorry at doors S19, S21, S23, it drives to the dock. Fresh goods (`item.local` and fresh departments) come with a second lorry from the motorway.
+- **Out of the port** (`hub/stock.js`): the hub learns what the town takes (`learn`), lists what is short (`wants`), the terminal's arriving hub containers are filled with it (`goods.fill({want})`, `stock.sent`), stripped and put into the racks (`opened`). At the start every kind the town sells has one pallet in the racks. Nothing is made at the picking place.
 - **By van** (books, pharmacy, post, electronics): up to 14 parcels a day, packed at the hub, brought by the courier, `trade.receive`.
 - **Bread and cakes**: baked from flour in the stock, put out in small amounts (`full`), leftovers given away after closing (`leftover`).
 - **Counters** of small shops are served only while somebody is there (`desk`). `craft` = the special table (wrapping, prescriptions, paint, repairs), `errands` = counter work without goods.
-- **Furniture** too big to carry waits in `trade.later` and comes home the next morning (`home.parcel`). Parcels with a card wait in `trade.waiting[home]` at the post office.
+- **Furniture** too big to carry comes to the shop by lorry, waits in `trade.later` and goes home on the shop's own van (`supply.ownVan`, `round`). Upstairs bedrooms are set up; the grocery's office upstairs is in use. Levels: `plan.levels`, things with `lv: 1`, grids `t:n5:1`, `t:s4:m`.
+- **Guests** (`visitors.js`): a controller aims at the numbers in `rules.guests` [quiet, rush] with the curves of the hour (`aim`, `lack`, `call`); it counts who is inside and on the way. Shops and pavement are already peopled when the page opens (`street`). Up to three visitors each with a dog or a child (roads moves both).
+- **Homes** are furnished with lots little by little (`warmHomes`).
+- **Money**: `town.money` (folk) gets `sale` when somebody has paid and `goods` at a delivery; a shop below zero orders only its best-selling 70 % of kinds. Parcels with a card wait in `trade.waiting[home]` at the post office.
 - **Troubles**: broken fridge (`breakdown`), something falls (`spots`), complaint (`angry`).
 - **Residents** fill the posts; whoever is missing 15 minutes after the start is replaced by a stand-in.
 
@@ -37,7 +41,6 @@ About 540 customers a day in the grocery (residents and visitors), 5,600 pieces,
 - Shelf caps are those of a real shop: judge fill by cartons missing, not by percent, or nothing is ever filled.
 
 ## Weak points, next steps
-1. Goods not in the hub's racks are created at the picking place, not carried out of a visible container. Containers ordered for what is short would close the circle.
-2. Furniture is delivered without a lorry in sight. The upper floor of the furniture house is empty.
-3. The grocery's office upstairs is not used. No theft, no weekly offers, no stocktaking.
-4. Shop jobs are ready for games (`biz.jobs`), none is written yet.
+1. The bakery's bicycle does not bring loaves yet (`roads.bike`, `roads.cycle` are ready).
+2. No theft, no weekly offers, no stocktaking.
+3. Five games use the shops (docs/parts/games-town.md); what is baked, brewed or filled there does not go into the real shop yet, only the till does real work.
