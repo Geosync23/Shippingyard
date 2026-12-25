@@ -2,7 +2,7 @@
 // Nothing is made up: a portion eaten comes out of a real pack, an empty pack goes into the bin, a full bin has to be carried down.
 import { hash, hash01, clamp } from '../rng.js';
 // need per clock minute, awake. Sleep and doing things fill them again (gain)
-const FALL = { food: .0021, rest: .00078, wash: .0006, fun: .0021, company: .0015 }, ASLEEP = { food: .0007, rest: 0, wash: .0004, fun: 0, company: 0 };
+const FALL = { food: .0021, rest: .00078, wash: .0006, fun: .0021, company: .0015 }, ASLEEP = { food: .0005, rest: 0, wash: .0004, fun: 0, company: 0 };
 export const NEEDS = ['food', 'rest', 'wash', 'fun', 'company', 'order'];
 // how much of it one person uses in a day, in portions (portions in a pack, and where it is kept, come from the catalogue: item.eat, item.uses, item.keep). Not named here: .3
 export const RATE = { coffee: 1.2, groundtin: 1.2, teatin: 1.2, teabags: 1.2, instantcoffee: 1.2, milk: .8, cowmilk: .9, butter: .8, cereal: .5, oats: .5, muesli: .5, cornflakes: .5, loaf: 1.6, sourdough: 1.6, rye: 1.4, eggs: .7, pasta: .3, penne: .3, ricebag: .4, rice: .4, potatoes: .5, onion: .3, salt: .8, sugar: .8, oliveoil: .5, sunoil: .5, soup: .2, beans: .2, choppedtoms: .3, wedge: .5, gouda: .5, apple: .4, bananas: .5, yoghurt: .3, spices: .4, carrots: .3,
