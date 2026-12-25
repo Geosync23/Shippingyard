@@ -29,6 +29,15 @@ export function target(pose, S, seatH, ph, v, t, q, s, bits, bed, age = 9, hold 
     case 'cycle': { const g = v > .4 ? 1 : 0, k = t * 7 * g + q * 9, c = sin(k), e = Math.cos(k); T[0] = 1.02 + .3 * c; T[1] = 1.02 - .3 * c; T[2] = 1.12 + .34 * e; T[3] = 1.12 - .34 * e; T[4] = T[5] = .92; T[6] = T[7] = .22; T[8] = .26; T[9] = 0; T[10] = -.12; T[11] = .15 * sin(slow * .5); T[12] = T[13] = .02; T[15] = .89 * s - .87; break; }
     case 'lookup': T[10] = -.52; T[8] = -.07; T[11] = .1 * sin(slow * .6); if (q > .74) { T[5] = 1.95; T[7] = .55; } else if (q < .16) { T[4] = 2.0; T[6] = 1.35; } break;
     case 'read': T[4] = .66; T[5] = .6; T[6] = 1.45; T[7] = 1.4; T[10] = .36; T[11] = .12 * sin(t * .5 + q * 9); T[13] = -.05; T[12] = -.02; break;
+    // ---- at home. Standing unless there is a seat
+    case 'stir': { const k = t * 3.2 + q * 9, turn = sin(t * .21 + q * 40) > .75; arms(.32, .62 + .07 * sin(k), 1.15, 1.02 + .09 * Math.cos(k), .1); T[13] = .03 + .07 * Math.cos(k); T[8] = .07; T[10] = .3; if (turn) { T[10] = -.02; T[11] = .5; T[5] = .7; T[7] = 1.85; } break; } // now and then a taste
+    case 'scrub': { const k = t * 4.4 + q * 9; arms(.5, .55 + .07 * sin(k), .95, .85 + .1 * Math.cos(k), .06); T[13] = .02 + .06 * Math.cos(k); T[8] = .16; T[10] = .3; T[9] = .03 * sin(k); break; }
+    case 'brush': { const k = sin(t * 13 + q * 9) * .06; T[5] = .95 + k; T[7] = 2.05 - k; T[13] = .22; T[4] = .25; T[6] = .5; T[10] = .08; T[11] = .05 * sin(t * .8); break; }
+    case 'tend': { const k = t * .9 + q * 9, e = ease(sin(k) * .5 + .5), f = ease(sin(k * .73 + 1) * .5 + .5); arms(.45 + .75 * e, .5 + .7 * f, .95 - .45 * e, .95 - .4 * f, .1); T[8] = .05 + .06 * (1 - e); T[10] = .24 - .2 * e; T[9] = .12 * (e - f); break; }
+    case 'draw': { const k = t * 5 + q * 9, on = sin(t * .3 + q * 30) > -.6; T[4] = .55; T[6] = 1.1; T[5] = .62 + (on ? .03 * sin(k) : 0); T[7] = 1.02 + (on ? .04 * Math.cos(k * 1.3) : 0); T[13] = -.02 + (on ? .05 * sin(k * .37) : 0); T[8] = S ? .14 : .08; T[10] = on ? .36 : .02; T[11] = on ? .05 : .4; break; }
+    case 'knit': { const k = t * 6 + q * 9; T[4] = .32 + .04 * sin(k); T[5] = .32 - .04 * sin(k); T[6] = T[7] = 1.45; T[12] = T[13] = -.12; T[10] = sin(t * .2 + q * 20) > .6 ? .02 : .3; break; }
+    case 'dance': { const k = t * 4.6 + q * 9, a = sin(k), b = Math.cos(k); squat(.16 + .1 * a, s, .1); T[4] = .5 + .7 * a; T[5] = .5 - .7 * a; T[6] = 1.1 + .4 * b; T[7] = 1.1 - .4 * b; T[12] = T[13] = .25; T[9] = .28 * a; T[10] = .06 * b; T[11] = .2 * sin(k * .5); break; }
+    case 'stretch': { const e = ease(sin(t * .55 + q * 9) * .5 + .5); T[4] = T[5] = 2.9 * e + .1; T[6] = T[7] = .1; T[12] = T[13] = .12 + .5 * e * (1 - e) * 4; T[8] = .55 * (1 - e); T[10] = .3 * (1 - e) - .15 * e; T[0] = T[1] = .55 * (1 - e); break; }
     // ---- work
     case 'carry': { if (go) gait(ph, v, s); const b = go ? .02 * sin(ph * 4 * PI) : 0; arms(.15 + b, .15 + b, 1.35, 1.35, wide); T[8] = -.05; T[10] = .08; T[9] = go ? .03 * Math.cos(ph * 2 * PI) : 0; TOOL.h = 1.06 + b * .3; break; }
     case 'push': { if (go) gait(ph, v, s); arms(.78, .78, .46, .46, .1); T[8] = go ? .2 : .1; T[10] = -.1; T[15] += .01; break; }

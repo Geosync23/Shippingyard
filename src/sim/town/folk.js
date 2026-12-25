@@ -44,7 +44,9 @@ export class Folk {
   // for the windows: 0 dark, .3 night lamp or television, 1 somebody is up
   light(id) { let v = 0; for (const r of this.town.home[id].people) if (r.at == 'home') v = Math.max(v, r.asleep ? (r.child && r.age < 8 ? .3 : 0) : r.dim ? .3 : 1); return v; }
   // who opens when the courier rings: somebody at home, awake and dressed
-  atDoor(id) { return this.town.home[id].people.find(r => r.at == 'home' && !r.asleep && !r.bath && r.age > 9) || null; }
+  atDoor(id) { return this.town.home[id].people.find(r => r.at == 'home' && !r.asleep && !r.bath && !r.bell && r.age > 9) || null; }
+  // for the courier: const r = yield* folk.answer(homeId, {wait: 25}) -> somebody who stands in the open door, or null; then folk.answered(r, {parcel})
+  answer(id, o) { return this.days.answer(id, o); } answered(r, o) { this.days.answered(r, o); }
   about(r) { const N = this.need(r), H = r.H, others = H.people.filter(o => o != r); return { name: r.name, age: r.age, job: r.job.title, home: this.town.address(r.home), with: others.length ? 'Lives with ' + others.map(o => o.first).join(' and ') : 'Lives alone', doing: r.doing, why: r.why, next: this.days.soon(r), needs: N, mood: this.needs.mood(r, N), purse: Math.round(r.purse), likes: r.likes.map(l => l.text), diary: r.diary, own: r.own, list: this.needs.words(H) }; }
   report() { const L = this.list, n = { home: 0, asleep: 0, street: 0, shop: 0, work: 0, away: 0 }; for (const r of L) { if (r.asleep) n.asleep++; else n[r.at] = (n[r.at] || 0) + 1; } return { residents: L.length, ...n, bodies: this.byBody.size, ...this.needs.report(), ...this.days.report(), lost: this.lost }; }
   ui() { const n = this.report(); return { sentence: `${n.residents} people live here. ${n.asleep > n.residents / 2 ? 'Most of them are asleep.' : `${n.home} are at home, ${n.street + n.shop} out and about.`}`, ...n }; }
