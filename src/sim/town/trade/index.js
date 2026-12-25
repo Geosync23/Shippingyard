@@ -1,6 +1,6 @@
 // TRADE: the ten businesses of Main Street and the goods in them. sim.town.trade. Contract: docs/TOWN.md 2 and 3, notes: docs/parts/trade.md
 import { Lots } from './lots.js'; import { Shop } from './shop.js'; import { RULES } from './rules.js'; import { supply } from './supply.js'; import { visitors } from './visitors.js';
-import { grocery } from '../../../shared/town/shops/grocery.js'; import { SHOPS } from '../../../shared/townplan.js';
+import { grocery } from '../../../shared/town/shops/grocery.js'; import { SHOPS, SHOP } from '../../../shared/townplan.js'; import { ADDRESS } from '../../../shared/addressbook.js';
 const PLANS = { grocery };
 export const POSTS = Object.fromEntries(Object.entries(RULES).map(([k, r]) => [k, r.posts]));
 export function trade(sim, town) {
@@ -9,8 +9,13 @@ export function trade(sim, town) {
   for (const s of SHOPS) if (PLANS[s.id]) town.biz[s.id] = new Shop(T, s.id, PLANS[s.id](), RULES[s.id]);
   Object.assign(T, supply(T), visitors(T));
   T.visit = (p, id, o) => town.biz[id].visit(p, o); T.work = (p, id, job) => town.biz[id].work(p, job);
+  // a parcel for a shop, brought by the courier
+  T.receive = (id, q, p) => { const b = town.biz[id]; for (const l of q.lines || []) { if (!sim.goods.item(l.id)) continue; const n = l.qty || 1, lot = T.lots.make(l.id, l.v || 0, { kind: 'parcel', parcel: q.no, unit: q.unit || null, hist: q.hist, clock: core.clock }, n); if (b) { b.back.push({ lot, n, k: 1, per: Math.max(1, n), at: b.place(b.coldOf(sim.goods.item(l.id))), res: null }); const o = b.orders.find(o => o.parcel == q.no && o.item == l.id); if (o) { o.state = 'here'; b.orders.splice(b.orders.indexOf(o), 1); } } else T.lots.used(lot, n, 'into a shop that is not open yet'); } b?.say(`Parcel ${q.no}: ${q.text || 'goods'}`); };
+  // somebody at home orders by parcel: Magpie packs it, the van brings it
+  const at = new Map(ADDRESS.filter(a => a.home || a.biz).map(a => [a.home || a.biz, a])); T.addressOf = id => at.get(id);
+  T.order = (home, lines, r) => { const a = at.get(home), H = sim.hub; if (!a || !H?.work?.orderFor) return null; return H.work.orderFor(a, lines); };
   core.add(dt => { for (const k in town.biz) { const b = town.biz[k]; if (b.seen) b.step(dt); } });
-  T.start = o => { T.street = !!sim.nav.grids.town; for (const k in town.biz) { const b = town.biz[k]; b.stock(); core.run(b.hours(), 'shop hours'); } T.begin(o); core.run((function* () { for (; ;) { yield town.changed; for (const k in town.biz) town.biz[k].look(); } })(), 'town look'); };
+  T.start = o => { for (const [id, a] of at) if (a.home) { const h = town.home?.[id]; if (h?.people?.length) a.name = h.people[0].name; } T.street = !!sim.nav.grids.town; for (const k in town.biz) { const b = town.biz[k]; b.stock(); core.run(b.hours(), 'shop hours'); } T.begin(o); core.run((function* () { for (; ;) { yield town.changed; for (const k in town.biz) town.biz[k].look(); } })(), 'town look'); };
   T.report = () => Object.fromEntries(Object.entries(town.biz).map(([k, b]) => [k, { inside: b.inside.size, staff: b.staff.length, open: b.open, ...b.day, hours: undefined, orders: b.orders.length, back: b.back.length, queue: b.waiting(), bales: b.bales }]));
   T.ui = () => ({ shops: Object.values(town.biz).map(b => ({ id: b.id, ...b.ui() })) });
   return T; }
