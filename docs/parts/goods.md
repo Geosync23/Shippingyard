@@ -9,8 +9,13 @@ Files `src/goods/*`, `src/story/*`. Contract: INTERFACES.md, "goods" and "story"
 ## The models (three.js, only loaded when something is looked at)
 - `mk.js` tools: work in **centimetres** on y = 0, front to +z. `Kit`: `B` box (y = its foot), `L` lathe, `cyl`, `S` soft body, `T` limb, `Y` rod, `E` outline, `R` ring, `puff` bag, `lab` lettering (flat, round a cylinder `r`, or on any surface `f(u, v)`), `C(i)` colour i of the variant, `F(i)` cloth.
 - One function per family (`m.f` in the lists): `m_home` homes, `m_table` food, kitchen, bathroom, `m_tech` machines, tools, office, books, art, `m_play` garden, toys, `m_wear` clothes, pets, `m_sound` sport, music, odd. `prints.js` framed pictures, dials, book covers; `art.js` makers' marks, labels, the canvas atlas `Art`.
-- `models.js`: `build`, `mesh(id, v, {art, detail, far, box})`, `paint` / `icon` (draws a model into a 2D canvas without WebGL: card pictures, retail boxes). 200 to 7,500 triangles, mean about 2,000. For shelves full of things use `detail: .5` or `far: true` (far = plain body).
+- `models.js`: `build`, `mesh(id, v, {art, detail, far, box})`, `paint` / `icon` (draws a model into a 2D canvas without WebGL: card pictures, retail boxes). 200 to 7,500 triangles, mean about 2,000. **Simple version** for shelves and heaps: `far: true` melts the real model down to about 300 triangles (`want` = how many); lettering stays. Thin things (bicycle, fan) get holes: from a distance only.
 - Look at them: `tools/slot.sh node tools/goodssheet.cjs out.png "kitchen,teapot:*" '{"cols":9,"w":200}'` (category, item:variant, item:*, `none` = without a model). It prints what is far from its size in the list; many differ on purpose (open lids, things beside it).
+
+## The real cargo (`stow.js`, runs in node)
+`stow(cargo, type)` puts every carton of every line in its place, from the nose to the doors, always the same for the same cargo; `ours(cargo, type, item)` is the carton of our thing. X-ray and opened containers both draw this, nothing else. Bulk goods have pieces with a weight (`PIECE`). If it is tight the cartons are pressed together a little (worst case a fifth, rare); none is left out.
+The followed thing is one item in one colour from ship to unpacking: `sim.story.wish(unit)` tells the hub, which packs it as every 24th parcel of that container (yard.js, `unpack`), for a route with a same-day round.
+`opened.js`: the container with its doors open: `ui.unbox({doors: true, unit, line, close})`.
 
 ## Unboxing (`unbox.js`)
 `ui.unbox({parcel | unit, item, close})`. Uses the port's renderer; the port is not drawn meanwhile (`E.noDraw`). Kinds: box (tape, flaps, paper), bag (strip), crate (sides fall outwards). Table up to 72 cm, floor above. Everything is a function of `t` in `frame()`, so "Again" is `t = 0`.
@@ -18,12 +23,12 @@ Files `src/goods/*`, `src/story/*`. Contract: INTERFACES.md, "goods" and "story"
 ## The story
 - `story/sim.js` (node): what is followed (`now`), stations (`WAYS`), `where()` reads the station off the real place, `facts()` the sentences, `pace()` the speed of time, `next()` chooses a good box about to be lifted. `unit.follow` / `p.follow` = first in every queue. When the container is opened, `hub.unpacked` lets the story choose its parcel (route in the town, near the doors, same goods).
 - `story/view.js`: waybill, camera (`shot()` per station), picture bubble, "meanwhile" views while it waits (`ELSE`), closing card. Turning the camera by hand holds it for 7 s. Opening a card hides the story, closing it goes on. `xray.js`: outline and ghost cartons, ours lit (the cartons are a drawing, not the real stowage).
-- Length: about 6 minutes from the ship to the cage, 2 to 3 for the night, 3 for the morning. A box followed in the afternoon waits in the yard until 07:00.
+- Length: started at 09:20 about four and a half to six minutes to the end (seeds 3, 5, 7, 11, at most 60 times real time), the van leaves the same day (13:15 or 17:30). Started in the late afternoon the night comes in between: seven minutes or more. A slow phone needs longer, because the engine limits the simulation to 14 ms a frame.
+- The end: 'away' begins when the van drives among the houses; the camera goes with it to the tunnel, then shows the street.
 - Test without a picture: a loop that calls `story.next()` and advances by `story.pace()` (seeds 3, 5, 7, 11 went as far as the van; in the page, upright and sideways, to the closing card).
 
 ## Weak points
-- X-ray cartons are invented; the hub's parcels and the thing in the X-ray carton need not be the same variant.
-- Several items deserve a second look: dungarees, wrist watch, bananas. 
+- A container shows its cartons (often a thousand), but the hub makes at most 340 parcels out of it.
 - The bundle carries all models (about 0.9 MB before minifying).
 
 ## Mistakes worth remembering

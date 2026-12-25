@@ -26,6 +26,6 @@ export const PLACES = [
   { id: 'vans', flag: 'V', name: 'Van docks', look: { at: [545, 1, L.HUB.z0 - 6], d: 105, yaw: 292, pitch: 26 } },
   { id: 'old', flag: 'D', name: 'Old harbour', look: { at: [(L.BASIN2.x0 + L.BASIN2.x1) / 2 + 30, 0, -10], d: 190, yaw: 68, pitch: 24 } },
   { id: 'cruise', flag: 'P', name: 'Cruise quay', look: { at: [(L.CRUISE.x0 + L.CRUISE.x1) / 2, 10, 5], d: 330, yaw: 118, pitch: 17 } },
-  { id: 'gap', flag: 'L', name: 'Breakwater', look: { at: [L.SEA.gap.x + 20, 4, L.SEA.gap.z - 20], d: 430, yaw: 312, pitch: 14 } },
+  { id: 'gap', flag: 'L', name: 'Breakwater', look: { at: [L.SEA.gap.x + 40, 4, L.SEA.gap.z], d: 620, yaw: 205, pitch: 17 } },
   { id: 'sea', flag: 'E', name: 'From the sea', look: { at: [40, 10, 60], d: 700, yaw: 78, pitch: 11 } },
 ];
