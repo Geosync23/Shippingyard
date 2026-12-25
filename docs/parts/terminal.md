@@ -45,6 +45,7 @@
 - Do not change files while tests wait in the queue: they load whatever is there when their turn comes.
 - A yard crane that waits with a box over the lane for a truck that is still coming must look out for others who stop before it, and put the box back (`coming` in yard.js).
 - A truck that turns into a lane just before its stop stands askew: up to 2.6 m off. It has to come straight through the junction (`atCrane`).
+- A ticket at a crane must never outlive its box (`k.u`): a job played by a game once stowed the same box twice, found by `claimtest` with seed 11. Run it with several seeds.
 - Trucks for the next bay must not be sent early: their queue closes the lane for the bay in work.
 - Limits on trucks per crane must never forbid the empty truck a crane is waiting for.
 
