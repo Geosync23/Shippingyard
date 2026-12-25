@@ -17,7 +17,7 @@ export function makeCalls(T) { const { sim } = T, { core, boxes } = sim, R = cor
   K.berthX = i => { const c = K.list.find(q => q.id == i); return c ? { B1: -215, B2: 35, F1: 250 }[c.berth] : null; };
   K.valid = i => K.list.some(c => c.id == i && !['gone', 'leaving', 'lashing'].includes(c.state));
   // what crane c gets next: {u} or {u: null} for any empty one; null = nothing left
-  K.next = (call, c) => { const w = c.w, low = Math.min(9, ...w.stacks.filter(s => s.on && s.s.length < s.goal).map(s => s.s.length)), mt = () => { call.mt--; return { u: null, x: -340, z: -160 }; }; if (call.mt > 0 && T.depot.has() && low >= 2 && R.chance(.6)) return mt(); let best = null, bs = 1e9;
+  K.next = (call, c) => { const w = c.w, low = Math.min(9, ...w.stacks.filter(s => s.on && s.s.length < s.goal).map(s => s.s.length)), mt = () => { if (T.depot.pending > 5) return { wait: true }; call.mt--; return { u: null, x: -340, z: -160 }; }; if (call.mt > 0 && T.depot.has() && T.depot.pending < 5 && (low >= 2 && R.chance(.5) || low >= 1 && call.mt > (call.load[1] - call.load[0]) * .4)) return mt(); let best = null, bs = 1e9;
     T.yard.each(u => { if (u.out?.mode != 'ship' || u.out.call != call.id || u.booked || u.job || u.hold) return; const b = u.at.block, l = T.yard.load(b), q = T.yard.digsFor(u) * 20 + l * 15 + (l > 5 ? 200 : 0) + (u.type == 'reefer' ? (w.cool ? -30 : 60) : 0) + Math.abs(u.wt - (low < 2 ? 26 : 12)) * .8 + (u.follow ? -80 : 0) + (u.type == 'flat' ? 90 - low * 30 : 0) + Math.abs(boxes.x[u.i] - c.sx) * .07; if (q < bs) { bs = q; best = u; } });
     if (best) { best.booked = 'ship'; return { u: best, x: boxes.x[best.i], z: boxes.z[best.i] }; } return call.mt > 0 && T.depot.has() ? mt() : null; };
   // ---- making boxes

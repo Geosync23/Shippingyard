@@ -2,7 +2,7 @@
 import { DEPOT as D, depotX, depotZ, stand } from '../../shared/termplan.js'; import { H } from './machine.js';
 const OUT = 1.4, LEN = 7.6;
 export function makeDepot(T) { const { sim } = T, { core, boxes, traffic: R } = sim;
-  const cols = Array.from({ length: D.cols }, () => Array.from({ length: D.deep }, () => [])), stops = D.stops.map((s, i) => ({ ...s, i, x: D.truckX, busy: null, jobs: [] })), W = { cols, stops, handlers: [], moves: 0, gate: null };
+  const cols = Array.from({ length: D.cols }, () => Array.from({ length: D.deep }, () => [])), stops = D.stops.map((s, i) => ({ ...s, i, x: D.truckX, busy: null, jobs: [] })), W = { cols, stops, handlers: [], moves: 0, gate: null, out: null, pending: 0 }; // pending: trucks on their way or waiting
   const height = s => { let y = 0; for (const u of s) y += H(u); return y; }, n = c => { let k = 0; for (const s of cols[c]) k += s.length; return k; }, CAP = D.deep * D.high;
   W.count = () => { let k = 0; for (let c = 0; c < D.cols; c++) k += n(c); return k; }; W.cap = CAP * D.cols;
   const front = c => { for (let r = D.deep - 1; r >= 0; r--) if (cols[c][r].length) return r; return -1; }; //  the row a handler can reach
@@ -11,15 +11,16 @@ export function makeDepot(T) { const { sim } = T, { core, boxes, traffic: R } = 
   const colFor = (s, kind) => { let best = -1, bs = 1e9; for (let c = s.cols[0]; c <= s.cols[1]; c++) { const k = n(c); if (kind == 'put' ? k >= CAP - 1 : k < 1) continue; const q = Math.abs(depotZ(c) - s.z) * .6 + (kind == 'put' ? k : -k) * .6; if (q < bs) { bs = q; best = c; } } return best; };
   // ---- the truck's side. j = {kind: 'put'|'take', u (put)}; a take brings any empty box
   W.has = () => W.count() > 12;
-  W.visit = function* (v, j) { let s; const free = () => stops.filter(q => !q.busy && colFor(q, j.kind) >= 0).sort((a, b) => a.i - b.i)[0]; for (; ;) { s = free(); if (s) break; yield* T.rest(v, free); }
-    s.busy = v; j.v = v; try { yield* T.drive(v, R.at('Y40>Y30', -342.6, -213.5)); yield () => !W.gate; W.gate = v; const f = s.z + stand(v.K), P = [[v.x, v.z], [-344.5, -208], [-353, -197]];
+  W.visit = function* (v, j) { W.pending++; try { yield* visit(v, j); } finally { W.pending--; } };
+  function* visit(v, j) { let s; const free = () => stops.filter(q => !q.busy && colFor(q, j.kind) >= 0).sort((a, b) => a.i - b.i)[0]; for (; ;) { s = free(); if (s) break; yield* T.rest(v, free); }
+    s.busy = v; j.v = v; try { yield* T.drive(v, R.at('Y40>Y30', -342.6, -213.5)); yield () => !W.gate && !(W.out && W.out.z < -122); W.gate = v; const f = s.z + stand(v.K), P = [[v.x, v.z], [-344.5, -208], [-353, -197]];
       if (s.i == 0) P.push([-364.5, -189], [D.truckX - .5, -181], [D.truckX, -172]); else { const z = D.stops[s.i - 1].z + stand(v.K) + 1; P.push([D.passX, -189], [D.passX, z - 4], [D.truckX + 3, z + 5], [D.truckX - .6, z + 11]); } P.push([D.truckX, f]);
       yield* R.follow(v, P, { v: 4.5 }); W.gate = null; s.jobs.push(j); yield () => j.done;
       // out: past the others and over the junction Y00, which is booked like by any other vehicle
-      yield () => !W.gate; W.gate = v; const L = R.lanes.get('Y10>Y00:0|Y00>Y01:0'), J = L.junction, e = { lane: R.lanes.get('Y00>Y01:0'), s: 22 }, E = e.lane.at(22, {});
+      yield () => !W.out && (s.i == 2 || !W.gate); W.out = v; const L = R.lanes.get('Y10>Y00:0|Y00>Y01:0'), J = L.junction, e = { lane: R.lanes.get('Y00>Y01:0'), s: 22 }, E = e.lane.at(22, {});
       if (s.i < 2) { const go = [[v.x, v.z], [D.passX - 5, v.z + 8], [D.passX, v.z + 15]]; if (s.i == 0) go.push([D.passX, -130]); go.push([D.passX, -112]); yield* R.follow(v, go, { v: 4.5 }); s.busy = null; }
       yield () => !J.busy.some(b => b.v != v && (b.L.hit.has(L) || b.L == L)) && R.room(e, 26); const book = { v, L }; J.busy.push(book); const h = [[v.x, v.z]]; if (s.i < 2) h.push([-355.5, -99], [-349, -89]); else h.push([D.truckX + 1.2, -98], [-361, -89], [-352, -83.4]); h.push([-341, -79.5], [-331, -78.1], [E.x, E.z]); try { yield* R.follow(v, h, { v: 5 }); R.join(v, e); } finally { J.busy.splice(J.busy.indexOf(book), 1); }
-    } finally { if (s.busy == v) s.busy = null; if (W.gate == v) W.gate = null; const i = s.jobs.indexOf(j); if (i >= 0) s.jobs.splice(i, 1); } };
+    } finally { if (s.busy == v) s.busy = null; if (W.gate == v) W.gate = null; if (W.out == v) W.out = null; const i = s.jobs.indexOf(j); if (i >= 0) s.jobs.splice(i, 1); } }
   // ---- the handler's side. h = underside of the spreader, th = where it shall go
   const TRAVEL = 4.2, xs = r => depotX(r) + OUT, xt = D.truckX - OUT, raise = (v, y) => { v.th = y; }, up = v => () => Math.abs(v.h - v.th) < .03;
   // backs away from where it stands (heading east or west) into the lane x = laneX, facing towards z1

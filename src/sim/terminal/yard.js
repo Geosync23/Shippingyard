@@ -46,7 +46,7 @@ export function makeYard(T) { const { sim } = T, { core, boxes } = sim;
   function* crane(c) { let idle = 0; const J = jobs[c.block], B = BLOCKS[c.block]; for (; ;) { yield* T.ready(c); const j = choose(c);
       if (j) { idle = 0; j.busy = true; const t = core.t; try { yield* core.job('rtg.move', { crane: c, unit: j.u, kind: j.kind, v: j.v }, () => j.kind == 'put' ? doPut(c, j) : doTake(c, j)); } finally { j.busy = false; } if (j.done) T.count(c, core.t - t); else yield .1; continue; }
       const n = J.find(q => !q.done); if (n) { idle = 0; const x = slotX(B, n.bay); c.phase = 'wait'; if (Math.abs(c.x - x) > .02) { c.state = 'move'; c.safe = LIFT; c.obs = []; c.tx = x; c.tz = B.laneZ; c.ty = LIFT; c.at = false; yield .2; yield () => c.at || J.some(q => q.here && !q.done); } else { c.state = 'idle'; yield .5; } continue; }
-      c.state = 'idle'; c.phase = 'wait'; if (++idle > 12 && idle % 15 == 0) { const u = tidy(c.block); if (u) { c.state = 'work'; yield* dig(c, u, 'tidy'); continue; } } yield 1; } }
+      c.state = 'idle'; c.phase = 'wait'; if (++idle > 12 && idle % 45 == 0) { const u = tidy(c.block); if (u) { c.state = 'work'; yield* dig(c, u, 'tidy'); continue; } } yield 1; } }
   BLOCKS.forEach((B, b) => { const c = makeCrane({ id: 'R' + (b + 1), kind: 'rtg', name: 'Yard crane ' + B.id, block: b, x: slotX(B, core.rng.int(NS)), z: B.zs, trolley: B.laneZ, hoist: LIFT, safe: LIFT }); Y.cranes.push(c); sim.cranes.push(c); });
   Y.start = () => { for (const c of Y.cranes) core.run(crane(c), c.id); };
   return Y; }
