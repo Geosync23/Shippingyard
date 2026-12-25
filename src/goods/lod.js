@@ -1,6 +1,6 @@
 // SMALL VERSIONS OF THE MODELS for shelves, baskets and rooms: raw arrays that can be joined into one drawing call. Level 0 = a coloured shape (made at once), 1 = about 100 triangles, 2 = about 420, 3 = the whole model.
 import * as THREE from 'three'; import { kitOf } from './models.js'; import { BY_ID } from './catalog.js'; import { COL } from './catalog.js';
-const S = .01, C = new THREE.Color(), WANT = [0, 100, 420, 1e9], ROUND = /^(bottle|jar|tin|can|fruit|pot|melon|pumpkin|leafy|broccoli|pepper|spraycan|pillpot|vial|lollyjar|tub|tubclear|groundtub|wraproll|loaf|roll|muffin|salami|stick|corn|cake|tart|pie|cheeseroll|herbpot|bouquet|gluestick|paperroll|candle|plant)$/;
+const S = .01, C = new THREE.Color(), WANT = [0, 125, 420, 1e9], ROUND = /^(bottle|jar|tin|can|fruit|pot|melon|pumpkin|leafy|broccoli|pepper|spraycan|pillpot|vial|lollyjar|tub|tubclear|groundtub|wraproll|loaf|roll|muffin|salami|stick|corn|cake|tart|pie|cheeseroll|herbpot|bouquet|gluestick|paperroll|candle|plant)$/;
 // one piece = {n vertices, P, N (floats), Q (colour, 0..1 linear), B (rough, metal, glow), U (uv, -1 = no picture), I}
 const pack = (P, N, Q, B, U, I) => ({ n: P.length / 3, P: Float32Array.from(P), N: Float32Array.from(N), Q: Float32Array.from(Q), B: Float32Array.from(B), U: Float32Array.from(U), I: Uint32Array.from(I) });
 // ---- level 0: body and a band in the second colour where the label would be

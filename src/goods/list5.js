@@ -37,7 +37,7 @@ broccoli | Broccoli | none | 15x14x15 | .4 | 1.8 | 14 | broccoli | forest/lime/l
 cauliflower | Cauliflower | none | 18x14x18 | .8 | 2.4 | 10 | broccoli s=cauli | cream/lime/leaf | hs=0704.10 life=10 n=4 at=fridge eat=part
 mushrooms | Punnet of mushrooms | none | 17x7x12 | .25 | 2 | 12 | punnet in=mush | cream/stone/navy | hs=0709.51 life=6 n=3 at=fridge eat=part how=stand
 pumpkin | Pumpkin | none | 24x19x24 | 2.6 | 3.9 | 4 | pumpkin | orange/moss/honey;Green=moss/walnut/leaf | hs=0709.93 life=90 n=8 at=counter eat=part
-basil | Pot of basil | fern | 13x20x13 | .3 | 1.9 | 10 | herbpot | leaf/clay/lime;Rosemary=moss/clay/forest;Mint=mint/clay/leaf | hs=1211.90 life=20 n=10 at=windowsill eat=part how=stand local=1
+basil | Pot of basil | fern | 13x20x13 | .3 | 1.9 | 10 | herbpot | leaf/clay/lime;Rosemary=moss/clay/forest;Mint=leaf/clay/mint | hs=1211.90 life=20 n=10 at=windowsill eat=part how=stand local=1
 
 # grocery | Food and drink | 1905.90 | grocery+bakery | pantry | local=1 at=breadbox dept=bread how=heap eat=bread
 loaf | Tin loaf | none | 12x13x26 | .8 | 3.4 | 8 | loaf s=tin | honey/cream/oak;Dark=walnut/tan/choc | life=5 n=12 pop=4 how=lie made=1
@@ -75,7 +75,7 @@ steak | Two steaks | none | 23x4x16 | .45 | 14 | 12 | traypack in=steak | wine/c
 chicken | Chicken breasts | none | 23x5x16 | .6 | 8.4 | 12 | traypack in=chicken | pink/cream/white | life=4 n=3 pop=3
 sausagepack | Six sausages | none | 20x4x15 | .4 | 5.4 | 14 | traypack in=sausage | clay/brick/white | hs=1601.00 life=9 n=3 pop=2
 bacon | Bacon | none | 20x2.4x15 | .2 | 4.1 | 20 | traypack in=bacon | brick/pink/white | hs=0210.12 life=21 open=5 n=6
-ham | Sliced ham | none | 17x2.4x15 | .15 | 3.7 | 24 | traypack in=ham | pink/rose/white | hs=0210.19 life=18 open=4 n=6 dept=deli eat=bread
+ham | Sliced ham | none | 17x2.4x15 | .15 | 3.7 | 24 | traypack in=ham | rose/pink/white | hs=0210.19 life=18 open=4 n=6 dept=deli eat=bread
 salami | Whole salami | none | 7x7x30 | .4 | 8.8 | 16 | salami | brick/white/walnut | hs=1601.00 life=90 n=20 dept=deli eat=bread
 tofu | Block of tofu | none | 13x5x9 | .4 | 2.9 | 16 | traypack in=tofu | cream/leaf/white | hs=2106.90 life=24 open=3 n=3 dept=dairy
 
