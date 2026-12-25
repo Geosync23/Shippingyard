@@ -3,7 +3,7 @@ The owner of a part writes its section first, before the code, so that others ca
 
 ## First agreement (lead). Owners replace these lines by the real thing
 - **harbour**: see its section below.
-- **terminal**: owns `sim.cranes`, the calls of ships, yard and tractors. For road trucks and the hub's trucks: `sim.terminal.ready(to, n)` gives import units that may leave (`to`: 'road', 'hub', 'rail') and books them; `yield* sim.terminal.serve(v, {drop: unit|null, pick: unit|null})` leads a truck that is past the in-gate through the yard until it is done and stands on a yard road again. For trains: `sim.terminal.toRail(unit)`, `sim.terminal.fromRail(unit)`: tractors carry between the yard and the rail lane; the rail gantry itself belongs to landside.
+- **terminal**: see its section below.
 - **landside**: see its section below.
 - **hub**: see its section below.
 
@@ -140,3 +140,15 @@ Reads `sim.gate.lanes[]` (bar, light, open), `sim.gate.flash`, `sim.customs.scan
 **Racks**: `sim.hub.racks[row][col][level]` = pallet gear or null.
 **For landside**: `sim.hub.wantContainers()` -> how many it can take now; `yield* sim.hub.takeContainer(v, unit)` from the entrance S0: door or parking, unhitched, ends on the hub's road, tractor alone. `sim.hub.emptyReady()` -> `{unit, trailer}` or null; `yield* sim.hub.giveEmpty(v, unit)`: hitched, ends on the road S3>S0.
 **For ui and games**: `sim.hub.ui()` as asked, plus `plan` (sort plan: chute -> destination, count), `board` (trailers in the yard), `kpi`. Jobs wrapped with `core.job`: `hub.unload` (one parcel off the wall), `hub.load` (one into a trailer), `hub.shelve` (one into a van), `hub.code` (one unread label), `hub.jam`, `hub.jockey` (one trailer move), `hub.pick`, `hub.pack`, `hub.rewrap`. Events: `parcel.born`, `parcel.scan`, `parcel.gone`, `hub.jam`, `hub.wave`.
+
+## terminal (`src/sim/terminal/*`, `src/sim/boxes.js`, places in `src/shared/termplan.js`): `sim.terminal`, `sim.cranes`
+I build against `cranegeo.js` (cranes), `harbourplan.js` (ships, covers), landside's traffic and the fields ui asked for: those sections hold. Additions:
+- **Units**: `flow`, `type`, `line`, `wt` (t, gross), `cargo` (goods), `out: {mode: 'road'|'hub'|'rail'|'ship', call}`, `due` (clock), `hold` (text: customs, survey, damage: stays in the yard), `booked` (who fetches it), reefers `set, temp, plug, plugged, alarm`, `damage` (text). `at` as in `boxes.js`; in the depot `{k: 'depot', col, row, tier}` (box lies north-south).
+- **Cranes** as cranes wants them, `id` 'Q1'..'Q5' (west to east), 'M1', 'R1'..'R12' (block index + 1). Also `phase` (`find, lock, lift, carry, cone, land, wait, lid`), `fault` (text or null), `lane`, `queue`, `next`, `moves, cycle, avg`. `state` is also 'wind'. `tix`: load is out of line with the crane by `ox` metres in x while it settles.
+- **Yard**: `terminal.yard.stacks[block][bay][row]` = units from the ground up. **Depot**: `terminal.depot.cols[col][row]` = units from the ground up; places `DEPOT`, `depotX`, `depotZ`. Trucks stand at x -368 heading south, handlers work west of them.
+- **Hatch covers** go to `z = LID_PILE.z` (-46), x of their bay, piled one on the other. **Lay-bys** `LAYBYS`: idle tractors wait there. `terminal.tractors[]` = the vehicles, `v.reliefAt` while idle.
+- **Calls** `terminal.calls[]`: `{id, name, kind, line, berth, eta, etb, etd, state 'planned'|'coming'|'alongside'|'working'|'lashing'|'leaving'|'gone', slot, dis: [done, total], load: [done, total]}`; `ship.call` is the same object, `ship.grid[bay] = {deck: [row][tier], hold: [row][tier from the bottom]}` the stowage.
+- **Trucks** (landside, hub): `ready(to, n)`, `unbook(u)`, `waiting(to)` = how many may leave; `wanted(from, n)` -> orders to make units from (they contain `out, due, wt, type, line, flow`); `yield* serve(v, {drop, pick})`: v stands on any road; at the end it stands on a yard road. Empty units (`flow: 'empty'`) go to the depot by themselves.
+- **Rail**: `trainIn({train, off, on})` as landside asks.
+- **Customs or anybody**: `const v = yield* terminal.bring(unit, place)`: a yard tractor stands there with the unit; `terminal.release(v)` gives it back (with a box on it, it is stacked again). `const v = yield* terminal.send(place)`: an empty tractor.
+- **Screens**: `terminal.ui()` as ui asked, plus `kpi`. **Games**: jobs `'crane.move' {crane, unit, dir, v}`, `'rtg.move' {crane, unit, kind}`, `'empty.move' {v, unit}`. **Events**: `box.moved {u, by}`, `alarm {clock, level, text, sel}`, `ship.done`.
