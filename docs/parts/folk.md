@@ -9,6 +9,7 @@
 - **Goods**: a home holds stacks `{lot, n, left}`. Portions come from the catalogue (`item.eat.n`, `item.uses`). A dish needs its ingredients for all who eat. Empty packs are `used` and land in the bin, which is carried down. Old food is thrown away. `trade.check()` must stay empty.
 - **The chain**: cupboard low -> shopping list -> shop -> bag -> cupboard -> cooked -> eaten; wish -> shop or parcel -> its place at home -> a pastime with that very thing (new things are used first).
 - **Together**: one cooks for all who are in, others join; talks on the stairs make friends, friends ring at the door and are given coffee; birthdays with cake.
+- **The doorbell** interrupts anything done at home (`bell()` inside `spend()`), and the person returns to the same place afterwards.
 - **Closed floors cost nothing**: a walk indoors is a waiting time of the same length, `r.pos` says where somebody is. `town.look(b, f)` opens a floor: those on it get a place in the picture and walk from then on. The decisions are the same.
 
 ## Numbers
@@ -17,10 +18,11 @@
 ## Mistakes worth knowing
 - A field name used twice (`r.up` for the time of getting up and for the place to rise from) sent people back to bed after breakfast.
 - Without lunch at work half the town came home starving; `shift()` feeds them half way.
+- A walker caught under a parking car searched for a way out on the grid of the port (while backing off, `p.grid` is 'back') and stood there all day: `p.from` keeps the real grid.
 - Households must exist before any other part of the town starts (`settle()` is called first in `index.js`).
 
 ## Tests
-`node tools/town/days.mjs hours start day [full]`; `LOOK=n4:1` opens floors in turn and prints jumps, `WHO="Name"` prints every decision of one person.
+`node tools/town/days.mjs hours start day [full]`; `LOOK=n4:1` opens floors in turn and prints jumps, `WHO="Name"` prints every decision of one person, `HUNGRY=1` who has an empty stomach, `STANDS` lines = somebody outdoors who does not get on. Pictures: `tools/town/look.sh name 1100x760 "t=1140&run=60" js...`.
 
 ## Next
 Thing placement with homes (`placed[].spot`), children with grown-ups on the green, illness, clothes that wear out, wages and rent that come from somewhere.
