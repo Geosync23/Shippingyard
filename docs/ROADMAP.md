@@ -13,7 +13,7 @@ The order matters more than the dates. Each stage must be good by itself before 
 - Things have identity and history: a box, a parcel and a single article keep their number and their list of what happened to them.
 - Everything enters and leaves through portals with a record of who, what, from, to and when.
 - Real work goes through `core.job`, so that a game can take it over and give it back.
-- Addresses in `src/shared/addressbook.js` are promises: the town turns each one into a real door.
+- Addresses in `src/shared/addressbook.js` are promises: the town turns those of its own district (routes 0 to 5) into real doors.
 - Goods in `src/goods` carry what the town needs: price, shop department, place in a home, shelf life.
 
 ## Kept in mind
