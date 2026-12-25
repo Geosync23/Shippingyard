@@ -232,7 +232,7 @@ One drawing call for each shelf (and its shadow). Near 2.3 m: about 420 triangle
 ## town, insides of the businesses (`src/view/town/shops/`; owner: shopview)
 ```
 import { make, planOf, has } from './shops/index.js';            has(id): is there an inside yet (id of SHOPS: 'grocery', ..)
-const s = make(E, 'grocery');  parent.add(s.group);              plan and state may be given: make(E, plan, sim.town.biz.grocery). The group stands at the building's x0, floorY, z0
+const s = make(E, 'grocery');  parent.add(s.group);              more: make(E, id or plan, state, floor); has(id, floor). The group stands at the building's x0, floorY, z0
 s.update(dt, near);  s.done;  s.dispose();                       builds itself in steps of about 7 ms a frame (about half a second in all), then follows the state. near = false: goods only
 ```
 - Reads `biz.shelves[].slots[] {item, v, n, mark}`, `biz.gear[id] {on, open, v}`, `biz.tills[]`, `biz.props[]`, `biz.spots[]`, `biz.lights` (0..1); without a state it stands there empty and at rest.

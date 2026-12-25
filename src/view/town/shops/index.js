@@ -5,6 +5,6 @@ import * as main from '../../../shared/town/shops/main.js';
 import * as bakery from './bakery.js'; import * as homewares from './homewares.js'; import * as books from './books.js'; import * as furniture from './furniture.js'; import * as pharmacy from './pharmacy.js'; import * as post from './post.js'; import * as laundry from './laundry.js'; import * as hardware from './hardware.js'; import * as electronics from './electronics.js';
 const DRESS = { grocery: groceryD, bakery, homewares, books, furniture, pharmacy, post, laundry, hardware, electronics }, PLANS = { grocery }, made = {}; for (const k in DRESS) if (main[k]) PLANS[k] = main[k];
 export const planOf = id => PLANS[id] ? made[id] ||= PLANS[id]() : null;
-export const has = id => !!(PLANS[id] && DRESS[id]);
-export function make(E, plan, state) { if (typeof plan == 'string') plan = planOf(plan); return new Shop(E, plan, state || E.sim?.town?.biz?.[plan.id], DRESS[plan.id] || {}); }
+export const has = (id, f = 0) => !!(PLANS[id] && DRESS[id]) && (!f || !!planOf(id).rooms.some(r => r.f == f));
+export function make(E, plan, state, floor = 0) { if (typeof plan == 'string') plan = planOf(plan); return new Shop(E, plan, state || E.sim?.town?.biz?.[plan.id], DRESS[plan.id] || {}, floor); }
 export { SHOP };

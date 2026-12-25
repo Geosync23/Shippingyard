@@ -20,7 +20,19 @@ Ten shops, each its own small world. Plans come from trade (`src/shared/town/sho
 - `K` in `dress(K)` is the shop: `K.B(x, z, kind)` builder for that part of the hall (`'floor'` no shadow, `'wall'` cut at `cut`, `'up'` and `'wallart'` only from inside), `K.put(u, v, dir, f)` in the frame of a small shop (u from the west wall, v from the street), `K.text`, `K.lamp`, `K.glow`, `K.move`.
 - A new shop: plan from trade, a file with these exports, one line in `index.js`.
 - Invented words only; jokes small and few.
-- `yield` in `dress` after every 5 ms of work.
+- `yield` in `dress` after every 5 ms of work. Hanging things go into `K.B(x, z, 'high')`.
 
 ## Looking at it
 `tools/shopview/shot.mjs` shows shops alone with made-up stock, in seconds; one page load, many pictures: `shop('books')` changes the shop, `pose`, `eye(x, z, h, toX, toZ, toY)`, `uv(u, v, h, toU, toV, toY)`, `at(minute)`.
+
+## Cost, and what keeps it down
+- Grocery: about 290,000 triangles of its own; with goods about 0.6 million from above and 0.8 million from inside, 140 to 230 calls (measured alone in the viewer, shadows included). The small shops: 30,000 to 75,000 of their own.
+- Goods choose their detail by distance; `fine` in `shop.js` (`goods()`) says for each kind of shelf how much further or nearer than usual (furniture 6, small shops 1.5, grocery aisles .55).
+- Inside a shelf goods throw no shadow; with the camera inside, only walls, roof and moving things do.
+- Lamps, flags and hanging signs (`'high'`, `'wallart'`) are drawn only from inside. Their light stays.
+
+## Open
+- Goods in the hands and baskets of customers.
+- Freezer lids and fridge doors do not open yet; the oven glows but no loaf goes in.
+- Steps of building can take up to 40 ms on a busy machine; the walls are the longest.
+- Not tested: a real phone.
