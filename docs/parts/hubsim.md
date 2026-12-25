@@ -23,18 +23,22 @@ Registered in `src/sim/parts.js`, runs whole days. Every parcel is one record wi
 - **Vans**: park, load, closing, away, home, unload, toPark. On leaving through the portal the parcels leave the arrays; their records are delivered stop by stop.
 - **Shops**: three lorries with 7 pallets each, staged in the evening, event `shop.delivery`.
 
-## Numbers (measured, about 9,500 parcels a day)
-Sorter limit 800 an hour of the clock. Busiest: 02:30 to 05:30 (600 to 820 an hour), 15:00 to 21:30 (600 to 750), 11:00 (650 to 720). Quietest: 22:00 to 01:00 and 07:30 to 09:00 (380 to 480). Vans leave 07:30 to 08:06, come home 15:55 to 19:00. About 63 to 80 people, 150 at shift changes. Hub, its traffic and people: 0.2 to 0.35 ms a tick on this machine.
+- **Day on the van side**: every third route (12 vans) comes back from 09:30, is loaded again and leaves at 13:15 to 13:33. Ten vans collect from shops (08:25 to 18:30) and use docks whose own van is out (`freeDock`; `V.dock` is the door, `V.r` the route). From 19:30 the vans go back to their docks, so evening parcels go straight in.
+- **Exceptions** (`hub.ex`, `core.say('hub', ..)`, all with a cause): no read, damage, jam, leak (`leak()`: the line stops, technician, drum), mis-sort (`slip()`: a carrier fires late; 85 % are noticed at the chute, the rest found on the road), wrong van (loader takes the neighbour; the driver finds it, it comes back), late trailer (`lateness()`: at 07:08 the desk holds waves 3 and 4 or lets them go; job `hub.decide`), returns (back into stock or to the sender), customers at the counter (`customer()`, `serve()`).
+- **History**: every entry `{clock, code, text, place, who, name}`. `who` is a person index and may be reused later, `name` stays right. Codes in order: OPN or PUP, ARR, UNL, IND, SRT, LOD, OFD, DLV; besides NRD, KEY, BAG, HLD, RWP, LEK, WET, DRM, FND, MIS, ATT, CTR, HND, RTN, CUS, DEP.
+
+## Numbers (measured, about 14,000 parcels a day)
+Sorter limit about 830 an hour of the clock. Busy: 11:00 to 24:00 (700 to 830 an hour), 03:00 to 05:00 (600 to 720). Quiet: 05:30 to 08:30 and 00:30 to 02:00 (200 to 480). Waves 07:26 to 08:14 and 13:15 to 13:33. 75 to 145 people, 170 at shift changes. Parcels alive up to 10,000 of `MAX` 12,288. Hub, its traffic and people: 0.2 to 0.3 ms a tick on this machine.
 
 ## Mistakes worth remembering
 - Two people at one chute took the same parcel: claim before the first yield. The same for yard tractors: reserve before driving.
 - Vans docking with `careful` on and walkers in the lane waited for each other: manoeuvres use `careful: false`.
-- Washing queue waited on the road: decide before leaving the dock.
+- The washing queue and the staff bus stood in the lane: decide before leaving the dock, stop in the lay-by.
 - A shared scratch object (`W`) must be copied before the next yield.
+- A side belt with strict right of way starves on a full main belt: after 4 s it goes in any gap that fits.
 
 ## Weak points, next steps
-1. Night: the hold gets full about midnight when many parcels wait (cages about 12 parcels each). Watch `HD0`, `HD1` in the test.
-2. Not built: returns desk, customers at the counter, leaking parcel, wrong van, late trailer held by a decision. `missort` is always 0.
-3. Forklift turns are on the spot; staged goods and nested cages are not obstacles for walkers.
-4. The pick orders come from nowhere: later from the town.
-5. Robots under the shelves: `rackPos` and `forklift` are the place to start.
+1. The junction H4 is full in the morning: vans, buses and town traffic queue on Harbour Road back to the hub. More room there, or later waves.
+2. Forklifts turn on the spot; staged goods are not obstacles for walkers.
+3. Pick orders come from nowhere: later from the town. The parcel numbers of customers' orders neither.
+4. Robots under the shelves: `rackPos` and `forklift` are the place to start.

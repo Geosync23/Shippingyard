@@ -147,8 +147,8 @@ export const AISLES = [{ kind: 'walk', x0: 456, z0: -289.4, x1: 644, z1: -287 },
 // ---- YARD. Park places for trailers (row A next to the apron, row B by the southern road) and for vans (they drive in from the north road and out to the south)
 export const APRON = -176; // z of the lane along the docks (westbound)
 export const PARK = Array.from({ length: 48 }, (_, i) => { const a = i < 24, x = a ? 514 + i * 5.6 : 490 + (i - 24) * 6.4; return { id: 'P' + two(i + 1), i, row: a ? 'A' : 'B', x, z: a ? -163.6 : -133, ry: a ? Math.PI / 2 : -Math.PI / 2 }; }); // x, z = coupling point of the parked trailer, ry = its heading (A noses north, B noses south)
-export const VANPARK = Array.from({ length: 38 }, (_, i) => ({ id: 'V' + two(i + 1), i, x: 492 + i * 3.7, z: -315.6, ry: -Math.PI / 2, charger: true })); // x, z = front of the van
+export const VANPARK = Array.from({ length: 44 }, (_, i) => ({ id: 'V' + two(i + 1), i, x: 492 + i * 3.7, z: -315.6, ry: -Math.PI / 2, charger: true })); // x, z = front of the van
 export const WASH = { x: 484, z0: -326, z1: -312, w: 4.4 }; // drive-through wash next to the van park
-export const BUS = { x: 473, z: -308 }; // the staff bus stops here, next to the staff entrance
+export const BUS = { x: 473, z: -304.4 }; // lay-by of the staff bus next to the staff entrance: its front stands at x - 6
 export const STAFFDOOR = { x: 464.5, out: -291.6, in: -288.9 }, SHOPDOOR = { z: -269, out: 453.4, in: 456.6 }; // steps up from the ground
 export const VISITORS = [[446, -300], [446, -296.4], [446, -292.8], [446, -289.2]]; // four customer parking places at the west front (front of the car, heading east)
