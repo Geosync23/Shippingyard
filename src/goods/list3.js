@@ -7,7 +7,7 @@ jumper | Fisherman's jumper | woolly | 58x64x5 | .8 | 84 | 12 | shirt s=long kni
 shirt | Checked shirt | marlow | 52x72x3 | .35 | 45 | 20 | shirt s=long check=1 collar=1 | red/ink/cream;Blue=sky/navy/cream | hs=6205.20
 raincoat | Yellow raincoat | marlow | 60x92x6 | .9 | 89 | 8 | coat | sun/ink;Red=red/ink;Navy=navy/sun | hs=6201.40 home=hall
 jeans | Jeans | marlow | 42x102x4 | .7 | 59 | 16 | trousers | navy/honey;Black=black/grey;Light=sky/honey | hs=6203.42 pop=3
-dungarees | Dungarees for small people | hopla | 32x62x4 | .4 | 35 | 20 | trousers s=bib | coral/brass;Denim=blue/brass;Leaf=leaf/brass | hs=6209.20 pop=1
+dungarees | Dungarees for small people | hopla | 32x62x4 | .4 | 35 | 20 | bibs | coral/brass;Denim=blue/brass;Leaf=leaf/brass | hs=6209.20 pop=1
 dress | Summer dress | foxglove | 52x96x4 | .35 | 54 | 16 | dress | coral/cream;Sea=sea/white;Lemon=lemon/leaf;Navy=navy/rose | hs=6204.42
 skirt | Pleated skirt | foxglove | 44x62x5 | .3 | 42 | 20 | skirt | wine/brass;Forest=forest/brass;Grey=grey/steel | hs=6204.52 pop=1
 scarf | Long scarf | woolly | 30x10x24 | .3 | 29 | 24 | scarf | red/cream;Sea=teal/sun;Lilac=lilac/plum | hs=6214.20 home=hall
