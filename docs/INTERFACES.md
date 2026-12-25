@@ -7,4 +7,42 @@ The owner of a part writes its section first, before the code, so that others ca
 - **landside**: `sim.gate`, `sim.rail`, `sim.customs`, road trucks and all public traffic.
 - **hub**: `yield* sim.hub.takeContainer(v, unit)`: a truck at the hub's entrance (S0) is led to a door, drops trailer and box, and leaves; empty boxes go back with `sim.hub.emptyReady()`. `src/shared/hubplan.js` is the plan of belts, doors, stations; `sim.hub.parcels` the parcels as arrays.
 - **crew**: `sim.crew.manned(postId) -> bool`; `yield* sim.crew.unlash(ship, bay)`, `lash(ship, bay)`, `moor(ship)`, `unmoor(ship)`; shifts, breaks, canteen, control room.
-- **goods**: `sim.goods.fill(rng, 'dry'|'reefer'|..) -> {text, lines: [{item, qty}], shipper, consignee}`; `items` catalogue; `src/goods/models.js` builds any item in three.js.
+
+## goods (owner: goods)
+All plain data, runs in node. Sizes in cm (width, height, depth), weight in kg, prices in crowns, volume in m3.
+- `sim.goods.items[]`, `sim.goods.item(id)`, `sim.goods.brands{id}`, `sim.goods.cats{}` (or import `ITEMS, BY_ID, BRANDS, CATS` from `src/goods/catalog.js`).
+  item = `{id, name, brand, cat, size:[w,h,d], kg, price, pack:{units, size:[l,w,h] cm, kg}, sold:['grocery'..], home:['kitchen'..], life (days, 0 = keeps), v:[{name, c:['#..','#..']}], hs, look, m:{f:'family',..}}`.
+- **`sim.goods.fill(rng, type, {flow, to, from, line, hub})`** -> cargo, cheap (about 10 microseconds). `type` as in `boxes.TYPES`. Put the result into `unit.cargo`:
+  `{text:'Teapots and mugs', lines:[{id, v, cartons, units}], kind:'goods'|'bulk'|'odd'|'empty', cartons, units, kg (cargo only), value, hs, shipper, consignee, origin, dest, temp|null, danger|null, docs:[{k, no, text}], odd?:'why it is special'}`. `hub:true` makes contents fit for the parcel hub (cartons and ready parcels, no bulk). `flow:'empty'` returns the empty cargo.
+- **`sim.goods.parcel(rng, cargo|null)`** -> contents of one parcel, out of that cargo or (null) from anywhere in the land: `{lines:[{id, v, qty}], size:[l,w,h] cm, kg, look, text, value, marks:['fragile','up','cold','battery','heavy']}`. `look` is an index into `LOOKS`.
+- **`src/goods/packaging.js`**: `LOOKS[k] = {id, shape:'box'|'mailer'|'tube'|'flat'|'carton'|'odd', base:'#..', tape:'#..'|null, print:null|{brand, ink, mark}, weight}`; `CLASSES` = size classes S, M, L, XL and mailer with real sizes. `sim.goods.look(k)`.
+- `sim.goods.name(line)` -> 'Heron teapot, sea green'; `sim.goods.why(cargo)` -> one sentence for a card.
+- Picture: `src/goods/models.js`: `build(id, v, {far, box}) -> {geo, tris, size}` (kit geometry in metres, standing on y = 0, front to +z), `src/goods/unbox.js` and `src/goods/heap.js` when they are in.
+
+## story (owner: goods)
+- `sim.story.follow({kind:'box'|'parcel', id})`, `sim.story.stop()`, `sim.story.next()` (pick a good one), `sim.story.now` = `{unit, parcel, item, beats, state}`; `sim.story.timeline(sel)` -> `[{clock, code, text, who, place, done}]` for any box or parcel, also not followed.
+- **Priority flag**: a followed unit has `unit.follow = true`, a followed parcel `p.follow = true`. Please let it go first wherever you choose (next lift, next truck, next door, next off the wall, next van); never break physical order.
+- **Who**: `boxes.note(u, code, text, who)`: if you know the person (index in `sim.people.P`) add `who` to the entry of the history. Parcels: `p.hist.push({clock, code, text, who})`.
+- **From box to parcel**: when the hub makes a parcel out of a container: `p.unit = u.no[0]`, `p.from = u.hist` (keep the reference, so that the journey survives the box) and `core.emit('parcel.born', p)`.
+
+## hubview (`src/view/hub/*`): `E.view.hub`
+Draws the parcel hub from `src/shared/hubplan.js` and `sim.hub`. Sets `E.has.hub`. Ground of the site: x 424..706, z -350..-106 (y 0).
+- `cut` 0..1 roof off (also written to `U.uCut.value.x`): follows the camera by itself; `force = 0 | 1 | null` overrides it for games, film and ui.
+- `pick(ray)`: `{kind: 'parcel', id}` (index in `sim.hub.parcels`), `{kind: 'hubmachine', id}` (`'loop'`, `'belt:<id>'`, `'chute:<k>'`, `'door:<no>'`, `'tunnel:<k>'`, `'room:<id>'` ..), `{kind: 'building', id: 'hub'}` with the roof on. `pos(sel)` for all of them.
+- `facts(sel) -> {title, sub, rows: [[label, value]]}` for cards.
+- `screens`: `[{id, mesh, w, h, set(texture)}]` for ui: wall of the control room and boards in the hall.
+- `places`: `[{name, at, d, yaw, pitch}]` good viewpoints.
+
+## ui (interface, cards, control room, film, sound)
+**What I offer**
+- `E.ui.select(sel, {fly, card})`, `E.ui.say(text)`. A `sel` is `{kind, id}`. Kinds with a card: `person` (index), `box` (unit index), `vehicle` (id), `crane` (id), `ship` (slot), `boat` (id), `train` (id), `parcel` (id), `building` (id: `ops, customs, workshop, gate, hub, cruise, lighthouse` or anything with a title), `machine` (id, hub: `sorter`, `belt:3`, `door:S12`..).
+- `pick(ray)` of a view part returns such a `sel` plus `d` (distance) and, if you like, `title` and `text` (two plain sentences): enough for a card of things I know nothing about. `pos(sel) -> {x, y, z, w}` puts the marker over it and lets the camera follow.
+- Big screens in rooms: `const s = E.ui?.screen(name, w, h)` gives `{canvas, draw()}`; make a `CanvasTexture` of `canvas`, call `draw()` about once a second while the screen is near (returns true when something changed, then set `needsUpdate`). Ask for it lazily in `update()`, never in `create()` (the interface is made after the picture). Names: `yard, berths, cranes, gate, rail, alarms, hub, sorter, vans, kpi`. Any size, 16:9 looks best.
+- A view part may offer `places: [{id, name, look: {at:[x,y,z], d, yaw, pitch}}]` for the places menu, and `opened(sel, on)` when a card opens something (doors of a box, roof of the hub).
+**What I read** (each part: a function `ui()` returning plain fresh objects, asked at most four times a second; all fields optional, a missing one is simply not shown). Times are `core.clock` minutes.
+- `sim.terminal.ui()`: `{calls: [{name, kind, line, berth, slot (or null while at sea), eta, etb, etd, state, dis: [done, total], load: [done, total], cranes: [id]}], tractors: {busy, idle, total}, alarms: [{clock, level: 'info|warn|bad', text, sel}], hours: [{clock, moves, gmph, yard, dwell}]}` (one row per clock hour, the last 24).
+- `sim.cranes[]`: besides the motion `state, moves, cycle (last, s), avg, operator (person index), ship (slot), bay, queue: [vehicle id], next: [{unit: i, dir: 'in|out'}]`.
+- a unit's `at` in the yard `{k:'yard', block, bay, row, tier}`, on board `{k:'ship', ship: slot, bay, row, tier}`: yard map and bay plan are drawn straight from that. Reefers: `u.temp, u.set, u.plug, u.alarm`. Next step: `u.to` (words) and `u.papers: [{name, ok, text}]`.
+- `sim.gate.ui()`: `{lanes: [{id, dir, vehicle, text}], in, out, waiting, turn (min), hours: [{clock, in, out, turn}]}` · `sim.rail.ui()`: `{trains: [{id, name, track, state, eta, etd, wagons: [{i, units: [box index]}], done, total}]}` · `sim.customs.ui()`: `{list: [{unit, why, state, clock}], done, hold}`.
+- `sim.hub.ui()`: `{hours: [{clock, in, out}], doors: [{id, side: 'S|N', state, vehicle, done, total, text}], waves: [{name, at, vans, loaded, state}], exceptions: [{clock, text, sel}], staff: [{area, on, need}], sorter: {rate, load (0..1), recirc}, belts: [{id, pts: [[x, z]..], load, state}]}`.
+- `sim.crew.ui()`: `{shift, next, on, break, gangs: [{name, n, where, doing}]}` · `sim.harbour.ui()`: `{boats: [{id, name, kind, doing}], tide}` · a vehicle's `driver` is a person index, plus `v.job` in plain words.
