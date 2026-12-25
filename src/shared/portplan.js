@@ -1,6 +1,6 @@
 // THE PORT IN DETAIL: fixed places inside the fence that the picture draws and the simulation uses. Plain data, no three.js. Big positions are in layout.js, bollards and fenders in harbourplan.js, tracks in railplan.js.
 // Two kinds of direction: `ry` of a thing = its long axis (heading = (cos ry, -sin ry)); `face` of a person = 0 looks to +z (south), PI/2 to +x (east), PI north, -PI/2 west.
-import { QUAY, AISLES, YARD, YARD_ROADS, BLOCKS, MASTS, GATE, CUSTOMS, OPS, WORKSHOP, EMPTIES, BASIN2, slotZ } from './layout.js';
+import { gearStrip } from './gearplan.js'; import { QUAY, AISLES, YARD, YARD_ROADS, BLOCKS, MASTS, GATE, CUSTOMS, OPS, WORKSHOP, EMPTIES, BASIN2, slotZ } from './layout.js';
 import { BOLLARDS as BX, BOLLARD, FENDER } from './harbourplan.js';
 const S = 0, E = Math.PI / 2, N = Math.PI, W = -Math.PI / 2, range = (a, b, d) => { const r = []; for (let x = a; d > 0 ? x <= b + 1e-6 : x >= b - 1e-6; x += d) r.push(+x.toFixed(3)); return r; };
 // ---- the ground that belongs to the port (worldplan.js SITES.port). Quay edge z = 0 from x0 to basinX, then the corner of the tug basin, then z = basinZ to x1
@@ -139,3 +139,5 @@ export const SOLID = [
   [SHOP.x0, SHOP.z0, SHOP.x1, SHOP.z0 + 2], [SHOP.x0, SHOP.z0, SHOP.x0 + 1, SHOP.z1], [SHOP.x1 - 1, SHOP.z0, SHOP.x1, SHOP.z1], [PUMPHOUSE.x0, PUMPHOUSE.z0, PUMPHOUSE.x1, PUMPHOUSE.z1],
   ...HUTS.map(h => box(h.x, h.z, h.w / 2, h.d / 2)), ...GEAR.map(g => box(g.x, g.z, 3, 1.4)), ...SPREADER_STANDS.map(s => box(s.x, s.z, 6.5, 1.4)), ...MAST_LIST.map(p => box(p.x, p.z, .8, .8)),
 ];
+// spare gear behind the quay, laid out round what stands there already
+export const STRIP = gearStrip(SOLID, QUAY_LINKS); for (const g of STRIP) SOLID.push(box(g.x, g.z, g.w / 2, g.d / 2));
