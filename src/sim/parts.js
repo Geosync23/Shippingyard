@@ -5,7 +5,7 @@ import { stub } from './stub.js';
 import { crew } from './crew/index.js';
 import { terminal } from './terminal/index.js';
 import { goods } from '../goods/index.js';
-import { gate, customs } from './landside/index.js';
+import { gate, customs, rail } from './landside/index.js';
 export const parts = [
   ['goods', goods], // what is in every box and parcel
   ['weather', weather],
@@ -14,5 +14,6 @@ export const parts = [
   ['terminal', terminal], // ships' calls, cranes, yard, tractors
   ['gate', gate], // road trucks, appointments
   ['customs', customs],
+  ['rail', rail], // trains and the two rail gantries
   ['stub', stub], // boxes, trucks and people standing in for the parts that are still being built
 ];

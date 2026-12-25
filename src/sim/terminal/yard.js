@@ -4,13 +4,14 @@ const HIGH = YARD.high, NB = BLOCKS.length, NS = YARD.slots, NR = YARD.across, F
 export const REEFER = BLOCKS.findIndex(b => b.use == 'reefer');
 export function makeYard(T) { const { sim } = T, { core, boxes } = sim;
   const stacks = BLOCKS.map(() => Array.from({ length: NS }, () => Array.from({ length: NR }, () => []))), res = BLOCKS.map(() => Array.from({ length: NS }, () => new Uint8Array(NR))), jobs = BLOCKS.map(() => []);
-  const Y = { stacks, res, jobs, digs: 0, moves: 0, house: 0, cranes: [], coming: new Int16Array(NB) };
+  const Y = { stacks, res, jobs, digs: 0, moves: 0, house: 0, cranes: [], coming: new Int16Array(NB), wait: new Int16Array(NB) }; // coming: reserved, truck on its way; wait: booked by road, rail or hub
   const height = s => { let y = 0; for (const u of s) y += H(u); return y; }, top = s => s[s.length - 1], cap = s => s.length && s[s.length - 1].type == 'flat' ? 0 : HIGH - s.length;
   const count = (b, i) => { let n = 0; const S = stacks[b][i], R = res[b][i]; for (let r = 0; r < NR; r++) n += (S[r].length && S[r][S[r].length - 1].type == 'flat' ? HIGH : S[r].length) + R[r]; return n; };
   Y.height = height; Y.count = () => { let n = 0; for (const b of stacks) for (const s of b) for (const r of s) n += r.length; return n; };
+  Y.each = f => { for (const b of stacks) for (const s of b) for (const r of s) for (const u of r) f(u); };
   Y.fill = b => { let n = 0; for (const s of stacks[b]) for (const r of s) n += r.length; return n / (NS * NR * HIGH); };
   Y.load = b => jobs[b].length + Y.coming[b]; //                 how busy a block is
-  Y.place = (u, b, i, r) => { const s = stacks[b][i][r], y = height(s); s.push(u); boxes.set(u, { k: 'yard', block: b, bay: i, row: r, tier: s.length - 1 }, slotX(BLOCKS[b], i), y, slotZ(BLOCKS[b], r)); };
+  Y.place = (u, b, i, r) => { const s = stacks[b][i][r], y = height(s); s.push(u); boxes.set(u, { k: 'yard', block: b, bay: i, row: r, tier: s.length - 1 }, slotX(BLOCKS[b], i), y, slotZ(BLOCKS[b], r), Math.PI); };
   Y.digsFor = u => { const a = u.at; return a.k == 'yard' ? stacks[a.block][a.bay][a.row].length - 1 - a.tier : 0; };
   Y.name = (b, i, r, t) => `${BLOCKS[b].id} ${String(i * 2 + 1).padStart(2, 0)}${r != null ? ` row ${r + 1}` : ''}${t != null ? ` tier ${t + 1}` : ''}`;
   // is this stack a good place for u? lower = better
@@ -39,12 +40,12 @@ export function makeYard(T) { const { sim } = T, { core, boxes } = sim;
   function* doTake(c, j) { const b = c.block, B = BLOCKS[b], u = j.u; if (!(yield* dig(c, u, 'dig'))) { yield 5; return; } if (!j.here || j.bay != u.at.bay) return; if (u.plug) T.plug(u, false); yield* pickStack(c, u); const v = j.v, q = T.boxOn(v); c.tox = q.x - c.x; yield* to(c, slotX(B, j.bay), q.z, q.y + H(u), obsOf(b, j.bay), LIFT + H(u)); c.phase = 'land'; yield .6; T.release(c); T.load(v, u); core.emit('box.moved', { u, by: c.id }); u.job = null; boxes.note(u, 'truck', `Lifted onto ${T.vname(v)}`); Y.moves++; yield* lift(c, 1.4); j.done = true; }
   // next job of a block: trucks that stand there first, the nearest; then prepare for those on their way
   function choose(c) { const J = jobs[c.block]; let best = null, bs = 1e9; for (const j of J) { if (j.done || j.busy) continue; if (j.kind == 'take') j.bay = j.u.at.bay; const d = Math.abs(slotX(BLOCKS[c.block], j.bay) - c.x); let q; if (j.here) q = d * .25 + (j.u.follow ? -50 : 0) - Math.min(60, (core.t - j.t0) * .25); else if (j.kind == 'take' && Y.digsFor(j.u)) q = 200 + d; else continue; if (q < bs) { bs = q; best = j; } } return best; }
-  function tidy(b) { const now = core.clock; let best = null, bs = 1e9; // quiet minutes: dig out what will be fetched soon
-    for (let i = 0; i < NS; i++) for (let r = 0; r < NR; r++) { const s = stacks[b][i][r]; for (let t = 0; t < s.length - 1; t++) { const u = s[t]; if (!u.booked && !(u.due < now + 240 && u.out?.mode != 'ship')) continue; if (s.slice(t + 1).some(w => w.booked || w.due < u.due + 120)) continue; const q = (s.length - 1 - t) * 10 + (u.booked ? 0 : 20) + Math.abs(slotX(BLOCKS[b], i) - Y.cranes[b].x) * .05; if (q < bs) { bs = q; best = u; } } } return best; }
+  function tidy(b) { const now = core.clock, night = core.minute < 300 || core.minute > 1320; let best = null, bs = 1e9; // quiet minutes: dig out what will be fetched soon
+    for (let i = 0; i < NS; i++) for (let r = 0; r < NR; r++) { const s = stacks[b][i][r]; for (let t = 0; t < s.length - 1; t++) { const u = s[t]; if (!u.booked && !(night && u.due < now + 240 && u.out?.mode != 'ship')) continue; if (s.slice(t + 1).some(w => w.booked || w.due < u.due + 120)) continue; const q = (s.length - 1 - t) * 10 + (u.booked ? 0 : 20) + Math.abs(slotX(BLOCKS[b], i) - Y.cranes[b].x) * .05; if (q < bs) { bs = q; best = u; } } } return best; }
   function* crane(c) { let idle = 0; const J = jobs[c.block], B = BLOCKS[c.block]; for (; ;) { yield* T.ready(c); const j = choose(c);
       if (j) { idle = 0; j.busy = true; const t = core.t; try { yield* core.job('rtg.move', { crane: c, unit: j.u, kind: j.kind, v: j.v }, () => j.kind == 'put' ? doPut(c, j) : doTake(c, j)); } finally { j.busy = false; } if (j.done) T.count(c, core.t - t); else yield .1; continue; }
-      const n = J.find(q => !q.done); if (n) { idle = 0; const x = slotX(B, n.bay); c.phase = 'wait'; if (Math.abs(c.x - x) > .02) { c.state = 'move'; c.safe = LIFT; c.obs = []; c.tx = x; c.tz = B.laneZ; c.ty = LIFT; c.at = false; yield () => c.at || J.some(q => q.here && !q.done); } else { c.state = 'idle'; yield () => J.some(q => q.here && !q.done || q.bay != n.bay) || !J.length; } continue; }
-      c.state = 'idle'; c.phase = 'wait'; if (++idle > 12 && idle % 6 == 0) { const u = tidy(c.block); if (u) { c.state = 'work'; yield* dig(c, u, 'tidy'); continue; } } yield 1; } }
+      const n = J.find(q => !q.done); if (n) { idle = 0; const x = slotX(B, n.bay); c.phase = 'wait'; if (Math.abs(c.x - x) > .02) { c.state = 'move'; c.safe = LIFT; c.obs = []; c.tx = x; c.tz = B.laneZ; c.ty = LIFT; c.at = false; yield .2; yield () => c.at || J.some(q => q.here && !q.done); } else { c.state = 'idle'; yield .5; } continue; }
+      c.state = 'idle'; c.phase = 'wait'; if (++idle > 12 && idle % 15 == 0) { const u = tidy(c.block); if (u) { c.state = 'work'; yield* dig(c, u, 'tidy'); continue; } } yield 1; } }
   BLOCKS.forEach((B, b) => { const c = makeCrane({ id: 'R' + (b + 1), kind: 'rtg', name: 'Yard crane ' + B.id, block: b, x: slotX(B, core.rng.int(NS)), z: B.zs, trolley: B.laneZ, hoist: LIFT, safe: LIFT }); Y.cranes.push(c); sim.cranes.push(c); });
   Y.start = () => { for (const c of Y.cranes) core.run(crane(c), c.id); };
   return Y; }
