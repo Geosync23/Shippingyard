@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { makeOpaque, makeGlass, m, PAT } from '../../../kit.js';
 export const PAPER = { plain: 0, stripe: 1, thin: 2, leaves: 3, dots: 4, diamond: 5, board: 6, flowers: 7, scallop: 8, stars: 9, plaid: 10, boardx: 20, boardz: 21, herring: 22, check: 23, hex: 24, small: 25, subway: 26, kilim: 30, persian: 31, rings: 32, bands: 33 };
 export const NR = 12;
-const GL = `uniform vec4 uRm[${NR}];uniform vec4 uLp[${NR}];
+const GL = `uniform vec4 uRm[${NR}];uniform vec4 uLp[${NR}];uniform vec4 uLq[${NR}];uniform float uFade;
 float hx(vec2 p){p=abs(p);return max(p.x*.866+p.y*.5,p.y);}
 void paper(int id,vec3 P,vec3 N,inout vec3 c,inout float r){vec3 an=abs(N);vec2 q=an.y>.6?P.xz:(an.x>an.z?P.zy:P.xy);float fw=max(fwidth(q.x),fwidth(q.y)),nr=1.-smoothstep(.02,.12,fw);vec3 lt=mix(c,vec3(1.),.42),dk=c*.74;
  if(id==1){float a=fract(q.x/.24);c=mix(c,lt,smoothstep(.5-fw*3.,.5+fw*3.,abs(a-.5)*2.)*.75);}
@@ -26,11 +26,15 @@ void paper(int id,vec3 P,vec3 N,inout vec3 c,inout float r){vec3 an=abs(N);vec2 
  else if(id==32){float d=length(fract(q/.5)-.5);c=mix(c,lt,step(.5,fract(d*7.))*.6);}
  else if(id==33){float b=floor(q.y/.16);float k=h21(vec2(b,1.));c=mix(c,k>.66?lt:k>.33?dk:vec3(.9,.84,.72),.8);}
 }
-vec3 lampLight(vec3 P,vec3 N){vec2 p=P.xz+N.xz*.09;vec3 s=vec3(0.);for(int i=0;i<${NR};i++){vec4 q=uRm[i];vec4 l=uLp[i];if(l.w>.001&&p.x>q.x&&p.x<q.z&&p.y>q.y&&p.y<q.w&&P.y>l.z-2.3&&P.y<l.z+.6){vec3 v=vec3((q.x+q.z)*.5,l.z,(q.y+q.w)*.5)-P;v.xz*=.7;float d2=dot(v,v);float nl=dot(N,v)/sqrt(d2+.01);s+=mix(vec3(1.,.74,.46),vec3(1.,.93,.84),l.x)*l.w*(.34+.66*max(nl,0.))/(1.+.24*d2);}}return s;}`;
+vec3 lampLight(vec3 P,vec3 N){vec2 p=P.xz+N.xz*.09;vec3 s=vec3(0.);for(int i=0;i<${NR};i++){vec4 q=uRm[i];vec4 l=uLp[i];if(l.w>.001&&p.x>q.x&&p.x<q.z&&p.y>q.y&&p.y<q.w&&P.y>l.z-2.3&&P.y<l.z+.75){vec4 e=uLq[i];vec3 v=vec3(e.x,l.z-2.1+e.z,e.y)-P;v.xz*=.7;float d2=dot(v,v)*e.w;float nl=dot(N,v)/sqrt(d2+.01);s+=mix(vec3(1.,.74,.46),vec3(1.,.93,.84),l.x)*l.w*(.34+.66*max(nl,0.))/(1.+.24*d2);}}return s;}`;
 // rooms [{x0, z0, x1, z1, kind, y (floor)}]. set(room index, 0..1) turns the lamp of a room on. `opts` fits Stock of goods/shelf.js
 export function homeMats(rooms) { const at = i => rooms[i], uRm = { value: Array.from({ length: NR }, (_, i) => at(i) ? new THREE.Vector4(at(i).x0, at(i).z0, at(i).x1, at(i).z1) : new THREE.Vector4(1e6, 1e6, 1e6, 1e6)) }, uLp = { value: Array.from({ length: NR }, (_, i) => new THREE.Vector4(at(i) && (at(i).kind == 'bath' || at(i).kind == 'kitchen') ? .8 : .15, 0, (at(i)?.y || 0) + 2.1, 0)) };
-  const opts = { uniforms: { uRm, uLp }, fdecl: GL, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.075,.078,.08)*(1.-.75*uNight)+lampLight(vWP,normalize(vON))*mix(.55,1.05,uNight));' }, opaque = makeOpaque({ key: 'home', ...opts, frag: 'if(vTag>.5)paper(int(vTag+.5),vWP,vON,diffuseColor.rgb,kR);' });
-  return { opaque, opts, set: (i, v) => { if (uLp.value[i]) uLp.value[i].w = v; }, get: i => uLp.value[i]?.w || 0, dispose: () => opaque.dispose() }; }
+  const uLq = { value: Array.from({ length: NR }, (_, i) => at(i) ? new THREE.Vector4((at(i).x0 + at(i).x1) / 2, (at(i).z0 + at(i).z1) / 2, 2.05, 1) : new THREE.Vector4(0, 0, 2, 1)) }, uFade = { value: 1 };
+  const opts = { uniforms: { uRm, uLp, uLq, uFade }, fdecl: GL, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.075,.078,.08)*(1.-.75*uNight)+lampLight(vWP,normalize(vON))*mix(.55,1.05,uNight));' }, opaque = makeOpaque({ key: 'home', ...opts, frag: 'if(vTag>.5)paper(int(vTag+.5),vWP,vON,diffuseColor.rgb,kR);' });
+  const hang = makeOpaque({ key: 'homehang', ...opts, frag: 'if(uFade<fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;if(vTag>.5)paper(int(vTag+.5),vWP,vON,diffuseColor.rgb,kR);' });
+  // where the light of a room comes from: the lamp in the middle, or (x, z, height) a small lamp on a table, which reaches less far
+  const from = (i, p) => { const q = uLq.value[i], r = at(i); if (!q || !r) return; p ? q.set(p.x, p.z, p.y, 3.4) : q.set((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, 2.05, 1); };
+  return { opaque, hang, fade: uFade, from, opts, set: (i, v) => { if (uLp.value[i]) uLp.value[i].w = v; }, get: i => uLp.value[i]?.w || 0, dispose: () => { opaque.dispose(); hang.dispose(); } }; }
 let gl; export const glassMat = () => gl ||= makeGlass({ key: 'home' });
 export { m, PAT };
 // ---- tastes: what a household likes on its walls and floors. walls: [colour, pattern]
