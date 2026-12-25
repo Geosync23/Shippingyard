@@ -34,5 +34,17 @@
 - Do not change files while tests wait in the queue: they load whatever is there when their turn comes.
 - Limits on trucks per crane must never forbid the empty truck a crane is waiting for.
 
-## Weak points and next
-See the end of the file; renewed at each milestone.
+With all other parts (12 h by day, 11 h by night): about 31 to 39 quay moves an hour, no errors, accounts clean, 1.3 to 1.7 ms a tick for everybody together. Longer runs with all parts were not made yet.
+
+## Weak points
+- One rehandle for about 20 lifts: real yards have 4 to 8. Weights in `calls.next` and `office.ready` (`digsFor`) set it.
+- The last ten boxes of a call go slowly: few bays left, empties come one by one from the depot (about 8 an hour).
+- After about 28 h two or three hours can pass with only the feeder at work.
+- Quay crane Q2 often has nothing to do in the opening: the bays left are too close to Q1 and Q3.
+- Crane cycle with waits is 50 to 85 s; the motion alone fits 45 to 60 s.
+- The mobile crane needs lanes 0 and 3 of Q3>Q2 closed.
+- Trailers may stand a few degrees askew at depot stops 2 and 3: not measured.
+- `core.job` wrappers exist, but no game has claimed one yet: untested. Wrong box, damage, crane fault and reefer alarm ran in the long tests, but nobody has looked at them one by one. The wind stop has never run.
+
+## Next
+1. 48 h with all parts and three seeds. 2. Watch a whole call at speed 16 in pictures, by day and night. 3. Two handlers for one busy stop of the depot. 4. Fourth crane for a late ship. 5. Tests for claimed jobs and for the wind stop.
