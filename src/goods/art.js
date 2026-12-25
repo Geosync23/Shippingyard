@@ -1,0 +1,71 @@
+// PRINTING: brand marks, labels, box fronts, book covers, pictures. Everything is drawn into one canvas atlas per Art instance.
+import * as THREE from 'three';
+import { U } from '../kit.js';
+export const FACE = { serif: 'Georgia,"Times New Roman",serif', sans: '"Overpass","Helvetica Neue",Arial,sans-serif', slab: '"Rockwell","Roboto Slab","Rokkitt",Georgia,serif', round: '"Nunito","Arial Rounded MT Bold","Varela Round","Overpass",Arial,sans-serif', mono: '"DM Mono",Menlo,Consolas,monospace', script: '"Snell Roundhand","Segoe Script","Dancing Script","Brush Script MT",Georgia,cursive' };
+const T = Math.PI * 2;
+// small tool for drawing in a unit square, -1..1, y up
+const P = x => ({ x, c(a, b, r) { x.beginPath(); x.arc(a, -b, r, 0, T); x.fill(); return this; }, e(a, b, r, s, k = 0) { x.beginPath(); x.ellipse(a, -b, r, s, -k, 0, T); x.fill(); return this; }, p(...q) { x.beginPath(); for (let i = 0; i < q.length; i += 2) i ? x.lineTo(q[i], -q[i + 1]) : x.moveTo(q[i], -q[i + 1]); x.closePath(); x.fill(); return this; }, l(w, ...q) { x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); for (let i = 0; i < q.length; i += 2) i ? x.lineTo(q[i], -q[i + 1]) : x.moveTo(q[i], -q[i + 1]); x.stroke(); return this; }, a(w, a, b, r, s, e) { x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.arc(a, -b, r, -e, -s); x.stroke(); return this; }, q(w, ...v) { x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(v[0], -v[1]); for (let i = 2; i < v.length; i += 4) x.quadraticCurveTo(v[i], -v[i + 1], v[i + 2], -v[i + 3]); x.stroke(); return this; }, s(v) { x.fillStyle = x.strokeStyle = v; return this; } });
+// i = ink, g = ground (for holes), a = accent
+const MARK = {
+  heron: (p, i, g, a) => p.e(-.05, -.05, .42, .24, .35).q(.13, .28, .1, .62, .35, .3, .55).q(.12, .3, .55, .12, .75, .32, .82).s(a).p(.36, .9, .36, .72, .92, .76).s(i).l(.06, -.1, -.2, -.1, -.95).l(.06, .1, -.15, .14, -.55, .02, -.95).p(-.4, -.1, -.9, -.4, -.35, -.3),
+  flame: (p, i, g, a) => p.p(0, 1, .45, .3, .62, -.2, .45, -.75, 0, -.95, -.45, -.75, -.62, -.2, -.3, .15, -.18, .45).s(a).p(.02, .25, .3, -.3, .2, -.7, 0, -.8, -.22, -.7, -.28, -.3),
+  bell: (p, i, g, a) => p.c(0, .75, .13).c(0, .2, .42).p(-.42, .2, .42, .2, .5, -.35, .72, -.55, -.72, -.55, -.5, -.35).s(a).c(0, -.72, .17),
+  quince: (p, i, g, a) => p.s(a).c(-.05, -.15, .62).e(.1, .35, .34, .3).s(i).l(.09, .1, .6, .2, .92).s('#5f8f45').e(.48, .72, .3, .14, .4),
+  goat: (p, i, g) => p.p(-.34, .25, .34, .25, .2, -.45, 0, -.62, -.2, -.45).p(-.1, -.5, .1, -.5, 0, -.98).q(.12, -.2, .3, -.3, .95, -.75, .85).q(.12, .2, .3, .3, .95, .75, .85).p(-.3, .2, -.85, .1, -.32, .02).p(.3, .2, .85, .1, .32, .02).s(g).c(-.14, .02, .06).c(.14, .02, .06),
+  star: (p, i) => { const q = []; for (let k = 0; k < 10; k++) { const r = k % 2 ? .42 : .95, t = Math.PI / 2 + k * Math.PI / 5; q.push(Math.cos(t) * r, Math.sin(t) * r); } p.p(...q); },
+  spoon: (p, i) => p.e(0, .48, .34, .46).l(.17, 0, .1, 0, -.9),
+  peak: (p, i, g, a) => p.p(-.95, -.6, -.15, .75, .28, .05, .45, .3, .95, -.6).s(a).p(-.15, .75, -.38, .34, -.2, .4, -.08, .25, .1, .36),
+  fish: (p, i, g) => p.e(-.12, 0, .62, .36).p(.35, 0, .92, .42, .78, 0, .92, -.42).s(g).c(-.42, .08, .07).a(.05, -.35, 0, .32, -.7, .7),
+  sprig: (p, i) => { p.l(.06, 0, -.95, 0, .85); for (let k = 0; k < 5; k++) p.e(-.22, -.5 + k * .3, .24, .1, -.6).e(.22, -.4 + k * .3, .24, .1, .6); },
+  bolt: (p, i) => p.p(.2, .98, -.55, -.12, -.05, -.12, -.2, -.98, .58, .2, .08, .2),
+  ohm: (p, i) => p.a(.2, 0, .15, .55, -.75, Math.PI + .75).l(.2, -.75, -.72, -.4, -.72, -.4, -.25).l(.2, .75, -.72, .4, -.72, .4, -.25),
+  dot: (p, i, g, a) => p.a(.12, 0, 0, .72, 0, T).s(a).c(.2, .2, .3),
+  pebble: (p, i, g, a) => p.s(a).e(0, -.45, .8, .34).s(i).e(.05, .15, .55, .26).s(a).e(-.02, .6, .32, .18),
+  moth: (p, i, g, a) => p.p(0, .2, -.95, .75, -.8, -.1, -.1, -.15).p(0, .2, .95, .75, .8, -.1, .1, -.15).s(a).p(0, 0, -.55, -.15, -.4, -.75, -.03, -.35).p(0, 0, .55, -.15, .4, -.75, .03, -.35).s(i).e(0, -.1, .11, .5).q(.05, 0, .4, -.1, .75, -.35, .85).q(.05, 0, .4, .1, .75, .35, .85),
+  bearpaw: (p, i) => p.e(0, -.35, .5, .42).c(-.6, .2, .2).c(-.23, .55, .22).c(.23, .55, .22).c(.6, .2, .2),
+  plumb: (p, i, g, a) => p.l(.07, 0, .95, 0, .1).s(a).p(-.34, .15, .34, .15, .26, -.2, 0, -.95, -.26, -.2),
+  house: (p, i, g, a) => p.p(-.8, .1, 0, .85, .8, .1, .6, .1, .6, -.8, -.6, -.8, -.6, .1).s(a).p(-.18, -.8, -.18, -.2, .18, -.2, .18, -.8),
+  fern: (p, i) => { p.q(.08, -.3, -.95, -.15, .2, .45, .9); for (let k = 0; k < 6; k++) { const t = k / 6, X = -.27 + t * .5, Y = -.6 + t * 1.25, s = .5 * (1 - t * .7); p.e(X - s * .5, Y + .12, s * .55, .08, -.5).e(X + s * .5, Y + .05, s * .55, .08, .35); } },
+  gnome: (p, i, g, a) => p.s(a).p(0, 1, .5, .05, -.5, .05).s(i).c(0, -.05, .3).p(-.55, -.1, .55, -.1, .2, -.8, 0, -.95, -.2, -.8).s(g).c(0, 0, .12),
+  blocks: (p, i, g, a) => p.p(-.85, -.8, -.05, -.8, -.05, 0, -.85, 0).s(a).p(.08, -.8, .88, -.8, .88, 0, .08, 0).s(i).p(-.42, .1, .3, .24, .16, .95, -.56, .8),
+  bear: (p, i, g) => p.c(-.5, .5, .28).c(.5, .5, .28).c(0, 0, .72).s(g).e(0, -.22, .32, .25).c(-.27, .15, .08).c(.27, .15, .08).s(i).e(0, -.12, .12, .08),
+  wheel: (p, i, g, a) => { p.c(0, 0, .85).s(g).c(0, 0, .58).s(i); for (let k = 0; k < 5; k++) p.l(.13, 0, 0, Math.cos(k * T / 5 + .3) * .6, Math.sin(k * T / 5 + .3) * .6); p.s(a).c(0, 0, .2); },
+  planet: (p, i, g, a) => { p.s(a).c(0, 0, .5).s(i); const x = p.x; x.lineWidth = .11; x.beginPath(); x.ellipse(0, 0, .95, .28, -.4, 0, T); x.stroke(); p.c(.65, .75, .09).c(-.75, .6, .06); },
+  book: (p, i, g) => p.p(0, .45, -.9, .65, -.9, -.6, 0, -.8, .9, -.6, .9, .65).s(g).l(.07, 0, .4, 0, -.72).l(.05, -.7, .3, -.2, .2).l(.05, -.7, 0, -.2, -.1).l(.05, .7, .3, .2, .2).l(.05, .7, 0, .2, -.1),
+  nib: (p, i, g) => p.p(0, -.95, .42, .1, .25, .85, -.25, .85, -.42, .1).s(g).l(.06, 0, -.9, 0, 0).c(0, .05, .1),
+  anchor: (p, i) => p.a(.12, 0, .72, .18, 0, T).l(.15, 0, .5, 0, -.8).l(.13, -.35, .28, .35, .28).a(.14, 0, -.15, .65, Math.PI + .3, T - .3).p(-.82, -.05, -.42, -.28, -.78, -.55).p(.82, -.05, .42, -.28, .78, -.55),
+  sheep: (p, i, g) => { for (const [a, b] of [[-.4, .1], [0, .28], [.4, .1], [-.25, -.2], [.25, -.2], [.55, -.1], [-.55, -.1]]) p.c(a, b, .3); p.l(.1, -.3, -.4, -.3, -.85).l(.1, .3, -.4, .3, -.85).s(g).e(-.68, .22, .22, .28).s(i).e(-.7, .2, .16, .22); },
+  boot: (p, i, g, a) => p.p(-.4, .9, .15, .9, .2, -.1, .75, -.35, .8, -.7, -.45, -.7).s(a).p(-.5, -.7, .85, -.7, .85, -.92, -.5, -.92),
+  fold: (p, i, g, a) => p.p(-.8, .6, .1, .85, .1, -.55, -.8, -.8).s(a).p(.18, .85, .85, .45, .85, -.9, .18, -.55),
+  chairm: (p, i) => p.p(-.5, .95, .4, .95, .45, .1, -.45, .1).l(.13, -.5, -.1, .6, -.1).l(.12, -.45, 0, -.55, -.9).l(.12, .5, 0, .6, -.9),
+  wave: (p, i, g, a) => p.q(.17, -.9, .2, -.45, .75, 0, .2, .45, -.35, .9, .2).s(a).q(.17, -.9, -.35, -.45, .2, 0, -.35, .45, -.9, .9, -.35),
+  ball: (p, i, g) => p.c(0, 0, .85).s(g).q(.1, -.55, .6, .1, 0, -.55, -.6).q(.1, .55, .6, -.1, 0, .55, -.6),
+  cat: (p, i, g) => p.c(0, -.1, .62).p(-.6, .05, -.55, .85, -.1, .42).p(.6, .05, .55, .85, .1, .42).s(g).c(-.24, 0, .1).c(.24, 0, .1).p(-.09, -.22, .09, -.22, 0, -.32).l(.035, .25, -.3, .8, -.2).l(.035, -.25, -.3, -.8, -.2),
+  cross: (p, i, g, a) => p.p(-.28, .85, .28, .85, .28, .28, .85, .28, .85, -.28, .28, -.28, .28, -.85, -.28, -.85, -.28, -.28, -.85, -.28, -.85, .28, -.28, .28),
+  note: (p, i) => p.e(-.45, -.62, .3, .22, .3).e(.42, -.42, .3, .22, .3).l(.12, -.2, -.6, -.2, .6, .67, .85, .67, -.4).l(.2, -.18, .5, .65, .74),
+  brush: (p, i, g, a) => p.l(.16, .75, .85, -.05, 0).s(a).p(.08, .05, -.12, -.18, -.45, -.9, -.6, -.55, -.35, -.1),
+  wheat: (p, i) => { p.l(.07, 0, -.95, 0, .3); for (let k = 0; k < 4; k++) p.e(-.2, -.15 + k * .26, .24, .11, -.95).e(.2, -.15 + k * .26, .24, .11, .95); p.e(0, .85, .11, .2); },
+  fox: (p, i, g, a) => p.p(-.8, .8, -.35, .4, .35, .4, .8, .8, .7, -.05, 0, -.85, -.7, -.05).s(g).p(-.62, -.1, -.1, -.1, 0, -.72).p(.62, -.1, .1, -.1, 0, -.72).s(i).c(0, -.75, .11).c(-.3, .08, .07).c(.3, .08, .07),
+  box: (p, i, g) => p.p(-.8, .35, 0, .8, .8, .35, .8, -.55, 0, -.95, -.8, -.55).s(g).l(.07, -.8, .35, 0, -.05, .8, .35).l(.07, 0, -.05, 0, -.9),
+};
+export function mark(x, brand, cx, cy, r, ink, ground, acc) { x.save(); x.translate(cx, cy); x.scale(r, r); const p = P(x).s(ink); (MARK[brand.mark] || MARK.star)(p, ink, ground, acc ?? brand.c[2]); x.restore(); }
+export function text(x, s, cx, cy, maxW, size, face, col, w = 700, al = 'center') { x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; const F = FACE[face] || face; x.font = `${w} ${size}px ${F}`; const m = x.measureText(s).width; if (m > maxW) { size *= maxW / m; x.font = `${w} ${size}px ${F}`; } x.fillText(s, cx, cy); return size; }
+export function lines(x, s, cx, cy, maxW, size, face, col, w = 700, n = 3, al = 'center') { const F = FACE[face] || face; for (; ;) { x.font = `${w} ${size}px ${F}`; const out = []; let l = ''; for (const q of s.split(' ')) { const t = l ? l + ' ' + q : q; if (x.measureText(t).width > maxW && l) { out.push(l); l = q; } else l = t; } out.push(l); if (out.length <= n && out.every(t => x.measureText(t).width <= maxW * 1.02) || size < 5) { x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; out.forEach((t, i) => x.fillText(t, cx, cy + (i - (out.length - 1) / 2) * size * 1.08)); return out.length * size * 1.08; } size *= .92; } }
+const lum = c => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) / 255; };
+export const inkOn = (bg, a, b) => Math.abs(lum(bg) - lum(a)) > .32 ? a : b && Math.abs(lum(bg) - lum(b)) > .32 ? b : lum(bg) > .5 ? '#23303d' : '#fbf5e6';
+// a product label: ground, ink, accent and the words of the product, in the maker's way
+export function label(x, W, H, B, o) { const g = o.bg || B.c[0], i = inkOn(g, o.ink || B.c[1], B.c[1]), a = o.acc || B.c[2], wide = W > H * 1.7, s = Math.min(W, H); x.fillStyle = g; x.fillRect(0, 0, W, H); const name = o.name || '', tall = H > W * 1.25;
+  if (wide) { if (B.lay == 'band' || B.lay == 'stripe') { x.fillStyle = a; x.fillRect(0, H * .8, W, H * .08); } if (B.lay == 'badge') { x.strokeStyle = i; x.lineWidth = Math.max(1, H * .02); x.strokeRect(H * .06, H * .06, W - H * .12, H * .88); } mark(x, B, H * .5, H * .5, H * .3, i, g, a); text(x, B.name, H * .95, H * .34, W - H * 1.15, H * .26, B.face, i, 700, 'left'); lines(x, name, H * .95, H * .66, W - H * 1.15, H * .2, 'sans', i, 600, 2, 'left'); return; }
+  const cy = H * (tall ? .3 : .34), r = s * (tall ? .27 : .22);
+  if (B.lay == 'badge') { x.strokeStyle = i; x.lineWidth = s * .015; x.strokeRect(s * .05, s * .05, W - s * .1, H - s * .1); x.fillStyle = a; x.beginPath(); x.arc(W / 2, cy, r * 1.35, 0, T); x.fill(); x.fillStyle = g; x.beginPath(); x.arc(W / 2, cy, r * 1.25, 0, T); x.fill(); } else if (B.lay == 'band') { x.fillStyle = a; x.fillRect(0, H * .56, W, H * .035); x.fillRect(0, H * .92, W, H * .08); } else if (B.lay == 'arc') { x.fillStyle = a; x.beginPath(); x.arc(W / 2, cy, r * 1.45, 0, T); x.fill(); } else if (B.lay == 'stripe') { x.fillStyle = a; x.beginPath(); x.moveTo(0, H * .1); x.lineTo(W, H * .02); x.lineTo(W, H * .08); x.lineTo(0, H * .16); x.fill(); x.beginPath(); x.moveTo(0, H * .98); x.lineTo(W, H * .9); x.lineTo(W, H); x.lineTo(0, H); x.fill(); } else if (B.lay == 'grid') { x.strokeStyle = a; x.globalAlpha = .35; x.lineWidth = 1; for (let k = 1; k < 8; k++) { x.beginPath(); x.moveTo(0, H * k / 8); x.lineTo(W, H * k / 8); x.moveTo(W * k / 8, 0); x.lineTo(W * k / 8, H); x.stroke(); } x.globalAlpha = 1; } else if (B.lay == 'swatch') { const q = [a, o.sw || B.c[1], '#f3b32f', '#4f9d95', '#88c2e6']; q.forEach((v, k) => { x.fillStyle = v; x.fillRect(W * k / 5, H * .9, W / 5 + 1, H * .1); }); }
+  if (o.pic) o.pic(x, W / 2, H * .36, W * .86, H * .5); else mark(x, B, W / 2, cy, r, B.lay == 'arc' ? inkOn(a, i) : i, B.lay == 'arc' ? a : g, B.lay == 'arc' ? g : a);
+  if (o.pic) { mark(x, B, W * .11 + s * .02, H * .1, s * .065, i, g, a); text(x, B.name, W * .2, H * .1, W * .72, s * .075, B.face, i, 700, 'left'); lines(x, name, W / 2, H * .76, W * .84, s * .12, B.face, i, 700, 3); } else { text(x, B.name, W / 2, H * (tall ? .53 : .66), W * .84, s * .17, B.face, i); lines(x, name, W / 2, H * (tall ? .74 : .82), W * .8, s * .105, 'sans', i, 600, tall ? 4 : 2); } }
+// THE ATLAS. region() keeps every drawing once; quads and curved strips go into plain arrays
+export class Art {
+  constructor(size = 1024) { this.S = size; this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = size; this.x = this.cv.getContext('2d', { willReadFrequently: false }); this.map = {}; this.cx = this.cy = this.rowH = 0; this.full = false; this.clear(); this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8; }
+  clear() { this.p = []; this.n = []; this.u = []; this.i = []; this.r = []; }
+  art(key, w, h, draw) { let q = this.map[key]; if (q) return q; w = Math.max(4, Math.min(this.S - 4, Math.round(w))); h = Math.max(4, Math.min(this.S - 4, Math.round(h))); if (this.cx + w + 2 > this.S) { this.cx = 0; this.cy += this.rowH + 2; this.rowH = 0; } if (this.cy + h + 2 > this.S) { this.full = true; return { x: 0, y: 0, w: 1, h: 1 }; } q = { x: this.cx, y: this.cy, w, h }; this.cx += w + 2; this.rowH = Math.max(this.rowH, h); const x = this.x; x.save(); x.beginPath(); x.rect(q.x, q.y, w, h); x.clip(); x.translate(q.x, q.y); draw(x, w, h); x.restore(); if (this.tex) this.tex.needsUpdate = true; return this.map[key] = q; }
+  geometry(scale = 1) { if (!this.i.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(scale == 1 ? this.p : this.p.map(v => v * scale), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i); this.clear(); return g; }
+  material(o = {}) { return this.mat ||= new THREE.MeshStandardMaterial({ map: this.tex, roughness: .5, alphaTest: .4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, envMapIntensity: 1, ...o }); }
+  dispose() { this.tex.dispose(); this.mat?.dispose(); }
+}

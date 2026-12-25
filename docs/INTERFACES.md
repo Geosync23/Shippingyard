@@ -32,9 +32,10 @@ All plain data, runs in node. Sizes in cm (width, height, depth), weight in kg, 
 - **`sim.goods.parcel(rng, cargo|null)`** -> contents of one parcel, out of that cargo or (null) from anywhere in the land: `{lines:[{id, v, qty}], size:[l,w,h] cm, kg, look, text, value, marks:['fragile','up','cold','battery','heavy']}`. `look` is an index into `PACKAGING`.
 - **`src/goods/packaging.js`**: `PACKAGING[look] = {id, name, kind, color, accent, brand, tape, marks, share, size:[l,w,h] metres, wear 0..1}`, about 40 rows; kinds box, printed, mailer, padded, bag, tube, tyre, wrap, cooler, crate, tote, pallet. `LOOK.kraftM` etc. gives an index.
 - `sim.goods.name(line)` -> 'Heron teapot, sea green'; `sim.goods.why(cargo)` -> one sentence for a card.
-- Picture: `src/goods/models.js`: `build(id, v, {far, box}) -> {geo, tris, size}` (kit geometry in metres, standing on y = 0, front to +z), `src/goods/unbox.js` and `src/goods/heap.js` when they are in.
+- Not built yet (models). Planned picture: `src/goods/models.js`: `build(id, v, {far, box}) -> {geo, tris, size}` (kit geometry in metres, standing on y = 0, front to +z), `src/goods/unbox.js` and `src/goods/heap.js` when they are in.
 
 ## story (owner: goods)
+- Not built yet (story): call `sim.story?.` defensively.
 - `sim.story.follow({kind:'box'|'parcel', id})`, `sim.story.stop()`, `sim.story.next()` (pick a good one), `sim.story.now` = `{unit, parcel, item, beats, state}`; `sim.story.timeline(sel)` -> `[{clock, code, text, who, place, done}]` for any box or parcel, also not followed.
 - **Priority flag**: a followed unit has `unit.follow = true`, a followed parcel `p.follow = true`. Please let it go first wherever you choose (next lift, next truck, next door, next off the wall, next van); never break physical order.
 - **Who**: `boxes.note(u, code, text, who)`: if you know the person (index in `sim.people.P`) add `who` to the entry of the history. Parcels: `p.hist.push({clock, code, text, who})`.
