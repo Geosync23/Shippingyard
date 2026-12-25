@@ -44,7 +44,7 @@ With all other parts (12 h by day, 11 h by night): about 31 to 39 quay moves an 
 - Crane cycle with waits is 50 to 85 s; the motion alone fits 45 to 60 s.
 - The mobile crane needs lanes 0 and 3 of Q3>Q2 closed.
 - Trailers may stand a few degrees askew at depot stops 2 and 3: not measured.
-- `core.job` wrappers exist, but no game has claimed one yet: untested. Wrong box, damage, crane fault and reefer alarm ran in the long tests, but nobody has looked at them one by one. The wind stop has never run.
+- `core.job` wrappers exist, but no game has claimed one yet: untested. Wrong box, damage, reefer alarm and stuck twistlock came up by themselves in 30 h (seed 21); crane fault and wind stop were forced in a test: cranes hold still, then go on, accounts clean. A crane fault by chance is rare (none in those 30 h).
 
 ## Next
-1. 48 h with all parts and three seeds. 2. Watch a whole call at speed 16 in pictures, by day and night. 3. Two handlers for one busy stop of the depot. 4. Fourth crane for a late ship. 5. Tests for claimed jobs and for the wind stop.
+1. 48 h with all parts and three seeds. 2. Watch a whole call at speed 16 in pictures, by day and night. 3. Two handlers for one busy stop of the depot. 4. Fourth crane for a late ship. 5. A test with claimed jobs.
