@@ -2,7 +2,7 @@
 import { DOCK, PARK, VANPARK, WASH, APRON } from '../../shared/hubplan.js'; import { INSIDE, TAIL, PARTNERS, shelfAt } from '../../shared/vehicles.js'; import { REGIONS, ROUTES, STOPS } from '../../shared/addressbook.js'; import { DAY } from '../core.js'; import { Packer, shape, address } from './parcels.js';
 const two = n => String(n).padStart(2, '0'), SOUTH = 'S3>S0', PARKWAY = 'S1>S2', NORTH = 'N2>N0', BACK = 'N0>N1', H2 = Math.PI / 2;
 // minute, how many parcels, share for the vans of the town
-const INBOUND = [[20, 380, .85], [70, 380, .85], [115, 380, .85], [160, 380, .85], [215, 360, .85], [545, 320, .1], [690, 320, .1], [810, 320, .1], [1010, 330, .1], [1075, 330, .1], [1130, 330, .1], [1370, 300, .1]];
+const INBOUND = [[20, 380, .85], [75, 380, .85], [130, 380, .85], [185, 380, .85], [235, 380, .85], [285, 300, .9], [545, 320, .1], [690, 320, .1], [810, 320, .1], [1010, 330, .1], [1075, 330, .1], [1130, 330, .1], [1370, 300, .1]];
 const DRAYS = [[495, 'stock'], [600, 'direct'], [735, 'stock'], [860, 'direct']];
 export const CUT = k => 1280 + 7 * k, WAVE = r => 450 + 12 * ((r >> 1) % 4), HOMEBY = r => 900 + (r * 7 % 34) * 5.5; // linehaul door k closes, van r leaves, van r comes home
 const SECTIONS = [1, 2, 3, 4, 5, 6, 7, 8].map(k => shelfAt('van', k)), clamp = (v, a, b) => v < a ? a : v > b ? b : v, W = {}, NOWHERE = { x: 0, y: -50, z: 0, ry: 0 };
@@ -18,7 +18,7 @@ export class Yard {
   spot(t, q, o = {}) { const I = this.inside(t); o.x = -TAIL + I.r + I.L - q.d; o.z = q.z; o.y = I.floor + q.y; o.ry = q.turn ? 0 : H2; return o; }
   // fills a trailer with n parcels, a few at a time; make(k) gives the shape and in `done` what else to do
   *stuff(t, n, make, fast) { const Q = this.H.parcels, h = t.hub, pk = h.packer ||= this.packer(t, 1.95); for (let a = 0; a < n; a += 24) { const g = []; for (let k = a; k < Math.min(n, a + 24); k++) g.push(make(k)); g.sort((a, b) => b.l * b.w * b.h - a.l * a.w * a.h); for (const { done, ...s } of g) { const q = pk.next(s.l, s.w, s.h); if (!q) break; const p = Q.make(s); if (!p) break; this.spot(t, q, W); Q.set(p.i, W.x, W.y, W.z, W.ry, h.f); p.place = 'trailer ' + t.no; h.load.push(p.i); done?.(p); } if (!fast) yield .1; } h.n0 = h.load.length; }
-  mail(local, line, from) { const H = this.H, R = this.core.rng; return () => ({ ...shape(H.sim, R, null), done: p => { address(p, R, line == null && R.chance(local), line); if (R.chance(.004)) p.flags |= 1; if (R.chance(.003)) p.flags |= 2; H.parcels.note(p, 'PUP', `Sent from ${from}`); } }); }
+  mail(local, line, from) { const H = this.H, R = this.core.rng; const some = () => { const s = shape(H.sim, R, null); return s.kind == 'long' && R.chance(.6) ? shape(H.sim, R, null) : s; }; return () => ({ ...some(), done: p => { address(p, R, line == null && R.chance(local), line); if (R.chance(.004)) p.flags |= 1; if (R.chance(.003)) p.flags |= 2; H.parcels.note(p, 'PUP', `Sent from ${from}`); } }); }
   truck(type) { const R = this.core.rng, lv = R.pick(PARTNERS), v = this.T.make({ kind: 'truck', trailer: !!type, livery: lv, no: 1000 + R.int(8000), driver: true, job: 'For Magpie Parcels', x: -3000, z: -3000 }); if (type) Object.assign(v.trailer, { x: -3000, z: -3000, type, livery: type == 'semi' && R.chance(.6) ? 0 : lv, no: this.no += 1 + this.no % 3, id: this.T.nid++ }); return v; }
   freeSlot(row) { return this.slots.find(s => !s.t && s.row == row) || this.slots.find(s => !s.t); }
   freeDoor(use) { return this.H.doorsS.find(d => d.use == use && !d.trailer); }

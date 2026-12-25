@@ -1,7 +1,7 @@
 // MAGPIE PARCELS. Puts the hub together: parcels, belts, doors, bags, cages; what the software decides (sort plan, exceptions, figures).
 // Trailers, doors and vans: yard.js. What people do: work.js. Shifts, breaks, bus: staff.js. Notes: docs/parts/hubsim.md.
 import { HUB } from '../../shared/layout.js'; import { F, MEZZ, LINES, LOOP, SMALL, DOORS_S, DOORS_N, ROOMS, THINGS, RACKS, MEZZANINE, CAGE, STAFFDOOR, SHOPDOOR } from '../../shared/hubplan.js';
-import { REGIONS, ROUTES } from '../../shared/addressbook.js'; import { LOOK } from '../../goods/packaging.js'; import { Parcels, Packer } from './parcels.js'; import { Belts } from './belts.js'; import { Yard } from './yard.js'; import { Work } from './work.js'; import { Staff } from './staff.js';
+import { REGIONS, ROUTES } from '../../shared/addressbook.js'; import { LOOK } from '../../goods/packaging.js'; import { Parcels, Heap } from './parcels.js'; import { Belts } from './belts.js'; import { Yard } from './yard.js'; import { Work } from './work.js'; import { Staff } from './staff.js';
 const two = n => String(n).padStart(2, '0'), W = {};
 export function hub(sim) { return new Hub(sim); }
 class Hub {
@@ -25,10 +25,10 @@ class Hub {
   // ---- frames: things that carry parcels (trailers, vans, cages, carts)
   frame(o) { const k = this.ff.length ? this.ff.pop() : this.frames.length; this.frames[k] = o; return k; }
   unframe(k) { this.frames[k] = null; this.ff.push(k); }
-  makeGear(kind, x, z, ry = 0, o = {}) { const g = { kind, alive: true, x, y: F, z, ry, px: x, py: F, pz: z, pry: ry, moving: 0, n: 0, fill: 0, ver: 0, in: [], ...o }, k = this.gear.findIndex(q => !q.alive); g.id = k < 0 ? this.gear.length : k; this.gear[g.id] = g; if (kind == 'cage' || kind == 'cart') g.f = this.frame(g); if (kind == 'cage') g.pack = new Packer(CAGE.w - .06, CAGE.l - .06, 1.45); return g; }
+  makeGear(kind, x, z, ry = 0, o = {}) { const g = { kind, alive: true, x, y: F, z, ry, px: x, py: F, pz: z, pry: ry, moving: 0, n: 0, fill: 0, ver: 0, in: [], ...o }, k = this.gear.findIndex(q => !q.alive); g.id = k < 0 ? this.gear.length : k; this.gear[g.id] = g; if (kind == 'cage' || kind == 'cart') g.f = this.frame(g); if (kind == 'cage') g.pack = new Heap(CAGE.l - .08, CAGE.w - .08, 1.45); return g; }
   dropGear(g) { g.alive = false; g.ver++; if (g.f != null) this.unframe(g.f); }
   // ---- hands
-  grab(i, p) { const Q = this.parcels, A = this.sim.people.A; if (Q.line[i] >= 0) this.belts.detach(i); if (Q.frame[i] >= 0) Q.toWorld(i); Q.moving[i] = 1; Q.hand[i] = p.i; A.carry[p.i] = i; A.size[p.i] = Math.min(.8, Q.l[i]); p.held = i; this.held.push({ i, p, k: 0 }); }
+  grab(i, p) { const Q = this.parcels, A = this.sim.people.A; if (Q.line[i] >= 0) this.belts.detach(i); if (Q.frame[i] >= 0) Q.toWorld(i); Q.moving[i] = 1; Q.hand[i] = p.i; A.carry[p.i] = i; A.size[p.i] = Math.min(.8, Q.l[i]); p.held = i; Q.P[i].who = null; this.held.push({ i, p, k: 0 }); }
   release(p) { const i = p.held, k = this.held.findIndex(h => h.p == p); p.held = null; this.sim.people.A.carry[p.i] = -1; if (k >= 0) this.held.splice(k, 1); if (i != null) this.parcels.hand[i] = -1; return i; }
   // out of the hand to a place with a short movement: frame -1 = world, else x, y, z, ry are in that frame
   lay(p, T, x, y, z, ry, frame, done) { const i = this.release(p); if (i == null) return; const f = this.frames[frame], to = !f ? { x, y, z, ry } : () => { const c = Math.cos(f.ry), s = Math.sin(f.ry); W.x = f.x + x * c + z * s; W.z = f.z - x * s + z * c; W.y = (f.y || 0) + y; W.ry = f.ry + ry; return W; }; this.belts.fly(i, T, to, () => { this.parcels.set(i, x, y, z, ry, frame); done?.(i); }, .06); return i; }
