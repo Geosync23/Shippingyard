@@ -1,6 +1,6 @@
 // MATERIALS OF THE STREET. One opaque material for all fronts, roofs and streets, one for glass, one for all window panes (each pane a small room of its own behind the glass), one for doors.
 // Tags (t): 20 clapboard, 21 shingles, 22 brick, 23 granite blocks, 24 slates, 25 brick pavement, 26 asphalt, 27 granite setts, 28 lawn, 29 planks, 30 lamp (night), 31 shop light (opening hours), 32 roof gravel, 33 copper gone green, 34 canvas
-import * as THREE from 'three'; import { U, makeOpaque, makeGlass, m, PAT } from '../../kit.js';
+import * as THREE from 'three'; import { U, makeOpaque, makeGlass, m, PAT } from '../../kit.js'; import { T as WT } from '../world/mats.js';
 // what is taken off: box of the open building, height of the cut, heights of its four walls (south, north, west, east), shop display off
 export const T = { uTB: { value: new THREE.Vector4(1, 0, 1, 0) }, uTC: { value: 99 }, uTW: { value: new THREE.Vector4(99, 99, 99, 99) }, uTB2: { value: new THREE.Vector4(1, 0, 1, 0) }, uTC2: { value: 99 }, uTS: { value: 0 }, uOpenH: { value: 1 } };
 export const CUT_GLSL = `uniform vec4 uTB,uTW,uTB2;uniform float uTC,uTC2,uTS,uOpenH;
@@ -21,12 +21,13 @@ else if(k==26){c*=.84+.2*vn(q*.5)+.12*h21(floor(q*22.))*nr;vec2 pc=floor(q/vec2(
 else if(k==27){vec2 b=q/vec2(.2,.13);b.x+=.5*mod(floor(b.y),2.);float id=h21(floor(b));vec2 e=abs(fract(b)-.5);c*=mix(1.,.76+.42*id,md)*(1.-.45*max(smoothstep(.4,.48,e.x),smoothstep(.36,.47,e.y))*nr);}
 else if(k==28){float n=vn(q*.35)*.5+vn(q*2.7)*.3+vn(q*13.)*.2*nr;c*=.66+.66*n;c=mix(c,c*vec3(1.35,1.12,.6),smoothstep(.55,.8,vn(q*.13+2.))*.5);}
 else if(k==29){float b=floor(q.x/.16);c*=.82+.3*h21(vec2(b,1.))+.1*vn(vec2(q.x*30.,q.y*2.))*nr;c*=1.-.45*nr*smoothstep(.44,.49,abs(fract(q.x/.16)-.5));}
-else if(k==30)kE+=c*(.12+4.2*uNight);
+else if(k==30)kE+=c*(.12+4.2*uNight*smoothstep(0.,.05,uNight-.08-.55*clamp((vWP.x-415.)*.0051,0.,1.)));
 else if(k==31){vec2 g=abs(fract(q*vec2(1.1,.8))-.5);c*=.85+.3*h21(floor(q*vec2(1.1,.8)));kE+=(c*.1+vec3(1.25,.80,.40)*(.5+dot(c,vec3(.6)))*uNight)*uOpenH;}
 else if(k==32){c*=.82+.3*h21(floor(q*18.))*nr+.2*vn(q*.6);}
 else if(k==33){c=mix(c,vec3(.22,.45,.38),smoothstep(.35,.7,vn(vec2(cx*1.7,vWP.y*.6))*.7+vn(q*6.)*.3)*.75);}
 else if(k==35){vec2 w=vec2(atan(vON.z,vON.x)*1.4,vWP.y);float n=vn(vec2(w.x*9.,w.y*2.2))*.6+vn(vec2(w.x*23.,w.y*6.))*.4;c*=mix(1.,.5+.95*n,mix(.4,1.,nr));}
 else if(k==36){float n=vn(vec2(atan(vON.z,vON.x)*1.2,vWP.y*9.));c*=1.-.75*smoothstep(.68,.74,n);}
+else if(k==38){float a=fract(atan(vON.z,vON.x)/6.2832+vWP.y*1.5-uTime*.22);c=a<.3?vec3(.62,.05,.05):a<.5?vec3(.85):a<.8?vec3(.05,.12,.42):vec3(.85);kR=.2;}
 else if(k==34){c*=.95+.06*sin(cx*95.)*nr;kE+=c*.05*(1.-uNight)+c*.10*uNight*uOpenH;}
 diffuseColor.rgb=c;}
 if(uWet>.01){float upw=smoothstep(.6,.95,vON.y);diffuseColor.rgb*=1.-uWet*mix(.10,.36,upw);kR=mix(kR,kR*.4+.05,uWet*upw*.85);if(vWP.y<.3&&upw>.5){float hol=vn(vWP.xz*.23+5.)*.65+vn(vWP.xz*.8)*.35,pud=smoothstep(.6,.66,hol+.05*uWet)*uWet*step(vWP.y,.08);diffuseColor.rgb*=1.-.45*pud;kR=mix(kR,.03,pud);}}
@@ -36,7 +37,8 @@ const GHOST = `if(uTC2<90.&&vWP.x>uTB2.x+.29&&vWP.x<uTB2.y-.29&&vWP.z>uTB2.z+.29
 const SECTION = 'if(!gl_FrontFacing&&min(uTC,uTC2)<90.){diffuseColor.rgb=vec3(.72,.68,.6);kR=.95;}';
 const DEPTH = (() => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); d.onBeforeCompile = sh => { Object.assign(sh.uniforms, T); sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 kq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nkq=instanceMatrix*kq;\n#endif\nvWP=(modelMatrix*kq).xyz;'); sh.fragmentShader = 'varying vec3 vWP;\n' + CUT_GLSL + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(min(uTC,uTC2)<90.&&vWP.y>townCut(vWP))discard;'); }; d.customProgramCacheKey = () => 'towndepth'; return d; })();
 export const depth = DEPTH;
-export const wallMat = makeOpaque({ key: 'street', outdoor: true, uniforms: T, fdecl: CUT_GLSL, params: { side: THREE.DoubleSide, alphaToCoverage: true }, frag: EDGE + WALLS + SECTION + GHOST + 'diffuseColor.a=kA;' });
+const SWAY = 'if(aTag>36.5&&aTag<37.5){float k=clamp(2.24-transformed.y,0.,2.),g=uWind.z*(.45+.4*sin(uTime*2.1+transformed.x*1.3+transformed.z*.9)+.25*sin(uTime*5.3+transformed.x*4.));transformed.xz+=uWind.xy*g*k*.42;transformed.y+=g*g*k*k*.05;}'; // washing on the line
+export const wallMat = makeOpaque({ key: 'street', outdoor: true, uniforms: { ...T, uWind: WT.uWind }, vdecl: 'uniform vec3 uWind;', vert: SWAY, fdecl: CUT_GLSL, params: { side: THREE.DoubleSide, alphaToCoverage: true }, frag: EDGE + WALLS + SECTION + GHOST + 'diffuseColor.a=kA;' });
 // shop displays stand right behind the glass and go when the ground floor is opened
 export const showMat = makeOpaque({ key: 'streetshow', uniforms: T, fdecl: CUT_GLSL, params: { side: THREE.DoubleSide, alphaToCoverage: true }, frag: `if(uTS>.5&&townCut1(vWP)<98.||uTC2<90.&&vWP.x>uTB2.x&&vWP.x<uTB2.y&&vWP.z>uTB2.z-.1&&vWP.z<uTB2.w+.1)discard;${EDGE}${WALLS}diffuseColor.a=kA;`, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.72)*(.16+.62*uNight*uOpenH);' });
 export const glassMat = makeGlass({ key: 'street', uniforms: T, fdecl: CUT_GLSL, frag: EDGE + 'diffuseColor.a*=kA;' });

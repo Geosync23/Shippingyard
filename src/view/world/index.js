@@ -1,10 +1,10 @@
 // THE WORLD ROUND THE PORT: land, coast, old harbour, town on the hill, roads, plants, birds, weather in the picture. Plan: src/shared/worldplan.js.
 // Every area has a base part `b` and a part `d` with small things that is only drawn from near by.
 import * as THREE from 'three'; import { Builder, Signs, U, makeGlass } from '../../kit.js'; import { townMat, leafMat, T, Pools, Rand, W, m } from './mats.js'; import { ground } from './ground.js'; import { Trees } from './plants.js'; import { roads } from './roads.js'; import { coast } from './coast.js'; import * as Life from './life.js'; import * as P from '../../shared/worldplan.js'; import { builders } from './areas.js'; import { funicular } from './hilltown.js';
-const V = new THREE.Vector3();
+const V = new THREE.Vector3(), FINE = new Set(['maple', 'fire', 'oak', 'linden', 'apple', 'birch']);
 export function create(E) {
   const g = new THREE.Group(), { sim } = E, t0 = performance.now(), land = ground(), mat = townMat(), glass = makeGlass({ key: 'world' }), areas = new Map(), plants = new Trees(leafMat(), 170), rocks = new Trees(townMat()), flagsL = [], times = { land: Math.round(performance.now() - t0) }; E.has.land = true; g.add(land.mesh);
-  const C = { E, R: new Rand(4711), gy: land.gy, pools: new Pools(), sg: new Signs(2048), smoke: [], blocks: [], beacons: [], posts: [], perch: [], tick: [], clocks: [], occ: [], mat, group: g, trees: { add: (k, ...a) => (k == 'rock' || k == 'block' ? rocks : plants).add(k, ...a) },
+  const C = { E, R: new Rand(4711), gy: land.gy, pools: new Pools(), sg: new Signs(2048), smoke: [], blocks: [], beacons: [], posts: [], perch: [], tick: [], clocks: [], occ: [], mat, group: g, fine: [], fineTrees: [], near: (x, z) => x > 325 && x < 705 && z > -612 && z < -412, /* houses and trees round Main Street: view/town/neighbours.js draws them with more care */ trees: { add: (k, ...a) => C.near(a[0], a[2]) && FINE.has(k) ? C.fineTrees.push([k, ...a]) : (k == 'rock' || k == 'block' ? rocks : plants).add(k, ...a) },
     area(name, x, z, r) { let a = areas.get(name); if (!a) { areas.set(name, a = { name, x, z, r, b: new Builder(), d: new Builder() }); a.d.stack = a.b.stack; /* one frame for both */ } return a; },
     // room for a building: circles [x, z, r] that are taken
     free(x, z, r) { for (const o of C.occ) { const a = o[0] - x, b = o[1] - z, q = o[2] + r; if (a * a + b * b < q * q) return false; } return true; }, take(x, z, r) { C.occ.push([x, z, r]); },

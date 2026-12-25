@@ -8,7 +8,7 @@ const TL = TOWN_LAMPS, near = (o, v) => `abs(${v}-(${f(o.x0)}+${f(o.step)}*clamp
 const GLSL_TOWN = `vec3 townLight(vec3 p,vec3 n,float night){if(night<.01)return vec3(0.);float dy=max(p.y-3.6,0.);dy*=dy*1.3;float a=${near(TL.main, 'p.x')},b=${mn(TL.main.zs.map(z => `abs(p.z-${f(z)})`))};float l=.62*exp(-(a*a+b*b+dy)*.017);
 a=${mn(TL.side.xs.map(x => `abs(p.x-${f(x)})`))};b=${mn(TL.side.zs.map(z => `abs(p.z-${f(z)})`))};l+=.55*exp(-(a*a+b*b+dy)*.02);a=${near(TL.orchard, 'p.x')};b=p.z-${f(TL.orchard.z)};l+=.45*exp(-(a*a+b*b+dy)*.022);
 ${TL.green.map(([x, z]) => `a=p.x-${f(x)};b=p.z-${f(z)};l+=.42*exp(-(a*a+b*b+dy)*.024);`).join('')}
-float m=abs(p.z+510.);l+=.16*exp(-max(m-9.,0.)*.22)*exp(-dy*.02)*step(418.,p.x);return vec3(1.,.76,.48)*night*(.035+l)*(.66+.34*n.y);}
+l*=smoothstep(0.,.06,night-.08-.55*clamp((p.x-415.)*.0051,0.,1.));float m=abs(p.z+510.);l+=.16*exp(-max(m-9.,0.)*.22)*exp(-dy*.02)*step(418.,p.x);return vec3(1.,.76,.48)*night*(.035+l)*(.66+.34*n.y);}
 `;
 // hubLight(world position, normal, night) -> colour to add, times the colour of the thing
 export const GLSL_HUB = `${GLSL_TOWN}const float HMX[5]=float[5](${g(HUB_MASTS.xs)});const float HMZ[2]=float[2](${g(HUB_MASTS.zs)});
