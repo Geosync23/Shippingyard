@@ -1,21 +1,26 @@
 # Handing over, or picking up after a break
 Read this first if you are new here, in another session, or if your memory has just been shortened. It says where things stand and points to the rest. Keep it short and true: a wrong handoff is worse than none.
 
-## Where things stand (25 December, 08:20 UTC)
-**Phase 1 is in full work: the port and the hub. Nothing is playable or published yet.** The foundation stands (layout, clock, traffic, people, engine, documents); twelve helpers build the real parts at the same time, each with their own files (docs/PLAN.md).
+## Where things stand (25 December, 08:30 UTC)
+**Planned pause in phase 1 (port and hub).** Nothing is playable or published. All parts are saved. The saved state was checked as a whole: one hour of simtest with 0 errors, the page builds and opens. In the page the cargo work is still done by stand-ins (`src/sim/stub.js`).
 
-| Part | State |
-|---|---|
-| Layout, clock, roads, ship plans, engine | done, carries everything else |
-| Traffic | drives; earlier soak: 40 + 25 vehicles for 6000 s without gridlock, 65 + 45 stalled. Being improved, soak to be repeated |
-| Harbour simulation, weather | registered and running; berths are still empty at the start |
-| Terminal, crew shifts, gate and rail, hub simulation | being written; `src/sim/stub.js` stands in with boxes, trucks and walkers |
-| Models: boxes, cranes, vehicles, hub, port buildings, surroundings | being written; `src/view/debug.js` draws grey stand-ins for what is missing |
-| Interface | shell, cards, bay plans and control room pages exist; film and sound are stand-ins |
-| Goods | catalogue of 374 goods and contents of boxes and parcels exist; models and unboxing are being made |
-| Town | planned (docs/CITY.md), **paused on purpose** until port and hub are finished |
+| Part | Runs | Written, never run or seen | Missing |
+|---|---|---|---|
+| terminal | nothing | cranes, yard, depot, stowage, quay, tractors | `index.js`, `calls.js`, opening ships and yard, interface for others |
+| landside | traffic: 105 vehicles, 3000 s, nobody stuck; 145: waits over 90 s at the gate exit, all cleared | reversing, merging, hitching, box carrying | gate, customs, rail, drays, public traffic |
+| harbour | ships in and out, tugs, mooring, boats (simulation) | ship models | water, waves and response, boats in the picture |
+| hubsim | belts alone: 1,440 parcels, none lost | `hub/index.js` | yard, work, staff, start state, long test |
+| hubview | building, opening roof, machines (by day) | `parcels.js` | floor, rooms, racks, doors, yard, cards |
+| cranes | all boxes and four crane kinds (stand-in motion) | on trucks, wagons, rolling ships | cabin view free of the spreader |
+| vehicles | tractor and cart in the page | trains and about 20 models | night lights, cost with 200 vehicles |
+| crew | walking, clothes, poses, riding, boarding | | shifts, buses, gangs, mooring by people |
+| portside | ground, markings, quay edge, yard fittings | | gate, operations building, customs, workshop |
+| world | land, coast, roads, railway, breakwater, islet, marina, weather | house code (not New England yet) | houses, hill town, old harbour, cruise quay, woods |
+| goods | 405 goods, contents, papers, 39 parcel looks | labels, modelling tools | item models, unboxing, **the story** |
+| ui | shell, cards, bay plans, control room, film, sound | most pages with real data; sound never heard | unboxing view |
+| Town | planned (docs/CITY.md), **paused on purpose** | | |
 
-**Planned pause.** The helpers stop at a good point and leave their next steps in `docs/parts/`. To resume: health check below, read those notes, then wake the owners of the parts in this order: terminal, harbour (waves), landside, hub simulation; then the picture side.
+**To resume**: health check below, read `docs/parts/<name>.md`, then the owners in this order: terminal (everybody waits for it), hubsim, harbour (water and waves), landside, crew; then the picture side.
 
 **Next, in this order**
 1. Every part registered in `src/sim/parts.js` and `src/view/parts.js`; then remove `stub.js` and `debug.js`.
