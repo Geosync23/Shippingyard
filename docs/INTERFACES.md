@@ -245,6 +245,7 @@ s.update(dt, near);  s.done;  s.dispose();                       builds itself i
 ```
 - Reads `biz.shelves[].slots[] {item, v, n, mark}`, `biz.gear[id] {on, open, v}`, `biz.tills[]`, `biz.props[]`, `biz.spots[]`, `biz.lights` (0..1); without a state it stands there empty and at rest.
 - **Cut**: looking down, inner walls end at 2.75 m (`cut`); with the camera inside, walls are whole and roof and beams appear. Outside walls, street doors, window glass belong to facades; the shop lines them from inside (1.2 cm).
+- **Small scene**: `s.scene()` -> `{x, y, z, text}` = where the shop's own little attraction is now (moves), for a view or a hint.
 - **Picking**: `s.pick(ray)` -> `{kind: 'slot', biz, id (shelf), slot (number), item, v, d}` where goods stand, else `{kind: 'fixture', biz, id, k, d}` (machine, till, empty shelf) or null; `s.pos(sel)` -> `{x, y, z, w}`. `s.inside` = the camera is in the shop.
 - **Lamp light** for everything that stands inside a building of the street: `shops/light.js`. `lampMap(box, rooms, lamps)` writes a floor's lamps into one small map of the whole street; materials take `LAMPS` as uniforms, `GLSL_LAMPS` as `fdecl` and `LAMP_EMIS` as `emis`. People and goods in homes may use the same.
 - Drawing kit for homes too: `shops/fixtures.js`, `shops/things.js` (chairs, cups, plants, lamps, pots), patterns in `shops/mats.js`.

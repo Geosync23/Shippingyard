@@ -12,6 +12,8 @@ Ten shops, each its own small world. Plans come from trade (`src/shared/town/sho
 | `small.js` | shelves, machines and helpers of the nine small shops |
 | `mats.js` | one material for all, patterns by tag (`S.hex`, `S.metro`, `S.plank`, ..), colours `P` |
 | `light.js` | lamp light: one map of the whole street, .25 m a point |
+| `acts.js` | what hands do: goods fly into baskets and onto shelves, doors and lids open, oven boards, mixers, steam, sums on the tills |
+| `scenes.js` | one small scene for each shop: sparrow, cuckoo clock, cat on the sweeper, mouse, tube post, woodpecker, tin robot, duck, bear |
 | `tags.js` | price tags, one drawing call, painted when an item first appears |
 | `<shop>.js` | the shop's own look: `look`, `rooms`, `shelfLook`, `art` (drawn signs), `things`, `shelves`, `dress(K)` |
 
@@ -26,17 +28,15 @@ Ten shops, each its own small world. Plans come from trade (`src/shared/town/sho
 `tools/shopview/shot.mjs` shows shops alone with made-up stock, in seconds; one page load, many pictures: `shop('books')` changes the shop, `pose`, `eye(x, z, h, toX, toZ, toY)`, `uv(u, v, h, toU, toV, toY)`, `at(minute)`.
 
 ## Cost, and what keeps it down
-- Grocery: about 290,000 triangles of its own; with goods about 0.6 million from above and 0.8 million from inside, 140 to 230 calls (measured alone in the viewer, shadows included). The small shops: 30,000 to 75,000 of their own.
-- Goods choose their detail by distance; `fine` in `shop.js` (`goods()`) says for each kind of shelf how much further or nearer than usual (furniture 6, small shops 1.5, grocery aisles .55).
-- Inside a shelf goods throw no shadow; with the camera inside, only walls, roof and moving things do.
-- Lamps, flags and hanging signs (`'high'`, `'wallart'`) are drawn only from inside. Their light stays.
+- **Split** (`shop.js`): every builder is two. What is thinner than 5 cm or smaller than 17 cm goes into a mesh of its own, drawn within 24 m (13 m from inside), without shadow. Edges are only broken on bodies thicker than 13 cm.
+- **Shadows** come from plain boxes inside the furniture (`castOf`, `cast`), not from the furniture; walls, roof and pieces on stages throw their own.
+- Goods choose their detail by distance; `plan.fine` (set in `goods()`) says for each kind of shelf how much further than usual, one value from above and one from inside. Racks begin as blocks, so that no shelf ever stands bare.
+- Trolleys and cages have a plain form beyond 15 m. Lamps, flags and hanging signs (`'high'`, `'wallart'`) are drawn only from inside. Their light stays.
+- **Opening**: floor, walls and shelves are shown at once (`preview`), goods next, then lamps, signs and small things; steps of a few milliseconds.
 
-- In the whole port page, with everything round about and shadows: 1.1 to 1.8 million triangles, 200 to 270 calls near an opened shop. The town's budget is 0.9 million and 260 calls, so this is still too much; about 0.3 million of it is landscape (`world`).
+## With the real simulation, still without the port
+`T0=640 tools/slot.sh node tools/shopview/shot.mjs grocery ...` runs the whole simulation from minute 640 with its people; `G.run(n)` lets n frames of .05 s pass, `SIM` is the simulation, `SH` the shop.
 
 ## Open
-- Triangles near an opened shop (see above).
-- `make` runs well, but tapping goods needs `V.pick` of the facades to pass it on.
-- Goods in the hands and baskets of customers.
-- Freezer lids and fridge doors do not open yet; the oven glows but no loaf goes in.
-- Steps of building can take up to 40 ms on a busy machine; the walls are the longest.
+- Goods in the bag after the till are not drawn one by one.
 - Not tested: a real phone.
