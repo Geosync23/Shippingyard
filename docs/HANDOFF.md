@@ -1,26 +1,22 @@
 # Handing over, or picking up after a break
 Read this first if you are new here, in another session, or if your memory has just been shortened. It says where things stand and points to the rest. Keep it short and true: a wrong handoff is worse than none.
 
-## Where things stand (25 December, 10:45 UTC)
-**Phase 1 (port and hub) goes on since 10:45 with all twelve parts at work.** The table shows the state at the start of this round. Nothing is playable or published. All parts are saved. The saved state was checked as a whole: one hour of simtest with 0 errors, the page builds and opens. In the page the cargo work is still done by stand-ins (`src/sim/stub.js`).
+## Where things stand (25 December, 12:00 UTC)
+**Port and hub run together for whole days; a first private preview exists** (commit `8fc8806`; the owner has the link, it is left out here because this repository is public). Seven helpers are at work; who owns what is in docs/PLAN.md, "Smaller team".
 
-| Part | Runs | Written, never run or seen | Missing |
-|---|---|---|---|
-| terminal | nothing | cranes, yard, depot, stowage, quay, tractors | `index.js`, `calls.js`, opening ships and yard, interface for others |
-| landside | traffic: 105 vehicles, 3000 s, nobody stuck; 145: waits over 90 s at the gate exit, all cleared | reversing, merging, hitching, box carrying | gate, customs, rail, drays, public traffic |
-| harbour | ships in and out, tugs, mooring, boats (simulation) | ship models | water, waves and response, boats in the picture |
-| hubsim | belts alone: 1,440 parcels, none lost | `hub/index.js` | yard, work, staff, start state, long test |
-| hubview | building, opening roof, machines (by day) | `parcels.js` | floor, rooms, racks, doors, yard, cards |
-| cranes | all boxes and four crane kinds (stand-in motion) | on trucks, wagons, rolling ships | cabin view free of the spreader |
-| vehicles | tractor and cart in the page | trains and about 20 models | night lights, cost with 200 vehicles |
-| crew | walking, clothes, poses, riding, boarding | | shifts, buses, gangs, mooring by people |
-| portside | ground, markings, quay edge, yard fittings | | gate, operations building, customs, workshop |
-| world | land, coast, roads, railway, breakwater, islet, marina, weather | house code (not New England yet) | houses, hill town, old harbour, cruise quay, woods |
-| goods | 405 goods, contents, papers, 39 parcel looks | labels, modelling tools | item models, unboxing, **the story** |
-| ui | shell, cards, bay plans, control room, film, sound | most pages with real data; sound never heard | unboxing view |
-| Town | planned (docs/CITY.md), **paused on purpose** | | |
+| Part | State | Weak or open |
+|---|---|---|
+| terminal | 48 h alone, 12 h with all parts: every box accounted for | cycle 50 to 85 s, slanting lifts, too little rehandling |
+| landside | 24 h with all parts, two seeds: nobody stuck for good | evening queue at the gate exit, crew bus bay |
+| harbour | moving water, waves, ships and boats that respond, 60 h alone | wide view 2.1 million triangles, long waits in the fairway |
+| hub | 48 h, no parcel lost, opens in the middle of its day | van side empty by day, exceptions |
+| hub hall, port buildings, town | furnished, by day and night | hall and quay still partly bare; heavy near the racks |
+| crew | shifts, buses, gangs, lashers on their bridges | see parts/crew.md |
+| goods, story, interface | all item models, unboxing, "Follow a package", menu with tutorial | see parts/ui.md, parts/goods.md |
+| speed | 1.3 to 1.7 ms a tick on the busy machine | goal 1 ms; never measured on a phone |
+| Town to come | planned, **paused on purpose** | |
 
-**To resume**: health check below, read `docs/parts/<name>.md`, then the owners in this order: terminal (everybody waits for it), hubsim, harbour (water and waves), landside, crew; then the picture side.
+**Making a preview**: build with `--min` from a clean copy of the last commit, open it once without `?test`, then publish `index.html` and `app.js` together.
 
 **Next, in this order**
 1. Every part registered in `src/sim/parts.js` and `src/view/parts.js`; then remove `stub.js` and `debug.js`.
