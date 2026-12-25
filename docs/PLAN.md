@@ -18,6 +18,19 @@ Status: [ ] open · [~] in work · [x] done and looked at
 | goods | `src/goods/*`, `src/story/*` | [ ] catalogue of goods, packaging, models; the story of the package |
 | ui | `src/main.js`, `index.html`, `src/ui/*`, `src/sound.js` | [ ] interface, cards, control-room screens, film, sound |
 
+### Smaller team (from 25 December, 11:00)
+Seven helpers instead of twelve. Five finish their piece, write their notes for a stranger and hand over. Until a file's owner has ended, it stays theirs.
+
+| Stays | Takes over from | Then responsible for |
+|---|---|---|
+| terminal | | ship calls, cranes, yard, long runs |
+| landside | vehicles | everything that rolls: simulation and models |
+| harbour | cranes; shore from world | everything at the water: ships, water, waves, cranes and boxes in the picture |
+| crew | | the port's people |
+| hubsim | | the hub's simulation and its people |
+| hubview | portside; town and land from world | everything built: hub, port buildings, interiors, houses |
+| goods | ui | goods, unboxing, the story, menu and interface |
+
 ## Phase 2: hard looks
 [ ] whole days without anything stuck · [ ] every view upright and sideways · [ ] cost on a phone · [ ] independent review · [ ] page published
 
