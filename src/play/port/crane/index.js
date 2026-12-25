@@ -3,7 +3,7 @@ import { game } from '../../reg.js'; import { shift } from './run.js';
 const left = s => s.on ? 0 : Math.max(0, s.s.length - s.keep), sum = (w, f) => w.stacks.reduce((n, s) => n + (f(s) ? left(s) : 0), 0), deck = w => sum(w, s => s.deck), hold = w => sum(w, s => !s.deck);
 export const LEVELS = [
   { id: 'first', name: 'First boxes', text: 'A calm morning. Six boxes, ship to truck', moves: 6, par: 46, tol: .75, assist: 1, light: 9.2 * 60, want: w => !w.loadOk && deck(w) >= 6 },
-  { id: 'hold', name: 'Down into the dark', text: 'Covers off, then blind between the rails', moves: 7, par: 48, tol: .6, assist: 1, light: 12 * 60, want: w => !w.loadOk && deck(w) <= 2 && hold(w) >= 5 },
+  { id: 'hold', name: 'Down into the dark', text: 'Covers off, then blind between the rails', moves: 7, par: 48, tol: .6, assist: 1, light: 12 * 60, want: w => !w.loadOk && deck(w) <= 2 && hold(w) >= 5, also: w => !w.loadOk && hold(w) >= 5 },
   { id: 'wind', name: 'The wind has opinions', text: 'Gusts from the sea. Light boxes fly', moves: 6, par: 56, tol: .6, assist: 1, wind: .9, light: 16 * 60, want: w => !w.loadOk && deck(w) >= 6 },
   { id: 'both', name: 'Never travel empty', text: 'Boxes on and boxes off, turn about', moves: 10, par: 40, tol: .55, assist: 0, light: 18.6 * 60, want: w => w.loadOk },
   { id: 'night', name: 'Night shift', text: 'From the cabin, by floodlight', moves: 7, par: 58, tol: .55, assist: 0, wind: .4, view: 'cabin', light: 23 * 60, want: w => deck(w) >= 4 },

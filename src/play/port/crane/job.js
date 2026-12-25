@@ -3,10 +3,10 @@
 import { Hook, grade } from './hook.js'; import { H as heightOf } from '../../../sim/terminal/machine.js'; import { hatchY, CELL } from '../../../shared/shipplans.js'; import { DECK } from '../../../shared/cranegeo.js'; import { LID } from '../../../shared/harbourplan.js';
 const o1 = {};
 export class CraneJob {
-  // o: {tol, assist, wind, cones (hold still for the pinmen), rng}
+  // o: {unit (only the move of this box), tol, assist, wind, cones (hold still for the pinmen), rng}
   constructor(sim, crane, o = {}) { Object.assign(this, { sim, c: crane, o: { tol: .55, assist: 1, wind: 0, cones: true, ...o }, on: true, M: null, auto: true, touch: false, last: null, log: [], out: [], taken: false, idle: 0, moved: 0, wt: 0 }); const me = this, core = sim.core; this.rng = o.rng || Math.random; this.T = sim.terminal.T;
     const work = function* (M) { if (!me.on) return; if (!me.taken) me.take(); me.begin(M); yield () => !me.on || M.stage == 2; if (me.M == M) me.M = null; };
-    this.back = ['crane.move', 'crane.cover'].map(kind => core.claim({ kind, once: false, test: s => me.on && s.crane == crane, work })); }
+    this.back = ['crane.move', 'crane.cover'].map(kind => core.claim({ kind, once: false, test: s => me.on && s.crane == crane && (!o.unit || s.unit == o.unit), work })); }
   take() { const c = this.c; this.taken = true; this.K = new Hook({ z: c.trolley, y: c.hoist, s: 0, assist: this.o.assist }); c.pilot = this; this.auto = false; c.vt = c.vh = c.sv = 0; this.out.push({ k: 'yours' }); }
   // called by the terminal ------------------------------------------------
   sits() { return this.touch; } clear() { return !this.last || this.c.hoist > this.last + 1.6; }
@@ -26,6 +26,8 @@ export class CraneJob {
     if (M.stage && !O.some(o => o.a < g.z && o.b > g.z && Math.abs(o.top - g.top) < .25)) add(g.z - K.half, g.z + K.half, g.top, 'pad'); // bare ground
     // neighbours leave a little play where the load has to go in between: wide at the top, narrow below
     const hw = K.half; for (const o of O) { if (o.top <= g.top + .05) continue; const room = K.bottom > o.top - .9 ? g.tol : .09, gap = o.a >= g.z ? o.a - (g.z + hw) : g.z - hw - o.b; if (gap > -.4 && gap < g.tol) { if (o.a >= g.z) o.a = g.z + hw + room; else o.b = g.z - hw - room; } } }
+  // the hold as one would see it with the side sawn off: {z0, z1, hatch, floor, cells: [{z, y, h, line}], shafts: [z..]}; null when the covers are on
+  hold() { const c = this.c, s = c.shipObj, w = c.w; if (!s || !w || !w.stacks.some(q => !q.deck && q.lids.some(i => w.lids[i] && !w.lids[i].on))) return null; const hatch = s.y + hatchY(s.plan), cz = z => s.z + z * Math.cos(s.ry), half = w.b.holdRows * CELL.W / 2 + .3, floor = hatch - .9 - w.b.deep * CELL.H, cells = [], shafts = []; for (const q of w.stacks) { if (q.deck) continue; shafts.push(cz(q.z)); q.s.forEach((u, k) => cells.push({ z: cz(q.z), y: floor + k * CELL.H, h: heightOf(u), line: u.line })); } return { z0: s.z - half, z1: s.z + half, hatch: hatch - .9, floor, cells, shafts }; }
   // ---- every picture. u: trolley -1 (land) .. 1 (sea), h: hoist -1 .. 1. Returns what happened
   update(dt, u, h) { const { c, K, sim } = this, ev = this.out; this.out = []; if (!this.taken || dt <= 0) return ev; if (this.auto) { K.z = c.trolley; K.y = c.hoist; K.s = c.sway; return ev; }
     this.scene(); const g = K.goal, M = this.M; K.u = u; K.h = h; const W = this.o.wind; if (W) { if ((this.gt = (this.gt ?? 0) - dt) < 0) { this.gt = 1.5 + this.rng() * 4; this.gw = (this.rng() - .45) * W * 1.3; } K.wind = W; K.gust += ((this.gw || 0) - K.gust) * Math.min(1, dt * 1.6); }
