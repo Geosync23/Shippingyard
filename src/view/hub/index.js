@@ -1,7 +1,7 @@
 // THE PARCEL HUB, OUTSIDE AND INSIDE. Plan: src/shared/hubplan.js, life: sim.hub
 import * as THREE from 'three';
 import { Builder, U } from '../../kit.js'; import { tile } from '../../tile.js'; import { HUB } from '../../shared/layout.js'; import { DOORS_S, DOORS_N, ZONE } from '../../shared/hubplan.js';
-import { C, uWall, plainMat, shellMat, insideGlass } from './mats.js'; import { shell } from './shell.js'; import { site } from './site.js'; import { inside as hall } from './inside.js'; import { machines } from './machines.js'; import { moving } from './moving.js';
+import { C, uWall, plainMat, shellMat, insideGlass } from './mats.js'; import { shell } from './shell.js'; import { site } from './site.js'; import { inside as hall } from './inside.js'; import { machines } from './machines.js'; import { moving } from './moving.js'; import { info } from './info.js'; import { screens } from './screens.js';
 const USE = { stock: ZONE.stock, direct: ZONE.in, inbound: ZONE.in, flex: '#5f7884', linehaul: ZONE.out, waste: '#7c6a5a', van: ZONE.van };
 export function create(E) {
   E.has.hub = true; const g = new THREE.Group(), inside = new THREE.Group(), H = () => E.sim.hub, cam = E.S.cam;
@@ -9,12 +9,15 @@ export function create(E) {
   const mat = plainMat(), b = new Builder(), up = new Builder(), paint = new Builder(), wl = new Builder(), M = machines(b, mat), R = hall(b, up, paint, wl), upper = new THREE.Group(); const V2 = moving(mat); g.add(V2.outside); inside.add(M.group, upper, V2.group); let tris = 0; const gl = insideGlass();
   const put = (B, to, cast = true, mt = mat) => { const q = B.build(); tris += q.tris; if (q.opaque) { const x = new THREE.Mesh(q.opaque, mt); x.castShadow = cast; x.receiveShadow = true; to.add(x); } if (q.glass) { const x = new THREE.Mesh(q.glass, gl); x.renderOrder = 4; to.add(x); } }, sm = (s, to) => { const x = s.mesh(); x.receiveShadow = true; to.add(x); };
   put(b, inside); put(paint, inside, false); put(up, upper); put(wl, inside, false, shellMat()); sm(R.signs, inside); sm(R.signsUp, upper); tile(inside, 60, { most: 30000 }); console.log('hub shell', S.tris, 'inside', tris, 'yard', ground.tris);
-  const V = { group: g, force: null, cut: 0, level: null, parts: V2, update };
+  const wall = screens(); inside.add(wall.group); upper.add(wall.up);
+  const V = { group: g, force: null, cut: 0, level: null, parts: V2, update, ...info(E, V2), opened(s, on) { if (s?.kind == 'building' && s.id == 'hub') V.force = on ? 1 : null; }, places: [
+    { id: 'hubdocks', name: 'Trailer docks', look: { at: [540, 2, -208], d: 95, yaw: 70, pitch: 28 } }, { id: 'hubscan', name: 'Scan tunnel', look: { at: [508, 2.4, -236], d: 15, yaw: 62, pitch: 22 } }, { id: 'hubsmall', name: 'Small sort', look: { at: [513, 2, -256], d: 34, yaw: 70, pitch: 30 } },
+    { id: 'hubstock', name: 'Stock and packing', look: { at: [474, 3, -236], d: 70, yaw: 40, pitch: 32 } }, { id: 'hubcontrol', name: 'Hub control room', look: { at: [471, 6.6, -261], d: 22, yaw: 40, pitch: 32 } }, { id: 'hubgarden', name: 'Break garden', look: { at: [676, 1, -222], d: 80, yaw: 100, pitch: 28 } }] };
   function update(dt, a) { ground.update(cam);
-    const r = E.rig, near = r && r.t.x > HUB.x0 - 6 && r.t.x < HUB.x1 + 6 && r.t.z > HUB.z0 - 6 && r.t.z < HUB.z1 + 6, want = V.force ?? (near && r.dist < (V.cut > .5 ? 260 : 235) ? 1 : 0); V.cut += Math.sign(want - V.cut) * Math.min(Math.abs(want - V.cut), dt * 1.6 + .001); const c = V.cut; U.uCut.value.x = c;
+    const r = E.rig, near = r && r.t.x > HUB.x0 - 6 && r.t.x < HUB.x1 + 6 && r.t.z > HUB.z0 - 6 && r.t.z < HUB.z1 + 6, want = V.force ?? (near && r.dist < (V.cut > .5 ? 320 : 290) ? 1 : 0); V.cut += Math.sign(want - V.cut) * Math.min(Math.abs(want - V.cut), dt * 1.6 + .001); const c = V.cut; U.uCut.value.x = c;
     S.top.visible = c < .995; S.top.castShadow = S.walls.castShadow = c < .5; inside.visible = c > .01; upper.visible = V.level != 0;
     { const p = cam.position, t = r ? r.t : p, w = uWall.value, lo = HUB.floor + 1.1, k = Math.min(1, dt * 5), go = (key, open) => { const target = c > .5 && open ? lo : 11.5; w[key] += (target - w[key]) * k; }; if (w.x > 20) w.set(11.5, 11.5, 11.5, 11.5); if (c < .02) w.set(30, 30, 30, 30); else { go('x', p.z > t.z + 1); go('y', p.z < t.z - 1); go('z', p.x < t.x - 1); go('w', p.x > t.x + 1); } }
-    if (inside.visible) { M.update(H(), a, E.sim.t, dt); V2.update(H(), a, cam, E.crowd, r?.dist ?? 50); } else V2.doors(H());
+    wall.update(E, dt, inside.visible && (r?.dist ?? 0) < 130, cam); if (inside.visible) { M.update(H(), a, E.sim.t, dt); V2.update(H(), a, cam, E.crowd, r?.dist ?? 50); } else V2.doors(H());
   }
   return V;
 }
