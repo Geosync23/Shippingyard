@@ -7,7 +7,7 @@ const lum = c => { const v = parseInt(c.slice(1), 16); return ((v >> 16) * .3 + 
 // ---- the marks: drawn in a square of -1..1, two colours
 const P = (x, pts, close = true) => { x.beginPath(); pts.forEach((p, i) => p.length == 2 ? (i ? x.lineTo(...p) : x.moveTo(...p)) : p.length == 4 ? x.quadraticCurveTo(...p) : x.bezierCurveTo(...p)); if (close) x.closePath(); };
 const bird = x => { P(x, [[-.95, -.05], [-.55, -.5, -.2, -.45, .02, -.02], [.25, -.5, .6, -.62, .98, -.3], [.62, -.36, .38, -.1, .22, .28], [.12, .5, -.1, .5, -.2, .25], [-.32, -.05, -.6, -.2, -.95, -.05]]); x.fill(); };
-const MARK = [
+export const MARK = [
   (x, a) => { x.save(); x.rotate(-.12); bird(x); x.fillStyle = a; P(x, [[-.2, .25], [-.32, .75], [-.05, .4], [.12, .8], [.18, .28]]); x.fill(); x.restore(); }, // tern
   (x, a) => { x.lineWidth = .16; x.lineCap = 'round'; P(x, [[-.35, .9], [-.35, .2, .35, .25, .2, -.3], [.1, -.62, .25, -.8, .5, -.7]], false); x.stroke(); P(x, [[.45, -.82], [.98, -.62], [.45, -.55]]); x.fill(); x.fillStyle = a; P(x, [[-.9, .35], [-.4, -.35, .1, -.1, .32, .1], [.1, .55, -.4, .6, -.9, .35]]); x.fill(); }, // heron
   (x, a) => { x.beginPath(); x.arc(0, .25, .5, Math.PI, 0); x.fill(); for (let i = 0; i < 7; i++) { x.save(); x.translate(0, .25); x.rotate(-Math.PI / 2 + (i - 3) * .46); x.fillRect(.62, -.055, .32, .11); x.restore(); } x.fillStyle = a; x.fillRect(-.95, .38, 1.9, .13); x.fillRect(-.7, .62, 1.4, .13); }, // sun over the sea
@@ -21,7 +21,7 @@ const MARK = [
   (x, a) => { x.fillRect(-.13, .1, .26, .85); for (const [y, w] of [[.35, .8], [0, .66], [-.35, .48]]) { P(x, [[-w, y], [0, y - .62], [w, y]]); x.fill(); } x.fillStyle = a; x.fillRect(-.6, .88, 1.2, .1); }, // tree
   (x, a) => { x.beginPath(); x.ellipse(-.05, -.05, .55, .38, -.2, 0, TAU); x.fill(); x.beginPath(); x.arc(.45, -.45, .26, 0, TAU); x.fill(); x.lineWidth = .08; P(x, [[-.1, .3], [-.1, .9]], false); x.stroke(); P(x, [[.12, .25], [.2, .9]], false); x.stroke(); x.fillStyle = a; P(x, [[.68, -.52], [1, -.4], [.68, -.36]]); x.fill(); }, // plover
 ];
-const INK = [['#ffffff', '#22343c'], ['#ffffff', '#9fd4ff'], ['#1c2f4a', '#c8431f'], ['#f3efe2', '#e0a33a'], ['#ffffff', '#bfe36a'], ['#f4e6d2', '#f0b23a'], ['#1d4f7c', '#2f9fd0'], ['#ffffff', '#5a2408'], ['#ffffff', '#14414c'], ['#ffffff', '#ffd6df'], ['#f6e7cf', '#e9b05e'], ['#1f2d38', '#e4572e']];
+export const INK = [['#ffffff', '#22343c'], ['#ffffff', '#9fd4ff'], ['#1c2f4a', '#c8431f'], ['#f3efe2', '#e0a33a'], ['#ffffff', '#bfe36a'], ['#f4e6d2', '#f0b23a'], ['#1d4f7c', '#2f9fd0'], ['#ffffff', '#5a2408'], ['#ffffff', '#14414c'], ['#ffffff', '#ffd6df'], ['#f6e7cf', '#e9b05e'], ['#1f2d38', '#e4572e']];
 export function makeArt() {
   const cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), R = {}; x.clearRect(0, 0, S, S);
   const rect = (k, X, Y, W, H) => (R[k] ||= []).push([X / S, Y / S, W / S, H / S]), at = (X, Y, W, H, f) => { x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.translate(X, Y); f(W, H); x.restore(); };

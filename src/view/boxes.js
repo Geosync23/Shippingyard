@@ -1,7 +1,7 @@
 // EVERY CONTAINER IN THE PICTURE. Four sets of instances share one paint shader (boxes_mat.js): resting boxes (changed only when `ver` changes), boxes in motion (every frame), the nearest few dozen with real doors and corrugation, tanks and flat racks.
 import * as THREE from 'three';
 import { LINES } from '../sim/boxes.js'; import { boxH } from '../shared/cranegeo.js'; import { BOX } from '../shared/shipplans.js'; import { hash } from '../sim/rng.js';
-import { makeArt, LEASE } from './boxes_art.js'; import { makeBoxMaterial, FLAG as F, uF, uFr, uCr } from './boxes_mat.js'; import { farBox, nearBox, tankBox, flatBox } from './boxes_geo.js';
+import { makeArt, LEASE } from './boxes_art.js'; import { makeBoxMaterial, FLAG as F, uF, uFr } from './boxes_mat.js'; import { farBox, nearBox, tankBox, flatBox } from './boxes_geo.js';
 const STR = 20, TY = { dry: 0, hc: 1, reefer: 2, opentop: 3, flat: 4, tank: 5, pair: 0 }, NEAR = 72, NEARD = 75;
 class Set { // one draw call with its own buffer
   constructor(g0, cap, M, group, order = 0) { const g = this.g = g0.clone(); g.instanceCount = 0; this.cap = cap; this.a = new Float32Array(cap * STR); const b = this.b = new THREE.InstancedInterleavedBuffer(this.a, STR, 1); b.setUsage(THREE.DynamicDrawUsage); ['aP', 'aQ', 'aR', 'aN', 'aC'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(b, 4, i * 4))); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
@@ -29,10 +29,9 @@ export function create(E) {
   function maskOf(i) { const k = keyOf[i]; if (k < 0) return 0; const yard = k < 2e6, dr = yard ? 8 : 16, top = key.get(k + 1); let m = 0; if (solid(top)) m |= F.TOP; const my = B.y[i] + boxH(B.U[i].type) - .15, cov = q => { const n = key.get(q); if (!solid(n)) return false; return B.y[n] + boxH(B.U[n].type) >= my || solid(key.get(q + 1)); }; const row = yard ? (k - 1e6) % 256 >> 3 : (k - 2e6) % 1024 >> 4; const lo = row > 0 && cov(k - dr), hi = cov(k + dr); // yard rows grow to the north (-z), ship rows to starboard (+z)
     if (lo) m |= yard ? F.Z1 : F.Z0; if (hi) m |= yard ? F.Z0 : F.Z1; if (yard || true) m |= F.SOFT; return m; }
   const dirty = new globalThis.Set(); let ver = -1, full = true;
-  const closed = f => { const s = sim.ships[f]; return s && s.lids ? s.lids : null; };
   // is a box in a hold under a cover that is shut?
   function under(i) { const a = B.U[i].at; if (!a || a.k != 'ship' || !(a.tier < 0)) return false; const s = sim.ships[B.frame[i]]; if (!s || !s.plan) return false; return hatchShut(s, a); }
-  function hatchShut(s, a) { const l = s.lids; if (!l) return false; const b = s.plan.bays[a.bay], c = Math.min(b.covers - 1, Math.floor((a.row + .5) / b.holdRows * b.covers)), q = Array.isArray(l) ? l[a.bay] : null; if (q == null) return false; const v = typeof q == 'object' ? q[c] ?? q : q; return v === true || v === 1 || v?.on === true || v?.on === 1; }
+  function hatchShut(s, a) { let any = false; for (const l of s.lids || []) if (l.bay == a.bay) { any = true; if (!l.on) return false; } return any; } // one open cover shows the whole hold
   const upd = { lo: 1e9, hi: -1 }, mark = s => { if (s < upd.lo) upd.lo = s; if (s > upd.hi) upd.hi = s; };
   function unslot(i) { for (let k = 0; k < 2; k++) { const s = slotOf[i * 2 + k]; if (s < 0) continue; const l = --rest.n; if (s != l) { rest.a.copyWithin(s * STR, l * STR, l * STR + STR); const o = owner[l]; owner[s] = o; slotOf[o] = s; mark(s); } slotOf[i * 2 + k] = -1; } }
   function place(i) { // (re)writes a resting box
@@ -53,8 +52,7 @@ export function create(E) {
     carton.count = n; carton.visible = n > 0; if (n) { carton.instanceMatrix.needsUpdate = true; carton.instanceColor.needsUpdate = true; } }
   function update(dt, a) {
     for (let k = 0; k < 8; k++) { const f = sim.ships[k], v = uF.value[k]; if (f) { const g = (p, q) => p == null ? q : p + (q - p) * a; let d = f.ry - (f.pry ?? f.ry); d -= Math.round(d / 6.2832) * 6.2832; v.set(g(f.px, f.x), g(f.py, f.y), g(f.pz, f.z), f.ry - d * (1 - a)); uFr.value[k].set(g(f.proll, f.roll || 0), g(f.ppitch, f.pitch || 0)); } else v.set(0, -900, 0, 0); }
-    if (sim.cranes) { let n = 0; for (const c of sim.cranes) if ((c.kind == 'sts' || c.kind == 'mhc') && n < 6) uCr.value[n++].set(c.x, 8, 0, 1); }
-    changes(); if ((lidT -= dt) < 0) { lidT = .5; let s = ''; for (const f of sim.ships) s += f && f.lids ? JSON.stringify(f.lids, (k, v) => typeof v == 'object' && v && k && !Array.isArray(v) ? v.on ?? 0 : v) : '-'; if (s != lidKey) { lidKey = s; for (let i = 0; i < B.n; i++) if (B.alive[i] && B.frame[i] >= 0 && B.U[i].at?.tier < 0) dirty.add(i); } }
+    changes(); if ((lidT -= dt) < 0) { lidT = .5; let s = ''; for (const f of sim.ships) if (f) { s += '|' + f.slot; if (f.lids) for (const l of f.lids) s += l.on ? 1 : 0; } if (s != lidKey) { lidKey = s; for (let i = 0; i < B.n; i++) if (B.alive[i] && B.frame[i] >= 0 && B.U[i].at?.tier < 0) dirty.add(i); } }
     if ((nearT -= Math.max(dt, .001)) < 0) { nearT = .2; choose(); }
     if (dirty.size) { for (const i of dirty) place(i); dirty.clear(); } if (upd.hi >= 0) { rest.b.addUpdateRange(upd.lo * STR, (upd.hi - upd.lo + 1) * STR); rest.b.needsUpdate = true; upd.lo = 1e9; upd.hi = -1; } rest.flush();
     let n = 0, r = 0, w = 0; for (const i of nearL) { const u = B.U[i]; if (!u || !B.alive[i]) continue; if (u.type == 'reefer') { if (r < nearR.cap) write(nearR, r++, i, 0, a, 0); } else for (let k = 0; k < u.no.length && n < near.cap; k++) write(near, n++, i, k, a, 0); } near.n = n; nearR.n = r; near.flush(true); nearR.flush(true);

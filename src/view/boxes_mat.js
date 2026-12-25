@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { patch, U } from '../kit.js';
 export const KIND = { paint: 0, frame: 1, cast: 2, rod: 3, rubber: 4, inside: 5, floor: 6, hole: 7, tarp: 8, unit: 9, own: 10, lamp: 11, fan: 12, steel: 13 };
 export const FLAG = { X1: 1, X0: 2, TOP: 4, BOT: 8, Z1: 16, Z0: 32, RUN: 64, DG: 128, NEAR: 256, SOFT: 512 }; // hidden faces, reefer runs, dangerous goods, drawn by the near set instead, hidden sides count only from afar
-export const uF = { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uFr = { value: Array.from({ length: 8 }, () => new THREE.Vector2()) }, uCr = { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, 0)) };
+export const uF = { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uFr = { value: Array.from({ length: 8 }, () => new THREE.Vector2()) };
 const VERT = `
 attribute vec4 aP,aQ,aR,aN,aC,aV;attribute vec3 aK;uniform vec4 uF[8];uniform vec2 uFr[8];
 flat varying vec4 fR,fN,fC;flat varying vec3 fQ;varying vec4 vV;varying vec3 vL,vK,vX,vY,vZ;
@@ -34,7 +34,7 @@ vec3 boxV(vec3 p,vec3 n){
 const DEPTHV = VERT.replace('vec3 boxN;', '#define BOX_DEPTH\nvec3 boxN;');
 const vec4s = (n, a) => `const vec4 ${n}[${a.length}]=vec4[${a.length}](${a.map(r => `vec4(${r.map(v => v.toFixed(6)).join()})`).join()});\n`, floats = (n, a) => `const float ${n}[${a.length}]=float[${a.length}](${a.map(v => v.toFixed(1)).join()});\n`;
 const fdecl = R => `
-flat varying vec4 fR,fN,fC;flat varying vec3 fQ;varying vec4 vV;varying vec3 vL,vK,vX,vY,vZ;uniform sampler2D uArt;uniform vec4 uCr[6];
+flat varying vec4 fR,fN,fC;flat varying vec3 fQ;varying vec4 vV;varying vec3 vL,vK,vX,vY,vZ;uniform sampler2D uArt;
 ${vec4s('RNAME', R.name)}${vec4s('RLEASE', R.lease)}${vec4s('RCODE', R.code)}${vec4s('RDIG', R.digit)}${vec4s('RSIZE', R.size)}${vec4s('RDATA', R.data)}${vec4s('RDIA', R.diamond)}
 const vec4 RPLATE=vec4(${R.plate[0].map(v => v.toFixed(6))}),RHIGH=vec4(${R.high[0].map(v => v.toFixed(6))}),RREEF=vec4(${R.reefer[0].map(v => v.toFixed(6))});
 ${vec4s('INKV', R.ink)}${floats('DARK', R.dark)}${floats('DARKL', R.darkLease)}
@@ -116,10 +116,10 @@ const FRAG = `
 }`;
 const NORM = `#include <normal_fragment_maps>
 {int f=int(vV.y+.5);vec3 au=f==4||f==2||f==3?vX:f==5?-vX:f==0?-vZ:vZ,av=f==2||f==3?vZ:-vY;normal=normalize(normal+(au*bN.x+av*bN.y)*(gl_FrontFacing?1.:-1.));}`;
-// quay cranes throw light on ship and quay under them at night
-const EMIS = `{float a=0.;for(int i=0;i<6;i++){vec4 k=uCr[i];vec2 d=(vWP.xz-k.xy)/vec2(15.,34.);a+=k.w*exp(-dot(d,d));}totalEmissiveRadiance+=diffuseColor.rgb*uGlow*uNight*(min(a,1.2)*.62+.045)*(.4+.6*clamp(vON.y*.6+.5,0.,1.));}`;
+// a little light of the port in the sky: stacks away from cranes and masts stay readable
+const EMIS = `totalEmissiveRadiance+=diffuseColor.rgb*vec3(.72,.86,1.12)*uNight*.10*(.45+.55*clamp(vON.y*.6+.5,0.,1.));`;
 export function makeBoxMaterial(art) {
-  const uniforms = { uF, uFr, uCr, uArt: { value: art.tex } }, mat = patch(new THREE.MeshStandardMaterial({ envMapIntensity: .9 }), { key: 'box', uniforms, vdecl: VERT, vert: 'transformed=boxP;vON=boxN;vX=mat3(viewMatrix)*bax;vY=mat3(viewMatrix)*bay;vZ=mat3(viewMatrix)*baz;', fdecl: fdecl({ ...art.R, dark: art.dark, darkLease: art.darkLease, ink: art.ink }), frag: FRAG, emis: EMIS }), f = mat.onBeforeCompile;
+  const uniforms = { uF, uFr, uArt: { value: art.tex } }, mat = patch(new THREE.MeshStandardMaterial({ envMapIntensity: .9 }), { key: 'box', uniforms, vdecl: VERT, vert: 'transformed=boxP;vON=boxN;vX=mat3(viewMatrix)*bax;vY=mat3(viewMatrix)*bay;vZ=mat3(viewMatrix)*baz;', fdecl: fdecl({ ...art.R, dark: art.dark, darkLease: art.darkLease, ink: art.ink }), frag: FRAG, emis: EMIS }), f = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => { f(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 boxP=boxV(position,normal);vec3 objectNormal=boxN;'); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', NORM); };
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depth.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uF, uFr }); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + DEPTHV).replace('#include <begin_vertex>', 'vec3 transformed=boxV(position,vec3(0.,1.,0.));'); }; depth.customProgramCacheKey = () => 'boxdepth';
   return { mat, depth };
