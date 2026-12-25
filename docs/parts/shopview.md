@@ -31,7 +31,11 @@ Ten shops, each its own small world. Plans come from trade (`src/shared/town/sho
 - Inside a shelf goods throw no shadow; with the camera inside, only walls, roof and moving things do.
 - Lamps, flags and hanging signs (`'high'`, `'wallart'`) are drawn only from inside. Their light stays.
 
+- In the whole port page, with everything round about and shadows: 1.1 to 1.8 million triangles, 200 to 270 calls near an opened shop. The town's budget is 0.9 million and 260 calls, so this is still too much; about 0.3 million of it is landscape (`world`).
+
 ## Open
+- Triangles near an opened shop (see above).
+- `make` runs well, but tapping goods needs `V.pick` of the facades to pass it on.
 - Goods in the hands and baskets of customers.
 - Freezer lids and fridge doors do not open yet; the oven glows but no loaf goes in.
 - Steps of building can take up to 40 ms on a busy machine; the walls are the longest.
