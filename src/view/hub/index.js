@@ -1,14 +1,14 @@
 // THE PARCEL HUB, OUTSIDE AND INSIDE. Plan: src/shared/hubplan.js, life: sim.hub
 import * as THREE from 'three';
 import { Builder, U } from '../../kit.js'; import { tile } from '../../tile.js'; import { HUB } from '../../shared/layout.js'; import { DOORS_S, DOORS_N, ZONE } from '../../shared/hubplan.js';
-import { C, uWall, plainMat, insideGlass } from './mats.js'; import { shell } from './shell.js'; import { site } from './site.js'; import { machines } from './machines.js'; import { Parcels } from './parcels.js';
+import { C, uWall, plainMat, insideGlass } from './mats.js'; import { shell } from './shell.js'; import { site } from './site.js'; import { inside as hall } from './inside.js'; import { machines } from './machines.js'; import { Parcels } from './parcels.js';
 const USE = { stock: ZONE.stock, direct: ZONE.in, inbound: ZONE.in, flex: '#5f7884', linehaul: ZONE.out, waste: '#7c6a5a', van: ZONE.van };
 export function create(E) {
   E.has.hub = true; const g = new THREE.Group(), inside = new THREE.Group(), H = () => E.sim.hub, cam = E.S.cam;
   const S = shell([...DOORS_S, ...DOORS_N].map(d => ({ side: d.side, x: d.x, no: d.i + 1, color: USE[d.use] }))); g.add(site(), S.group, inside);
-  const mat = plainMat(), b = new Builder(), up = new Builder(), paint = new Builder(), M = machines(b, mat), upper = new THREE.Group(); inside.add(M.group, upper); let tris = 0; const gl = insideGlass();
-  const put = (B, to, cast = true) => { const q = B.build(); tris += q.tris; if (q.opaque) { const x = new THREE.Mesh(q.opaque, mat); x.castShadow = cast; x.receiveShadow = true; to.add(x); } if (q.glass) { const x = new THREE.Mesh(q.glass, gl); x.renderOrder = 4; to.add(x); } };
-  put(b, inside); put(paint, inside, false); put(up, upper); tile(inside, 60, { most: 30000 }); console.log('hub shell', S.tris, 'inside', tris);
+  const mat = plainMat(), b = new Builder(), up = new Builder(), paint = new Builder(), M = machines(b, mat), R = hall(b, up, paint), upper = new THREE.Group(); inside.add(M.group, upper); let tris = 0; const gl = insideGlass();
+  const put = (B, to, cast = true) => { const q = B.build(); tris += q.tris; if (q.opaque) { const x = new THREE.Mesh(q.opaque, mat); x.castShadow = cast; x.receiveShadow = true; to.add(x); } if (q.glass) { const x = new THREE.Mesh(q.glass, gl); x.renderOrder = 4; to.add(x); } }, sm = (s, to) => { const x = s.mesh(); x.receiveShadow = true; to.add(x); };
+  put(b, inside); put(paint, inside, false); put(up, upper); sm(R.signs, inside); sm(R.signsUp, upper); tile(inside, 60, { most: 30000 }); console.log('hub shell', S.tris, 'inside', tris);
   const V = { group: g, force: null, cut: 0, level: null, update };
   function update(dt, a) {
     const r = E.rig, near = r && r.t.x > HUB.x0 - 6 && r.t.x < HUB.x1 + 6 && r.t.z > HUB.z0 - 6 && r.t.z < HUB.z1 + 6, want = V.force ?? (near && r.dist < (V.cut > .5 ? 260 : 235) ? 1 : 0); V.cut += Math.sign(want - V.cut) * Math.min(Math.abs(want - V.cut), dt * 1.6 + .001); const c = V.cut; U.uCut.value.x = c;
