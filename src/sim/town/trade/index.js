@@ -11,6 +11,8 @@ export function trade(sim, town) {
   T.visit = (p, id, o) => town.biz[id].visit(p, o); T.work = (p, id, job) => town.biz[id].work(p, job);
   // a parcel for a shop, brought by the courier
   T.receive = (id, q, p) => { const b = town.biz[id]; if (q.wasFor) { (T.waiting[q.wasFor] ||= []).push(q); b?.say(`Parcel ${q.no} waits to be fetched`); return; } for (const l of q.lines || []) { if (!sim.goods.item(l.id)) continue; const n = l.qty || 1, lot = T.lots.make(l.id, l.v || 0, { kind: 'parcel', parcel: q.no, unit: q.unit || null, hist: q.hist, clock: core.clock }, n); if (b) { b.back.push({ lot, n, k: 1, per: Math.max(1, n), at: b.place(b.coldOf(sim.goods.item(l.id))), res: null }); const o = b.orders.find(o => o.item == l.id && o.van); if (o && (o.got += n) >= o.n) b.orders.splice(b.orders.indexOf(o), 1); } else T.lots.used(lot, n, 'into a shop that is not open yet'); } b?.say(`Parcel ${q.no}: ${q.text || 'goods'}`); };
+  // which shops keep this thing on their shelves
+  T.sells = item => Object.values(town.biz).filter(b => b.at.get(item)?.length).map(b => b.id);
   // somebody at home orders by parcel: Magpie packs it, the van brings it
   const at = new Map(ADDRESS.filter(a => a.home || a.biz).map(a => [a.home || a.biz, a])); T.addressOf = id => at.get(id);
   T.order = (home, lines, r) => { const a = at.get(home), H = sim.hub; if (!a || !H?.work?.orderFor) return null; return H.work.orderFor(a, lines); };
