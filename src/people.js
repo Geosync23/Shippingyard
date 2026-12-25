@@ -65,7 +65,7 @@ export class Crowd {
         if (den > 1e-5) { t = (rx * d.x + rz * d.z) / den; const yh = o.y + d.y * t - this.wy[i]; const yc = Math.max(.1, Math.min(h * 1.8, yh)); t = rx * d.x + rz * d.z + (ry + yc) * d.y; const ex = o.x + d.x * t - this.wx[i], ez = o.z + d.z * t - this.wz[i], ey = o.y + d.y * t - this.wy[i] - yc; const r = .28 + t * .006, dd = Math.sqrt(ex * ex + ez * ez + ey * ey); if (t > 0 && dd < r) { const sc = t + dd / r * 2; if (sc < bs) { bs = sc; best = i; } } } }
     return best; }
 }
-const WORKING = new Set('carry push pull lift scan wave reach twist crouch point climb sweep signal heave hook kneel'.split(' '));
+const WORKING = new Set('carry push pull lift scan wave reach twist crouch point climb sweep signal heave hook kneel throw stoop hoist lower stop'.split(' '));
 let prevMats = null, prevGeo = null;
 // one posed person for an inspector portrait: {look, acc, role, pose:'name', t}. returns Mesh with .pose(name, t) to re-pose
 export function personPreview(a = {}) { prevMats ||= personMaterials(); prevGeo ||= personNear(); const g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'aP']) g.setAttribute(k, prevGeo.attributes[k]); g.setIndex(prevGeo.index); const L1 = new Layer(g, prevMats, 1); L1.mesh.castShadow = true; const lk = new Float64Array(LOOK), hold = a.hold | 0, size = a.size ?? .4; lookOf(a.look >>> 0, a.acc | 0, a.role | 0, lk, 0, a.bare | 0);
