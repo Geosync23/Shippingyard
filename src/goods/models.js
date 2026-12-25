@@ -5,7 +5,7 @@ import { home } from './m_home.js'; import { table } from './m_table.js'; import
 export const FAM = { ...home, ...table, ...tech, ...play, ...wear, ...sound };
 let art0 = null; export const sharedArt = () => art0 ||= new A.Art(2048);
 let mats = null; export const materials = () => mats ||= { opaque: makeOpaque({ local: true, key: 'goods' }), glass: makeGlass({ local: true, key: 'goods' }) };
-function kitOf(id, v = 0, o = {}) { const it = BY_ID[id]; v = v % it.v.length; const k = new Kit(it, v, o.art === null ? null : o.art || sharedArt(), BRANDS[it.brand], o); const f = FAM[it.m.f];
+export function kitOf(id, v = 0, o = {}) { const it = BY_ID[id]; v = v % it.v.length; const k = new Kit(it, v, o.art === null ? null : o.art || sharedArt(), BRANDS[it.brand], o); const f = FAM[it.m.f];
   if (f) try { f(k); } catch (e) { console.warn('model', id, e.message); k.B(m('#ff40ff'), 0, 0, 0, ...it.size); } else { k.none = true; k.B(m(k.c[0]), 0, 0, 0, ...it.size, .5); } return k; }
 const S = .01; const finish = k => { const q = k.b.build(); for (const g of [q.opaque, q.glass]) if (g) g.scale(S, S, S); const label = k.art ? k.art.geometry(S) : null; return { opaque: q.opaque, glass: q.glass, label, art: k.art, tris: q.tris + (label ? label.index.count / 3 : 0), none: k.none }; };
 // ---- THE SIMPLE VERSION, for shelves, heaps and shop windows: the real model, melted down. Corners that share a cell of a grid become one, colour for colour, until about 200 triangles are left. Lettering stays when it is flat.
