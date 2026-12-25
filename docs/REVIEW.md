@@ -21,7 +21,7 @@ Owner in brackets. Order: how much it disturbs a visitor.
 16. **The journey names two people for one deed:** "Rafa Becker takes it off the wall at door S07, Hugo Olsen", "puts it into van 34, shelf 5070, Yara Pereira". R7. (story)
 17. **"Morning. Back on the belts"** at 23:00; "It does this all night" at 07:53 in the morning. (story)
 18. **"Goes to"** reads "By truck, Port Linnet" or "To Magpie Parcels, Port Linnet"; "Now: Oro Indigo, 26 10 90" says nothing to a visitor. Better "leaves by truck" and "bay 26, on deck". (interface)
-19. **Next break in the past:** "Next: Break at about 09:46" at 10:20. (crew)
+19. **Next break in the past:** "Next: Break at about 09:46" at 10:20. (crew) Done since.
 20. **Two tabs with the same word:** the ships Snow Umbra and Heron Umbra both show as "Umbra". R8. (interface; terminal: no two ships in port with the same second name)
 21. **Cardboard changes:** the pedal car travels in a pink Tumbledown Toys carton and is unpacked from a brown one. R7. (goods)
 22. **Breakwater** shows open sea and a dredger, no breakwater. **Trailer docks** and **Break garden** by day: not one trailer, not one person. **Control building** and **Operations building** are the same house under two names. R3, R4. (interface, hubsim, hubview)
