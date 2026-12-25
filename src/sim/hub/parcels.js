@@ -1,6 +1,6 @@
 // EVERY PARCEL ONE BY ONE: bodies as arrays, records as objects. Also the packer that decides where the next box of a wall goes.
 import { hash } from '../rng.js'; import { PACKAGING, LOOK } from '../../goods/packaging.js'; import { ADDRESS, REGIONS, farAddress } from '../../shared/addressbook.js';
-export const MAX = 8192;
+export const MAX = 12288;
 // check digit: digits weighted 3, 1, 3, 1 .. mod 10
 export const check = s => { let n = 0; for (let i = 0; i < s.length; i++) n += +s[i] * (i % 2 ? 1 : 3); return n % 10; };
 const SHARE = PACKAGING.reduce((a, p) => { a.t += p.share; a.c.push(a.t); return a; }, { t: 0, c: [] });

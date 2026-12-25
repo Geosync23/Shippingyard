@@ -1,6 +1,6 @@
 // MAGPIE PARCELS. Puts the hub together: parcels, belts, doors, bags, cages; what the software decides (sort plan, exceptions, figures).
 // Trailers, doors and vans: yard.js. What people do: work.js. Shifts, breaks, bus: staff.js. Notes: docs/parts/hubsim.md.
-import { HUB } from '../../shared/layout.js'; import { F, MEZZ, LINES, LOOP, SMALL, DOORS_S, DOORS_N, ROOMS, THINGS, RACKS, MEZZANINE, CAGE, STAFFDOOR, SHOPDOOR } from '../../shared/hubplan.js';
+import { HUB } from '../../shared/layout.js'; import { F, MEZZ, LINES, LOOP, SMALL, DOORS_S, DOORS_N, ROOMS, THINGS, RACKS, MEZZANINE, CAGE, STAFFDOOR, SHOPDOOR, AISLES } from '../../shared/hubplan.js';
 import { ADDRESS, REGIONS, ROUTES, STOPS } from '../../shared/addressbook.js'; import { LOOK } from '../../goods/packaging.js'; import { Parcels, Heap, shape, address } from './parcels.js'; import { Belts } from './belts.js'; import { Yard } from './yard.js'; import { Work } from './work.js'; import { Staff } from './staff.js';
 const two = n => String(n).padStart(2, '0'), W = {};
 export function hub(sim) { return new Hub(sim); }
@@ -31,6 +31,8 @@ class Hub {
     solid(SMALL.x0 - .3, SMALL.z0 - .3, SMALL.x1 + .3, SMALL.z1 + .3, 2); for (const b of SMALL.bags) g.rect(b.x - .3, b.z - .2, b.x + .3, b.z + .2); for (const r of RACKS.rows) solid(RACKS.x0, r.z - .55, RACKS.x0 + RACKS.bay * RACKS.bays, r.z + .55, .4);
     for (const t of THINGS) if (t.solid) { const w = t.w / 2, d = t.d / 2; if (t.y > F + 1) m.rect(t.x - w, t.z - d, t.x + w, t.z + d); else solid(t.x - w, t.z - d, t.x + w, t.z + d); }
     for (const r of ROOMS) if (r.wall != 'line') { const up = r.y > F + 1, dot = (x, z) => { if (r.doors.some(d => Math.hypot(d[0] - x, d[1] - z) < .75)) return; if (up) m.rect(x - .1, z - .1, x + .1, z + .1); else solid(x - .1, z - .1, x + .1, z + .1); }; for (let x = r.x0; x <= r.x1; x += .25) { dot(x, r.z0); dot(x, r.z1); } for (let z = r.z0; z <= r.z1; z += .25) { dot(r.x0, z); dot(r.x1, z); } for (const d of r.doors) (up ? m : g).rect(d[0] - .6, d[1] - .6, d[0] + .6, d[1] + .6, 1); }
+    // trucks keep to their painted aisles wherever they can
+    const free = f.cost.slice(); for (let i = 0; i < free.length; i++) if (free[i]) f.cost[i] = 9; for (const a of [...AISLES.filter(a => a.kind == 'fork'), { x0: 456, z0: -222, x1: 634, z1: -212 }, { x0: 455, z0: -236, x1: 492, z1: -212 }]) for (let z = Math.floor(a.z0) + .5; z < a.z1; z++) for (let x = Math.floor(a.x0) + .5; x < a.x1; x++) { const i = f.idx(x, z); if (i >= 0 && free[i]) f.cost[i] = 1; }
     edge(g); edge(m); for (const s of MEZZANINE.stairs) { const lo = Math.min(s.a[1], s.b[1]), hi = Math.max(s.a[1], s.b[1]); g.rect(s.a[0] - .7, lo + 1, s.a[0] + .7, hi); m.rect(s.a[0] - .7, lo, s.a[0] + .7, hi - 1); N.door({ a: 'hub', ax: s.a[0], az: s.a[1] - .6, b: 'hubm', bx: s.b[0], bz: s.b[1] + .6, via: [[s.a[0], s.a[1], F], [s.b[0], s.b[1], MEZZ]] }); }
     N.door({ a: 'out', ax: STAFFDOOR.x, az: STAFFDOOR.out, b: 'hub', bx: STAFFDOOR.x, bz: STAFFDOOR.in }); N.door({ a: 'out', ax: SHOPDOOR.out, az: SHOPDOOR.z, b: 'hub', bx: SHOPDOOR.in, bz: SHOPDOOR.z }); N.grids.out?.rect(H.x0, H.z0, H.x1, H.z1); this.grid = g; }
   // ---- frames: things that carry parcels (trailers, vans, cages, carts)
