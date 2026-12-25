@@ -39,7 +39,7 @@ export class UI {
   // the five doors of a place: 'port', 'hub', 'shop' + id, 'home' + id
   openPlace(kind, id, door) { const c = placeCard(this, kind, id, door); if (!c) return false; this.hidePanel(); this.ctlSmall(); const s = kind == 'port' || kind == 'hub' ? null : { kind, id }; this.E.sel = null; c.D.enter?.(); this.show('card', c); if (s) this.E.sel = s; if (c.D.look) this.E.look({ ...c.D.look, k: 2 }); this.center(); return true; }
   // somebody who lives here, also while asleep behind a closed door
-  resident(r) { if (r.i >= 0 && this.sim.people.P[r.i]) return this.goTo({ kind: 'person', id: r.i }); this.hidePanel(); this.show('card', { flag: 'O', tall: true, title: () => esc(r.name), sub: () => esc(`${r.age} years old`), parts: residentParts(this, r) }); }
+  resident(r) { const [b, f] = String(r.home).split('.'), in_ = r.at == 'home', V = this.E.view.town; if (in_ && V?.open) V.open(b, r.pos?.f ?? +f); /* behind closed doors nobody has a visible body: open the floor first */ if (r.i >= 0 && this.sim.people.P[r.i]) { this.goTo({ kind: 'person', id: r.i }); if (in_) this.E.look({ d: 18, pitch: 52, k: 2 }); return; } this.hidePanel(); this.show('card', { flag: 'O', tall: true, title: () => esc(r.name), sub: () => esc(`${r.age} years old`), parts: residentParts(this, r) }); }
   follow(s) { this.E.follow = s; this.E.rig.g.dist = Math.min(this.E.rig.g.dist, { person: 18, box: 60, vehicle: 60, parcel: 8, ship: 420, crane: 170 }[s.kind] || 90); this.center(); this.refreshActs(); }
   unfollow() { if (!this.E.follow) return; this.E.follow = null; this.refreshActs(); }
   // ---- the sheet
