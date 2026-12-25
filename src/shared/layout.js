@@ -36,7 +36,7 @@ export const EMPTIES = { x0: -432, x1: -362, z0: -226, z1: -84 };
 export const RAIL = { legS: -239.8, legN: -280, lane: -243.2, tracks: [-250, -255, -260, -265], buffer: [-270, -273, -276], x0: -335, x1: 250, west: -900 };
 // ---- gate
 export const GATE = { inZ: -162.6, outZ: -122.6, lanesIn: [-9, -3, 3, 9], lanesOut: [-6, 0, 6], x0: 309, x1: 365, ocrX: 354, boothX: 326, rpmX: 318, outBoothX: 338, trouble: { x0: 296, x1: 384, z0: -215, z1: -180 } };
-export const CUSTOMS = { x0: 291, x1: 336, z0: -106, z1: -72 }; //        scanner hall and examination shed
+export const CUSTOMS = { x0: 291, x1: 336, z0: -106, z1: -72, scanX: 305, scanZ: -88, bay: { x: 320, tail: -96 }, desk: { x: 331, z: -76 } }; //        scanner hall and examination shed
 export const OPS = { x0: 338, x1: 382, z0: -52, z1: -30, floors: 4 }; //  control room on top, canteen and lockers below
 export const WORKSHOP = { x0: -432, x1: -362, z0: -70, z1: -30 }; //       cranes and trucks are repaired here
 export const PORTS_PARK = { x0: 342, x1: 398, z0: -104, z1: -62 }; //       staff cars and crew buses
@@ -59,16 +59,24 @@ for (let i = 0; i < 3; i++) {
   R('Q' + (i + 1), 'Q' + i, { lanes: QUAY.lanes.map(z => -19.5 - z), back: [], v: 6.5, kind: 'quay' }); // travelling west, right is north
 }
 // east end of the quay: the feeder berth's lanes
-J('Q4', 318, -19.5, 9, 13); R('Q4', 'Q3', { lanes: QUAY.lanes.map(z => -19.5 - z), back: [], v: 6.5, kind: 'quay' }); R('Y03', 'Q4', { back: [], lanes: [0], via: [[281, -80], [296, -62], [316, -52]] });
+J('Q4', 318, -19.5, 9, 13); R('Q4', 'Q3', { lanes: QUAY.lanes.map(z => -19.5 - z), back: [], v: 6.5, kind: 'quay' }); J('C0', 302, -60, 8, 8); // customs: trucks leave the way to the gate at G3, drive south through the scanner (x = 305), and back over C0 and the quay, or into the examination shed
+R('Y03', 'C0', { back: [], lanes: [0], via: [[281, -79], [289, -66]] }); R('C0', 'Q4', { back: [], lanes: [0], via: [[316, -49]] });
 // gate and public road
 const HR = HARBOUR_ROAD;
 J('G1', 372, GATE.inZ, 7, 12); J('G2', 302, GATE.inZ, 7, 12); J('G3', 302, GATE.outZ, 7, 9); J('G4', 372, GATE.outZ, 7, 9);
 J('H0', HR, -60); J('H1', HR, GATE.outZ, 9, 10); J('H2', HR, GATE.inZ, 9, 10); J('H3', HR, -330); J('H4', HR, -430);
 R('H2', 'G1', { back: [], lanes: [0] }); R('G1', 'G2', { back: [], lanes: GATE.lanesIn, v: 5, kind: 'gate' }); R('G2', 'Y23', { back: [], lanes: [0] });
 R('Y13', 'G3', { back: [], lanes: [0] }); R('G3', 'G4', { back: [], lanes: GATE.lanesOut, v: 5, kind: 'gate' }); R('G4', 'H1', { back: [], lanes: [0] });
-R('H0', 'H1', { v: 12, kind: 'public' }); R('H1', 'H2', { v: 12, kind: 'public' }); R('H2', 'H3', { v: 13, kind: 'public' }); R('H3', 'H4', { v: 13, kind: 'public' });
+R('G3', 'C0', { back: [], lanes: [-3], v: 3, kind: 'customs' });
+// trouble parking: from the gate north, three pull-through stands side by side (z -207, -200, -193), back to the head of the in-lanes
+J('T0', 301, -198, 13, 14); J('T1', 374, -198, 10, 14); R('G2', 'T0', { back: [], lanes: [-4], v: 4, kind: 'gate' }); R('T0', 'T1', { back: [], lanes: [-9, -2, 5], v: 4, kind: 'gate' }); R('T1', 'G1', { back: [], lanes: [2], v: 4, kind: 'gate' });
+J('P0', HR, -83, 8, 13.5); J('P2', 345, -83, 4, 8); // staff car park: a one-way loop (in at z -95.5, out at -70.5) with four rows of bays
+R('H0', 'P0', { v: 12, kind: 'public' }); R('P0', 'H1', { v: 12, kind: 'public' }); R('P0', 'P2', { back: [], lanes: [0], v: 4, kind: 'park', via: [[398, -95.5], [349, -95.5]] }); R('P2', 'P0', { back: [], lanes: [0], v: 4, kind: 'park', via: [[349, -70.5], [398, -70.5]] }); R('H1', 'H2', { v: 12, kind: 'public' }); R('H2', 'H3', { v: 13, kind: 'public' }); R('H3', 'H4', { v: 13, kind: 'public' });
 J('TOWN', HR, -640, 2, 2); J('MWAY', 1000, -470, 2, 2); J('COAST', 1000, -62, 2, 2); // PORTALS: traffic appears and leaves here
 R('H4', 'TOWN', { v: 14, kind: 'public' }); R('H4', 'MWAY', { v: 17, kind: 'public', via: [[620, -432], [820, -445]] }); R('H0', 'COAST', { v: 12, kind: 'public', via: [[600, -62]] });
+// staff car park bays: nose at x, zn, pointing to dir (-1 north, 1 south); aisle = z of the lane that serves it. Bus stops: lay-bys at the kerb side of the lane
+export const CARPARK = [-104, -87, -79, -62].flatMap((zn, r) => Array.from({ length: 15 }, (_, i) => ({ id: r * 15 + i, x: 356 + i * 2.6, zn: zn + (r % 2 ? -.4 : .4), dir: r % 2 ? 1 : -1, aisle: r < 2 ? -95.5 : -70.5 })));
+export const STOPS = [{ id: 'Port gate', to: 'COAST', road: 'H3>H2', x: 403.8, z: -232 }, { id: 'Port gate', to: 'TOWN', road: 'H2>H3', x: 416.2, z: -218 }, { id: 'Quay road', to: 'COAST', road: 'H0>COAST', x: 470, z: -56 }, { id: 'Quay road', to: 'TOWN', road: 'COAST>H0', x: 500, z: -68 }];
 export const PORTALS = ['TOWN', 'MWAY', 'COAST'];
 // hub, trailer side: in from H2, east along the trailer park, back west along the dock apron
 J('S0', 451, GATE.inZ, 9, 9); J('S1', 451, -122, 9, 8); J('S2', 690, -122, 9, 8); J('S3', 690, -176, 9, 8);
@@ -78,7 +86,7 @@ R('S3', 'S0', { kind: 'hub', back: [], lanes: [0], v: 6, via: [[660, -176], [484
 J('N0', 450, -330, 8, 8); J('N1', 672, -330, 8, 8); J('N2', 672, -308, 8, 7);
 R('H3', 'N0', { kind: 'hub', v: 7 }); R('N0', 'N1', { kind: 'hub', back: [], lanes: [0], v: 7 }); R('N1', 'N2', { kind: 'hub', back: [], lanes: [0], v: 5 }); R('N2', 'N0', { kind: 'hub', back: [], lanes: [0], v: 5, via: [[650, -308], [470, -308], [464, -320]] });
 // ---- light masts: 30 m high, their pools of light are drawn in the shader (kit.js) from the same grid
-export const MASTS = { xs: [-348, -270, -205, -131, -70, -5, 70, 130, 195, 271], zs: [-36.5, -74, -115, -155, -195, -235], h: 30 };
+export const MASTS = { xs: [-348, -270, -205, -131, -70, -5, 70, 130, 195, 271, 333, 390], zs: [-36.5, -74, -115, -155, -195, -231.3], h: 30 };
 // ---- water: ships come in from the south west through the gap in the breakwater, swing in the basin and are pushed alongside
 export const SEA = { fairway: [[-1900, 2300], [-1200, 1650], [-620, 1080], [-330, 760], [-150, 520]], basin: { x: -60, z: 260, r: 190 }, gap: { x: -330, z: 760, w: 210 } };
 export const BASIN2 = { x0: 345, x1: 470, z: -22 }; // tugs, pilot boat, launches. East of it: fishing harbour, marina, cruise quay
