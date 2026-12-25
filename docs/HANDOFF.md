@@ -1,30 +1,30 @@
 # Handing over, or picking up after a break
 Read this first if you are new here, in another session, or if your memory has just been shortened. It says where things stand and points to the rest. Keep it short and true: a wrong handoff is worse than none.
 
-## Where things stand (25 December, 12:00 UTC)
-**Port and hub run together for whole days; a first private preview exists** (commit `8fc8806`; the owner has the link, it is left out here because this repository is public). Seven helpers are at work; who owns what is in docs/PLAN.md, "Smaller team".
+## Where things stand (25 December, 14:10 UTC)
+**Port and hub are complete enough to be played with; the second private preview shows commit `b3e53fc`.** The owner has the link; it is left out here because this repository is public. All seven helpers have finished their lists and rest; nothing is half done. The next round should start from what the owner says about the preview.
 
-| Part | State | Weak or open |
-|---|---|---|
-| terminal | 48 h with all parts, two seeds: every box accounted for; about 60 s a move; jobs can be claimed and handed back | ships sometimes sail short of exports |
-| landside | 24 h with all parts, two seeds: nobody stuck for good | evening queue at the gate exit, crew bus bay |
-| harbour | water rebuilt with visible waves and soft reflections; ships and boats respond | lighter shader for phones, boats that overlap when setting out |
-| hub | 48 h, no parcel lost, opens in the middle of its day | van side empty by day, exceptions |
-| hub hall, port buildings, town | furnished, by day and night | hall and quay still partly bare; heavy near the racks |
-| crew | shifts, buses, gangs, lashers on their bridges | see parts/crew.md |
-| goods, story, interface | all 405 item models, unboxing, "Follow a package" from ship to van, menu with tutorial | closing view, real cargo in the X-ray |
-| speed | 1.3 to 1.7 ms a tick on the busy machine | goal 1 ms; never measured on a phone |
-| Town to come | planned, **paused on purpose** | |
+Checked on (nearly) this version: three whole days with all parts (seeds 1001, 7, 77): no errors, every queue cleared by itself. One hour on the final commit: no errors, .58 ms a tick on a quiet machine. Opened once without `?test` in phone format: menu and start of the story. Script memory 225 MB.
+
+| Part | Weak or open |
+|---|---|
+| terminal | a move takes up to 64 s in some runs; ships sometimes sail short of exports |
+| landside | rush hour behind the gate about 09:00: single trucks stand up to 350 s; a morning jam on Harbour Road was seen by hubsim and never reproduced |
+| harbour | foam looks like paper scraps from some angles; trucks and open boxes close up |
+| hub | a parcel that circled for hours was seen once and never reproduced; 340 parcels at most from one container |
+| hall, buildings, town | open hall .98 million triangles; rain at the hub and snow never looked at |
+| crew | last tractor drivers are relieved late at a change of shift |
+| goods, story, interface | wall screens, lapping sound; late afternoon starts of the story can run into the night |
+| never tested | a real phone, sound by ear, 48 h on the last version |
+| Town to come | planned and agreed (docs/CITY.md), **paused on purpose** |
 
 **Making a preview**: build with `--min` from a clean copy of the last commit, open it once without `?test`, then publish `index.html` and `app.js` together.
 
 **Next, in this order**
-1. Every part registered in `src/sim/parts.js` and `src/view/parts.js`; then remove `stub.js` and `debug.js`.
-2. Whole days in the simulation: 48 h with several seeds, nothing stuck, no errors, plausible figures.
-3. Look at everything: far, near, inside; upright 412x915 and sideways 915x412; day, dusk, night. Send weak parts back.
-4. Cost: triangles, draw calls, milliseconds a tick.
-5. Review by somebody who built none of it; fix; publish the page for the owner.
-6. Ask the owner about the open points in docs/DESIGN.md, and remind them of the shelf-carrying robots.
+1. What the owner reports from a real phone: speed, loading time, what disturbs.
+2. The open points above, most disturbing first; docs/REVIEW.md for what is not ticked.
+3. A first game as proof that jobs can be taken over (docs/GAMES.md), or the first street of the town (docs/CITY.md, T1): the owner decides.
+4. Remind the owner of the shelf-carrying robots.
 
 **Watch out for**
 - Night light on the quay: the masts moved behind the hatch covers (z = -60), the lanes under the cranes may be too dark.
