@@ -106,7 +106,7 @@ export const SEATS = [[], [], [], []], STANDS = [[], [], [], []], FURN = [[], []
   fu(0, 'rack', 41, .6, 5, .6); fu(0, 'rack', 43.4, 4, .6, 4); stand(0, 41, 1.8, N, 'boots', 'dry');
   // canteen: eleven tables of six, a counter to the kitchen
   for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) { if (c == 3 && r == 0) continue; const u = 3.6 + c * 5.4, w = 12.6 + r * 3.6; fu(1, 'table', u, w, 2.4, .9); for (let i = 0; i < 3; i++) { seat(1, u - .8 + i * .8, w - .85, S, 'table', 'canteen'); seat(1, u - .8 + i * .8, w + .85, N, 'table', 'canteen'); } }
-  fu(1, 'servery', 27.2, 16.6, 1, 7.4); for (let i = 0; i < 8; i++) stand(1, 26, 20 - i * .95, i ? N : E, 'queue', 'canteen'); for (const w of [14, 16.4, 18.8]) stand(1, 28.3, w, W, 'serve', 'canteen'); fu(1, 'till', 26.4, 11, .7, .9); seat(1, 27.5, 11, W, 'chair', 'canteen', 'till');
+  fu(1, 'servery', 27.2, 16.6, 1, 7.4); for (let i = 0; i < 8; i++) stand(1, 26, 20 - i * .95, i ? N : E, 'queue', 'canteen'); for (const w of [14, 16.4, 18.8]) stand(1, 28.3, w, W, 'serve', 'canteen'); fu(1, 'till', 26.4, 11, .7, .9); fu(1, 'salad', 20.6, 12.9, 2.8, 1.2); fu(1, 'trolley', 23.6, 20.9, .7, .7); seat(1, 27.5, 11, W, 'chair', 'canteen', 'till');
   fu(1, 'stove', 34.6, 16, 5, 1.2); stand(1, 33.4, 17.2, N, 'cook', 'kitchen'); stand(1, 36, 17.2, N, 'cook', 'kitchen'); stand(1, 34.6, 14.8, S, 'cook', 'kitchen'); fu(1, 'worktop', 37, 21.4, 12, .8); stand(1, 34, 20.3, S, 'chop', 'kitchen'); stand(1, 38.5, 20.3, S, 'wash', 'kitchen'); fu(1, 'fridge', 43.3, 14, .9, 5);
   for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) { fu(1, 'desk1', 3.6 + r * 2.8, 1.2 + i * 1.3, .6, 1); seat(1, 4.5 + r * 2.8, 1.2 + i * 1.3, W, 'chair', 'training'); } fu(1, 'board', .4, 3.2, .3, 3.6); stand(1, 1.6, 3.4, E, 'teach', 'training');
   for (const [u, t] of [[14.2, 0], [21.8, 1]]) { fu(1, 'sofa', u, 3, .9, 3); for (const d of [-1, 0, 1]) seat(1, u + (t ? -.05 : .05), 3 + d * .85, t ? W : E, 'sofa', 'quiet'); } fu(1, 'low', 18, 3, 1.4, .8);
@@ -141,3 +141,5 @@ export const SOLID = [
 ];
 // spare gear behind the quay, laid out round what stands there already
 export const STRIP = gearStrip(SOLID, QUAY_LINKS); for (const g of STRIP) SOLID.push(box(g.x, g.z, g.w / 2, g.d / 2));
+// furniture in the middle of the examination shed: what, x, z, width, depth
+export const EXAM_GEAR = [['packing', 328, -86.6, 3.4, 1.1], ['officer', 327.4, -79.4, 2.6, 2.4], ['sniff', 328.4, -74.6, 4.4, .6], ['steps', 325.2, -90.6, 1.1, 2]]; for (const [, x, z, w, d] of EXAM_GEAR) SOLID.push(box(x, z, w / 2, d / 2));

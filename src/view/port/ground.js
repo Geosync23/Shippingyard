@@ -22,7 +22,7 @@ function field(traffic) { const n = W * H, D = [0, 1, 2, 3].map(() => new Float3
   const px = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) px[i * 4 + k] = lim(Math.round(128 + D[k][i] / FAR * 127), 0, 255); const t = new THREE.DataTexture(px, W, H); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }
 const f1 = v => v.toFixed(1), GL = `uniform sampler2D tG;
 // d: distances to asphalt, concrete, grass, ballast in metres, negative inside
-void groundAt(vec2 p,inout vec3 c,inout float r){vec4 d=(texture2D(tG,(p-vec2(${f1(S.x0)},${f1(S.z0)}))/vec2(${f1(S.x1 - S.x0)},${f1(-S.z0)}))*255.-128.)*${(FAR / 127).toFixed(5)};
+uniform float uRain;void groundAt(vec2 p,inout vec3 c,inout float r){vec4 d=(texture2D(tG,(p-vec2(${f1(S.x0)},${f1(S.z0)}))/vec2(${f1(S.x1 - S.x0)},${f1(-S.z0)}))*255.-128.)*${(FAR / 127).toFixed(5)};
  float fw=max(fwidth(p.x),fwidth(p.y)),near=1.-smoothstep(.12,.6,fw),mid=1.-smoothstep(.5,2.2,fw),aa=max(.05,fw*.7);
  float big=vn(p*.035),med=vn(p*.31+7.),fine=vn(p*4.1);
  // concrete blocks laid in a herringbone; the tone changes per laid strip of 6 m
@@ -41,12 +41,14 @@ void groundAt(vec2 p,inout vec3 c,inout float r){vec4 d=(texture2D(tG,(p-vec2(${
  // dirt: oil under the lanes, dust
  float hard=(1.-kg)*(1.-kb);float oil=smoothstep(.70,.98,vn(p*.33+31.))*smoothstep(.1,.9,vn(p*1.9)*.6+vn(p*.9)*.4)*hard;c=mix(c,c*.55,oil*.6);r=mix(r,.42,oil*.7);c*=1.-.1*smoothstep(.55,.85,vn(p*vec2(.09,.5)+11.))*hard;
  // rain: darker and glossy, puddles in the hollows
- if(uWet>.01){float hol=vn(p*.16+5.)*.65+vn(p*.6)*.35;float pud=smoothstep(.60,.655,hol+.05*uWet)*hard*uWet;float w=uWet*(1.-kg*.8);c*=1.-.38*w;r=mix(r,.38,w*.8);c=mix(c,c*.5+vec3(.02,.025,.03),pud);r=mix(r,.035,pud);}
+ if(uWet>.01){float hol=vn(p*.16+5.)*.65+vn(p*.6)*.35;float pud=smoothstep(.60,.655,hol+.05*uWet)*hard*uWet;float w=uWet*(1.-kg*.8);c*=1.-.38*w;r=mix(r,.38,w*.8);c=mix(c,c*.5+vec3(.02,.025,.03),pud);r=mix(r,.035,pud);
+  if(uRain>.02&&fw<.05){for(int i=0;i<2;i++){vec2 g=p*(i==0?2.3:3.1)+float(i)*.5,k=floor(g);float s0=h21(k+float(i)*7.),t=fract(uTime*(.9+.4*s0)+s0*9.);vec2 o=fract(g)-.5-(vec2(h21(k+1.7),h21(k+4.1))-.5)*.4;float R0=length(o),w1=.035+fw*3.;float rg=(1.-smoothstep(0.,w1,abs(R0-t*.32)))*(1.-t)*step(s0,.25+uRain);c+=vec3(.13,.15,.18)*rg*(.35*w+pud);r=mix(r,.3,rg*pud*.5);}}}
  if(uSnow>.01){float sn=smoothstep(1.02-uSnow,1.25-uSnow,.35+vn(p*.12)*.5+vn(p*1.3)*.25)*(1.-.75*ka);c=mix(c,vec3(.86,.9,.96),sn);r=mix(r,.8,sn);}
 }`;
 const flat = (v, c, a, ix, rough) => { const g = new THREE.BufferGeometry(), n = v.length / 3, nn = new Int8Array(n * 3), b = new Float32Array(n * 4); for (let i = 0; i < n; i++) { nn[i * 3 + 1] = 127; b[i * 4] = rough; } g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3, true)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('pbr', new THREE.BufferAttribute(b, 4)); g.setAttribute('aTag', new THREE.Float32BufferAttribute(a, 1)); g.setIndex(ix); return g; };
+export const RAIN = { value: 0 };
 export function build(group, sim) {
-  const mt = makeOpaque({ key: 'portground', fdecl: GL, uniforms: { tG: { value: field(sim.traffic) } }, frag: 'groundAt(vWP.xz,diffuseColor.rgb,kR);' });
+  const mt = makeOpaque({ key: 'portground', fdecl: GL, uniforms: { uRain: RAIN, tG: { value: field(sim.traffic) } }, frag: 'groundAt(vWP.xz,diffuseColor.rgb,kR);' });
   const v = [], ix = [], quad = (x0, z0, x1, z1) => { const b = v.length / 3; v.push(x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z1); ix.push(b, b + 2, b + 1, b, b + 3, b + 2); }, cut = [S.x0, -250, -50, 150, S.basinX, S.x1];
   for (let i = 0; i < cut.length - 1; i++) for (const [a, b] of [[S.z0, -150], [-150, i == 4 ? S.basinZ : 0]]) quad(cut[i], a, cut[i + 1], b);
   const n = v.length / 3, q = new THREE.Mesh(flat(v, new Array(n * 3).fill(1), new Array(n).fill(0), ix, .85), mt); q.receiveShadow = true; q.matrixAutoUpdate = false; group.add(q); marks(group, sim); return q;

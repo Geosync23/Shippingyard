@@ -48,3 +48,7 @@ Day and night, 412x915, from 420 m to 1.6 m, from inside under the roof. Not loo
 - Negative numbers pasted into shader text (`p.z--200.`) broke every kit material: put them in brackets.
 - An empty site: world leaves a hole, so the hub stood in open water for a while.
 - Raised roll doors still threw shadows after the wall over them was cut away: no shadow for them.
+
+## Fading, cost (newest)
+- `LodField` no longer pops: fine pieces fade in over a third of a second in a fine dot pattern while the plain ones stay below. The port's gear uses the same.
+- Parcels outside the picture (five metres of margin for shadows) are not sent to the graphics card; the place of each trailer or cage is worked out once per picture, not once per parcel.

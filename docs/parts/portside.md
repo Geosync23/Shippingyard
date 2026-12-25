@@ -56,3 +56,10 @@ The shed and the workshop are furnished since 25 December (seen by day and night
 
 ## Mistakes worth remembering
 Long files sent in one command are lost when a message arrives first: one file at a time. A label's `px` times its width to height ratio must stay below the atlas size.
+
+## Desks, cuts, rain (newest)
+- `desks.js`: `personal(b, k, role, o)` puts one person's things on and round a workplace (lamp, photo, plant, headset, model crane, knitting, jacket on the chair). Same `k`, same things. Used in the control room, planning office, gate office, customs and at the hub's shift leads. `o.ok(x, z)` drops whatever would not stand on the desk.
+- Cut edges of walls are smoothed by multisampling (`alphaToCoverage`, `EDGE` in mats.js). Shadows use the hard cut `HARD`.
+- Customs and workshop open up to 170 and 190 m, because the camera stands further away on a narrow phone.
+- The middle of the examination shed is furnished from `EXAM_GEAR` in portplan.js; those boxes are obstacles for people too.
+- Puddles and the rings of the raindrops are part of the ground's shader (`RAIN`, `uWet`). Lawn trees: end of gear.js.
