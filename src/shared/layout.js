@@ -1,0 +1,86 @@
+// WHERE EVERYTHING IS. Plain data, no three.js: the simulation and the picture both read it.
+// Metres. +x east, +y up, +z south. The sea is south (z > 0), the land north (z < 0). The quay edge is z = 0.
+// Ground is y = 0 on the port side, the hub's floor is HUB.floor. Never write a coordinate down twice: import it from here.
+export const WATER = -3.2; // sea level below the quay deck
+export const QUAY = {
+  x0: -345, x1: 335, z: 0, //                 the container quay
+  railSea: -4, railLand: -34, //              crane rails
+  lanes: [-12, -17, -22, -27], //             truck lanes under the portals, all westbound. The last one is the passing lane
+  hatch: { z0: -54, z1: -38 }, //             backreach: hatch covers are laid down here
+};
+export const BERTHS = [ //                    ships lie with the bow to the west, starboard side to the quay. z of the centre line = beam / 2 + 1.4
+  { id: 'B1', x0: -335, x1: -95, big: true }, { id: 'B2', x0: -85, x1: 155, big: true }, { id: 'F1', x0: 175, x1: 325, big: false },
+];
+// ---- yard: 3 columns by 4 rows of blocks, each worked by its own rubber-tyred gantry (RTG)
+export const AISLES = [-340, -139, 62, 263]; // centre lines of the north-south roads
+export const YARD = {
+  rows: [-84, -124, -164, -204], //           z of the southern RTG wheel line of each row of blocks
+  slots: 14, slot: 12.9, //                   40 ft slots along x
+  across: 6, pitch: 2.85, //                  containers side by side
+  high: 4, lift: 5, //                        stacked four high, the spreader passes over the fifth
+  lane: -3.2, first: -8.0, north: -24.8, //   from the wheel line: truck lane, centre of the first row of boxes, northern wheel line
+  bypass: -30,
+};
+export const BLOCKS = []; // {id:'1A', col, row, x0, x1, zs (wheel line), laneZ, use}
+for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+  const x0 = AISLES[c] + 10.2, zs = YARD.rows[r];
+  // row 1 (by the water) is export, then imports, reefers in 3C, empties go to the depot
+  const use = r == 0 ? 'export' : r == 3 && c == 2 ? 'reefer' : r == 1 ? 'transship' : 'import';
+  BLOCKS.push({ id: `${r + 1}${'ABC'[c]}`, i: BLOCKS.length, col: c, row: r, x0, x1: x0 + YARD.slots * YARD.slot, zs, laneZ: zs + YARD.lane, use });
+}
+export const slotX = (b, bay) => b.x0 + (bay + .5) * YARD.slot;
+export const slotZ = (b, row) => b.zs + YARD.first - row * YARD.pitch;
+// ---- empties: stacked high at the west end, worked by empty handlers (they come from the east side)
+export const EMPTIES = { x0: -432, x1: -362, z0: -226, z1: -84 };
+// ---- rail: four tracks under two rail-mounted gantries. Trains come from the west
+export const RAIL = { legS: -239.8, legN: -280, lane: -243.2, tracks: [-250, -255, -260, -265], buffer: [-270, -273, -276], x0: -335, x1: 250, west: -900 };
+// ---- gate
+export const GATE = { inZ: -162.6, outZ: -122.6, lanesIn: [-9, -3, 3, 9], lanesOut: [-6, 0, 6], x0: 309, x1: 365, ocrX: 354, boothX: 326, rpmX: 318, outBoothX: 338, trouble: { x0: 296, x1: 384, z0: -215, z1: -180 } };
+export const CUSTOMS = { x0: 291, x1: 336, z0: -106, z1: -72 }; //        scanner hall and examination shed
+export const OPS = { x0: 338, x1: 382, z0: -52, z1: -30, floors: 4 }; //  control room on top, canteen and lockers below
+export const WORKSHOP = { x0: -432, x1: -362, z0: -70, z1: -30 }; //       cranes and trucks are repaired here
+export const PORTS_PARK = { x0: 342, x1: 398, z0: -104, z1: -62 }; //       staff cars and crew buses
+// ---- the parcel hub: long building, trailers and containers dock on the south face, vans on the north face
+export const HUB = { x0: 455, x1: 645, z0: -290, z1: -200, floor: 1.2, high: 13, doorsS: { x0: 468, pitch: 4.6, n: 36 }, doorsN: { x0: 480, pitch: 4.4, n: 34 }, yardS: { z0: -198, z1: -112 }, yardN: { z0: -342, z1: -292 } };
+export const HARBOUR_ROAD = 410; //           x of the public road, north to the town
+// ---- road network. Junctions are boxes (half sizes hx, hz). Roads run between them; lanes keep right.
+// road: {a, b, lanes: [offsets to the right of the travel direction a->b], back: [offsets for b->a], v: m/s, via: [[x,z]..], kind}
+export const JUNCTIONS = {}; export const ROADS = [];
+const J = (id, x, z, hx = 10, hz = 10) => JUNCTIONS[id] = { id, x, z, hx, hz };
+const R = (a, b, o = {}) => ROADS.push({ id: a + '>' + b, a, b, lanes: [2.6], back: [2.6], v: 8.5, kind: 'port', ...o });
+const ROWZ = [...YARD.rows.map(z => z + 1.4), RAIL.lane + 4.6]; // one road south of each block row (its north, westbound lane is the RTG lane, its south, eastbound lane is for driving), then the rail road
+export const YARD_ROADS = ROWZ;
+AISLES.forEach((x, i) => {
+  J('Q' + i, x, -19.5, 11, 13); ROWZ.forEach((z, k) => J(`Y${k}${i}`, x, z, 10, 9));
+  R('Q' + i, 'Y0' + i); for (let k = 0; k < 4; k++) R(`Y${k}${i}`, `Y${k + 1}${i}`);
+});
+for (let i = 0; i < 3; i++) {
+  ROWZ.forEach((z, k) => R(`Y${k}${i}`, `Y${k}${i + 1}`, { lanes: [4.6], back: [4.6], v: 7, kind: 'yard' }));
+  R('Q' + (i + 1), 'Q' + i, { lanes: QUAY.lanes.map(z => -19.5 - z), back: [], v: 6.5, kind: 'quay' }); // travelling west, right is north
+}
+// east end of the quay: the feeder berth's lanes
+J('Q4', 318, -19.5, 9, 13); R('Q4', 'Q3', { lanes: QUAY.lanes.map(z => -19.5 - z), back: [], v: 6.5, kind: 'quay' }); R('Y03', 'Q4', { back: [], lanes: [0], via: [[281, -80], [296, -62], [316, -52]] });
+// gate and public road
+const HR = HARBOUR_ROAD;
+J('G1', 372, GATE.inZ, 7, 12); J('G2', 302, GATE.inZ, 7, 12); J('G3', 302, GATE.outZ, 7, 9); J('G4', 372, GATE.outZ, 7, 9);
+J('H0', HR, -60); J('H1', HR, GATE.outZ, 9, 10); J('H2', HR, GATE.inZ, 9, 10); J('H3', HR, -330); J('H4', HR, -430);
+R('H2', 'G1', { back: [], lanes: [0] }); R('G1', 'G2', { back: [], lanes: GATE.lanesIn, v: 5, kind: 'gate' }); R('G2', 'Y23', { back: [], lanes: [0] });
+R('Y13', 'G3', { back: [], lanes: [0] }); R('G3', 'G4', { back: [], lanes: GATE.lanesOut, v: 5, kind: 'gate' }); R('G4', 'H1', { back: [], lanes: [0] });
+R('H0', 'H1', { v: 12, kind: 'public' }); R('H1', 'H2', { v: 12, kind: 'public' }); R('H2', 'H3', { v: 13, kind: 'public' }); R('H3', 'H4', { v: 13, kind: 'public' });
+J('TOWN', HR, -640, 2, 2); J('MWAY', 1000, -470, 2, 2); J('COAST', 1000, -62, 2, 2); // PORTALS: traffic appears and leaves here
+R('H4', 'TOWN', { v: 14, kind: 'public' }); R('H4', 'MWAY', { v: 17, kind: 'public', via: [[620, -432], [820, -445]] }); R('H0', 'COAST', { v: 12, kind: 'public', via: [[600, -62]] });
+export const PORTALS = ['TOWN', 'MWAY', 'COAST'];
+// hub, trailer side: in from H2, east along the trailer park, back west along the dock apron
+J('S0', 451, GATE.inZ, 9, 9); J('S1', 451, -122, 9, 8); J('S2', 690, -122, 9, 8); J('S3', 690, -176, 9, 8);
+R('H2', 'S0', { kind: 'hub', v: 7 }); R('S0', 'S1', { kind: 'hub', back: [], lanes: [0], v: 6 }); R('S1', 'S2', { kind: 'hub', back: [], lanes: [0], v: 7 }); R('S2', 'S3', { kind: 'hub', back: [], lanes: [0], v: 6 });
+R('S3', 'S0', { kind: 'hub', back: [], lanes: [0], v: 6, via: [[660, -176], [484, -176], [466, -166]] });
+// hub, van side
+J('N0', 450, -330, 8, 8); J('N1', 672, -330, 8, 8); J('N2', 672, -308, 8, 7);
+R('H3', 'N0', { kind: 'hub', v: 7 }); R('N0', 'N1', { kind: 'hub', back: [], lanes: [0], v: 7 }); R('N1', 'N2', { kind: 'hub', back: [], lanes: [0], v: 5 }); R('N2', 'N0', { kind: 'hub', back: [], lanes: [0], v: 5, via: [[650, -308], [470, -308], [464, -320]] });
+// ---- light masts: 30 m high, their pools of light are drawn in the shader (kit.js) from the same grid
+export const MASTS = { xs: [-348, -270, -205, -131, -70, -5, 70, 130, 195, 271], zs: [-36.5, -74, -115, -155, -195, -235], h: 30 };
+// ---- water: ships come in from the south west through the gap in the breakwater, swing in the basin and are pushed alongside
+export const SEA = { fairway: [[-1900, 2300], [-1200, 1650], [-620, 1080], [-330, 760], [-150, 520]], basin: { x: -60, z: 260, r: 190 }, gap: { x: -330, z: 760, w: 210 } };
+export const BASIN2 = { x0: 345, x1: 470, z: -22 }; // tugs, pilot boat, launches. East of it: fishing harbour, marina, cruise quay
+export const CRUISE = { x0: 640, x1: 930, z: 0 };
+export const BOUNDS = { x0: -2600, x1: 2600, z0: -2200, z1: 3000 };

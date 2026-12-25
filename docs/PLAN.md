@@ -1,0 +1,25 @@
+# Plan
+Status: [ ] open · [~] in work · [x] done and looked at
+
+## Phase 1: port and hub (now)
+| Helper | Owns | Builds |
+|---|---|---|
+| lead | `layout.js`, `shipplans.js`, `core.js`, `engine.js`, `kit.js`, `render.js`, docs | contracts, looking at everything, publishing |
+| terminal | `src/sim/terminal/*`, `src/sim/boxes.js` | [ ] ship calls, stowage, quay cranes, tractors, yard planning, yard cranes, empties, reefers, performance figures |
+| landside | `src/sim/traffic.js`, `src/sim/landside/*` | [ ] smooth traffic, gate, road trucks, customs, trains and rail gantry, public traffic |
+| harbour | `src/sim/harbour/*`, `src/view/{water,ships,boats}.js` | [ ] pilots, tugs, mooring, other boats; the water; ship and boat models |
+| cranes | `src/view/{cranes,boxes}.js` | [ ] all cranes and containers, close up and by the thousand |
+| vehicles | `src/view/{vehicles,trains}.js` | [ ] tractors, trucks, vans, handlers, forklifts, cars, trains |
+| crew | `src/sim/{people,nav}.js`, `src/sim/crew/*`, `src/people.js`, `src/people/*` | [ ] shifts, gangs, breaks; work clothes and work movements |
+| portside | `src/view/port/*` | [ ] quay, paving, markings, gate, control building with inside, workshop, customs, masts |
+| world | `src/view/world/*` | [ ] town edge, hills, breakwater, lighthouse, marina, cruise quay, roads, plants, birds, weather |
+| hubsim | `src/shared/hubplan.js`, `src/sim/hub/*` | [ ] receiving, belts, sorter, small sort, vans, trailers, shifts |
+| hubview | `src/view/hub/*` | [ ] building, roof, inside, machines, parcels |
+| goods | `src/goods/*`, `src/story/*` | [ ] catalogue of goods, packaging, models; the story of the package |
+| ui | `src/main.js`, `index.html`, `src/ui/*`, `src/sound.js` | [ ] interface, cards, control-room screens, film, sound |
+
+## Phase 2: hard looks
+[ ] whole days without anything stuck · [ ] every view upright and sideways · [ ] cost on a phone · [ ] independent review · [ ] page published
+
+## Phase 3: the town
+See docs/CITY.md.

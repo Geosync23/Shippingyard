@@ -1,0 +1,10 @@
+// STAND-IN until the real parts exist: a full ship at the berth, a filled yard, some tractors and people on the move. Remove when terminal, gate and hub are in.
+import { BLOCKS, YARD, slotX, slotZ, BERTHS } from '../shared/layout.js'; import { SHIPS, cellPos } from '../shared/shipplans.js';
+export function stub(sim) { const { core, boxes, traffic: T, people } = sim, R = core.rng;
+  return { start() {
+    ['ocean', 'panamax', 'feeder'].forEach((k, n) => { const p = SHIPS[k], b = BERTHS[n], s = { slot: n, kind: k, plan: p, x: (b.x0 + b.x1) / 2, y: -3.2, z: p.beam / 2 + 1.4, ry: Math.PI }; s.px = s.x; s.py = s.y; s.pz = s.z; s.pry = s.ry; sim.ships[n] = s; const q = {}; for (const b of p.bays) for (let r = 0; r < b.rows; r++) for (let t = 0; t < b.high - (R.chance(.2) ? 1 : 0); t++) { cellPos(p, b.i, r, t, q); boxes.set(boxes.make({ type: 'dry', line: R.int(12), flow: 'import' }), { k: 'ship' }, q.x, q.y, q.z, 0, n); } });
+    for (const b of BLOCKS) for (let i = 0; i < YARD.slots; i++) for (let r = 0; r < YARD.across; r++) { const h = R.int(5); for (let t = 0; t < h; t++) boxes.set(boxes.make({ type: 'dry', line: R.int(12), flow: b.use }), { k: 'yard', block: b.i, bay: i, row: r, tier: t }, slotX(b, i), t * 2.6, slotZ(b, r)); }
+    const lanes = [...T.lanes.values()].filter(l => (l.kind == 'yard' || l.kind == 'quay') && l.len > 60), at = () => { const L = R.pick(lanes); return { lane: L, s: 20 + R.next() * (L.len - 22) }; };
+    for (let i = 0; i < 30; i++) core.run((function* () { const v = T.make({ kind: 'tractor', trailer: true }), p = at(); yield () => T.room(p, 24); T.enter(v, p); for (; ;) { yield* T.drive(v, at()); yield 8; } })(), 'stub tractor');
+    const roles = ['lasher', 'checker', 'foreman', 'mechanic', 'driver']; for (let i = 0; i < 40; i++) core.run((function* () { const p = people.make({ role: roles[i % 5], x: R.range(-300, 300), z: R.range(-9, -5) }); for (; ;) { yield* people.walk(p, R.range(-330, 330), R.range(-9, -5)); yield 5 + R.int(20); } })(), 'stub walker');
+  } }; }
