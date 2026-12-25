@@ -78,7 +78,7 @@ void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;ve
  // hills behind the port, seen to the north
  {float n=smoothstep(.05,.5,-Rs.z)*(1.-smoothstep(900.,1300.,vP.y));float hz=Rs.x/max(.05,-Rs.z);float hh=.11+.014*sin(hz*7.)+.009*sin(hz*17.+1.);float k=n*(1.-smoothstep(hh-.05,hh+.07,Rs.y));rf=mix(rf,vec3(.045,.085,.032)*(day*.75+hor*.6),k*.62);cover=k*.4;}
  // quay wall, then the lamps behind it
- if(Rs.z<-.01&&vP.y>0.){float tq=vP.y/-Rs.z;vec3 h=vec3(vP.x,0.,vP.y)+Rs*tq;float w=.5+tq*spread*.5;float k=(1.-smoothstep(3.2-w,3.2+w,h.y))*smoothstep(-600.,-540.,h.x)*(1.-smoothstep(915.,950.,h.x));rf=mix(rf,vec3(.19,.18,.16)*(day*.42+hor*.55),k*.85);cover=max(cover,k*.8);
+ float wz=vP.x>345.&&vP.x<632.?-22.:0.;if(Rs.z<-.01&&vP.y>wz){float tq=(vP.y-wz)/-Rs.z;vec3 h=vec3(vP.x,0.,vP.y)+Rs*tq;float w=.5+tq*spread*.5;float k=(1.-smoothstep(3.2-w,3.2+w,h.y))*smoothstep(-600.,-540.,h.x)*(1.-smoothstep(915.,950.,h.x));rf=mix(rf,vec3(.19,.18,.16)*(day*.42+hor*.55),k*.85);cover=max(cover,k*.8);
   if(uNight>.02){float tm=(vP.y+60.)/-Rs.z;vec3 m=vec3(vP.x,0.,vP.y)+Rs*tm;float ws=1.+tm*spread*.05;if(m.x<360.){float dm=1e5;for(int i=0;i<${MASTS.xs.length};i++)dm=min(dm,abs(m.x-MX[i]));dm/=ws;float g=exp(-dm*dm*.016)*exp(-pow((m.y-33.)/13.,2.))*2.6/ws+exp(-dm*.05)*exp(-m.y*.09)*.22;rf+=uGlow*g*uNight*(1.-smoothstep(330.,360.,m.x));}else if(m.x<960.){float cx=floor(m.x/11.),on=hsh(vec2(cx,3.));float xx=abs(fract(m.x/11.)-.5);float g=step(.35,on)*exp(-xx*xx*40.)*exp(-pow((m.y-6.-on*7.)/5.,2.))*1.5*smoothstep(360.,380.,m.x);rf+=mix(uGlow,vec3(1.,.55,.25),on)*g*uNight;}}}
  // hulls with what is on deck
  float hull=99.;for(int i=0;i<${NH};i++){if(i>=uNH)break;vec4 A=uHullA[i],B=uHullB[i];vec2 d=vP-A.xy;float dd=dot(d,d);if(dd>250000.)continue;vec2 q=vec2(d.x*A.z-d.y*A.w,d.x*A.w+d.y*A.z);float u=clamp((q.x-B.x*.36)/(B.x*.64),0.,1.),ua=clamp((-q.x-B.x*.62)/(B.x*.38),0.,1.),b=B.y*(1.-pow(u,1.75))*(1.-.52*ua*ua);vec2 e=vec2(abs(q.x)-B.x,abs(q.y)-b);hull=min(hull,length(max(e,0.))+min(max(e.x,e.y),0.));
@@ -122,7 +122,7 @@ void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;ve
 #else
  vec4 fo2=textureGrad(tRip,vP/23.-vec2(.005,.003)*t,fx/23.,fy/23.);float bub=fo.a*.65+fo2.a*.5,fb=fo2.b;
 #endif
- float lap=.5+.5*sin(t*.9+vP.x*.06+vP.y*.05+fb*5.);float e1=1.-smoothstep(.2,2.2+2.6*lap*(1.-smoothstep(4.,12.,dp))+1.2*fb,bd.x);float e2=(1.-smoothstep(-.5,.35+.35*lap,hull))*.42;float flat_=1.-smoothstep(.06,.13,dp/max(bd.x,1.));float ln=pow(.5+.5*sin(bd.x*.40+t*.7+r1.b*5.),12.);float surf=ln*flat_*smoothstep(1.,3.,bd.x)*(1.-smoothstep(12.,34.,bd.x))*(.75+.5*gust);float edge=max(max(e1,e2),surf);float foam=smoothstep(1.05-edge*1.05,1.45-edge*.85,bub+edge*.55);
+ float lap=.5+.5*sin(t*.9+vP.x*.06+vP.y*.05+fb*5.);float e1=1.-smoothstep(.2,2.2+2.6*lap*(1.-smoothstep(4.,12.,dp))+1.2*fb,bd.x);float e2=(1.-smoothstep(-.5,.35+.35*lap,hull))*.42;float flat_=1.-smoothstep(.06,.13,dp/max(bd.x,1.));float ln=pow(.5+.5*sin(bd.x*.40+t*.7+r1.b*5.),12.);float surf=ln*flat_*smoothstep(1.,3.,bd.x)*(1.-smoothstep(12.,34.,bd.x))*(.75+.5*gust);float edge=max(max(e1,e2),surf)*smoothstep(-4.,-1.,bd.x);float foam=smoothstep(1.05-edge*1.05,1.45-edge*.85,bub+edge*.55);
  foam=max(foam,cap*smoothstep(.45,.75,bub)*.8);foam*=1.-smoothstep(900.,2200.,dist);
  vec3 fl=(amb*1.1+sunC*sunUp*(.35+.65*sh))*.80;fl=mix(fl,vec3(dot(fl,vec3(.333)))*vec3(.42,.43,.44),uNight);c=mix(c,fl,foam*(.85-.35*uNight));}
  c*=1.-.35*(1.-smoothstep(-1.,5.,hull)); // dark under the side of a ship
