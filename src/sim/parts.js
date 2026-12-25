@@ -7,6 +7,7 @@ import { goods } from '../goods/index.js';
 import { gate, customs, rail, road } from './landside/index.js';
 import { hub } from './hub/index.js';
 import { story } from '../story/sim.js';
+import { town } from './town/index.js';
 import { promenade } from './promenade.js';
 export const parts = [
   ['goods', goods], // what is in every box and parcel
@@ -20,5 +21,6 @@ export const parts = [
   ['road', road], // public traffic, buses, drays to the hub
   ['hub', hub], // Magpie Parcels: parcels, belts, vans, trailers, shifts
   ['story', story], // follows one package from the ship to the van
+  ['town', town], // Main Street: residents, shops, homes (src/sim/town)
   ['promenade', promenade], // townspeople along the waterfront
 ];
