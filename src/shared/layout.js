@@ -68,12 +68,12 @@ const HR = HARBOUR_ROAD;
 J('G1', 372, GATE.inZ, 7, 12); J('G2', 302, GATE.inZ, 7, 12); J('G3', 302, GATE.outZ, 7, 9); J('G4', 372, GATE.outZ, 7, 9);
 J('H0', HR, -60); J('H1', HR, GATE.outZ, 9, 10); J('H2', HR, GATE.inZ, 9, 10); J('H3', HR, -330); J('H4', HR, -430);
 R('H2', 'G1', { back: [], lanes: [0] }); R('G1', 'G2', { back: [], lanes: GATE.lanesIn, v: 5, kind: 'gate' }); R('G2', 'Y23', { back: [], lanes: [0] });
-R('Y13', 'G3', { back: [], lanes: [0] }); R('G3', 'G4', { back: [], lanes: GATE.lanesOut, v: 5, kind: 'gate' }); R('G4', 'H1', { back: [], lanes: [0] });
+R('Y13', 'G3', { back: [], lanes: [0] }); R('G3', 'G4', { back: [], lanes: GATE.lanesOut, v: 5, kind: 'gate' }); R('G4', 'H1', { back: [], lanes: [0, 4.4] });
 R('G3', 'C0', { back: [], lanes: [-3], v: 3, kind: 'customs' });
 // trouble parking: from the gate north, three pull-through stands side by side (z -207, -200, -193), back to the head of the in-lanes
 J('T0', 301, -198, 13, 14); J('T1', 374, -198, 10, 14); R('G2', 'T0', { back: [], lanes: [-4], v: 4, kind: 'gate' }); R('T0', 'T1', { back: [], lanes: [-9, -2, 5], v: 4, kind: 'gate' }); R('T1', 'G1', { back: [], lanes: [2], v: 4, kind: 'gate' });
 J('P0', HR, -95.5, 8, 7); J('P2', 345, -83, 4, 8); // staff car park: a one-way loop (in at P0, z -95.5, out along z -70.5 to H0) with four rows of bays
-R('H0', 'P0', { v: 12, kind: 'public' }); R('P0', 'H1', { v: 12, kind: 'public' }); R('P0', 'P2', { back: [], lanes: [0], v: 4, kind: 'park', via: [[349, -95.5]] }); R('P2', 'H0', { back: [], lanes: [0], v: 4, kind: 'park', via: [[349, -70.5], [388, -70.5]] }); R('H1', 'H2', { v: 12, kind: 'public' }); R('H2', 'H3', { v: 13, kind: 'public' }); R('H3', 'H4', { v: 13, kind: 'public' });
+R('H0', 'P0', { v: 12, kind: 'public' }); R('P0', 'H1', { v: 12, kind: 'public' }); R('P0', 'P2', { back: [], lanes: [0], v: 4, kind: 'park', via: [[349, -95.5]] }); R('P2', 'H0', { back: [], lanes: [0], v: 4, kind: 'park', via: [[349, -70.5], [396, -70.5]] }); R('H1', 'H2', { v: 12, kind: 'public' }); R('H2', 'H3', { v: 13, kind: 'public' }); R('H3', 'H4', { v: 13, kind: 'public' });
 J('TOWN', HR, -640, 2, 2); J('MWAY', 1000, -470, 2, 2); J('COAST', 1000, -62, 2, 2); // PORTALS: traffic appears and leaves here
 R('H4', 'TOWN', { v: 14, kind: 'public' }); R('H4', 'MWAY', { v: 17, kind: 'public', via: [[620, -432], [820, -445]] }); R('H0', 'COAST', { v: 12, kind: 'public', via: [[600, -62]] });
 // staff car park bays: nose at x, zn, pointing to dir (-1 north, 1 south); aisle = z of the lane that serves it. Bus stops: lay-bys at the kerb side of the lane
