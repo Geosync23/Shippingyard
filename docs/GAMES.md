@@ -71,6 +71,11 @@ Run it with skill .9 (wins), .4 (gets through, not three stars), `none` (loses o
 | Nobody can read this | think | `src/play/hub/label.js` | five levels; job `hub.code`; a wrong answer really sends the parcel to a stranger |
 | Stop by stop | hands | `src/play/hub/van.js` | four levels; job `hub.shelve`; 05:00 to 06:55; the parcels stand in the real van where the player put them |
 | Nothing moves | hands | `src/play/hub/jam.js` | four levels; job `hub.jam`; while it waits for a jam the belts jam more often; what breaks goes to the repacking bench |
+| The morning queue | people | `src/play/town/barista.js` | four levels; notes on all five in `docs/parts/games-town.md` |
+| Eggs last | people | `src/play/town/till.js` | four levels; job `shop.till`, real customers |
+| Oldest in front | think | `src/play/town/shelf.js` | four levels |
+| Before dawn | hands | `src/play/town/baker.js` | four levels |
+| A week at the market | run | `src/play/town/week.js` | three levels |
 
 ## Ideas
 Pilot · yard crane · belt sorter · courier · berth planner · night at the hub before Christmas · one box and everybody who touched it · the box without papers · the last ship of an old captain · detective with the history of a box · something in container 14.
