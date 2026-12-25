@@ -42,6 +42,7 @@ Share of a tick (10:00 to 10:42): `people.js` 9 % for everybody including hub an
 ## Mistakes worth remembering
 - A person who stands still on a road keeps his entry in `traffic.blockers` and closes the road: `offRoad` at the end of every walk, on boarding, riding, dropping.
 - A person between two trucks and a truck that waits for the person: both waited for hours. Now: 14 s without getting on by 3 m = back off the road and find the way again (`retreat`, `refuge`; counted as `backs`). Test: `tools/crew/squeeze.mjs`.
+- A short walk on the spot sets a helper name in `p.grid` ('back', 'bus', 'crane'). Broken off half way the name stayed and the next walk found no way: `walk` now takes such a person as standing outdoors, and `retreat` cleans up after itself.
 - Two tasks that move the same person look like warping: cancel the first (`task.cancel()`), `lend` only somebody who stands.
 - Between two standing vehicles nobody could move, because every step was "too near": whoever is near already may slide along, only not deeper in.
 - Parking: a car that has to merge while it stands in the lane waits for the car behind, which waits for it. It joins at once now.
