@@ -24,8 +24,9 @@ export class Hook {
     // the pendulum: the trolley pulls, a shorter rope swings faster, wind leans on light boxes
     const push = this.push, rope = (TOP - y - L) / dt; if (!this.rest) { this.vs += (-G / L * this.s - 2 * rope / L * this.vs * .5 - this.a - .1 * this.vs + push) * dt; } else this.vs = 0;
     // flippers and cones: the last metre above the right place they pull the load in
-    if (g && gap < 1.1 && g.aim == null && Math.abs(over) < 2 && Math.abs(this.floor() - g.top) < .05) g.aim = over; if (g && (gap > 1.25 || Math.abs(over) > 2)) g.aim = null;
-    if (g && gap < 1.1 && Math.abs(over) < g.tol * 1.25) { const k = (1 - gap / 1.1) * (g.guide ?? 1); this.vs += (-over * 26 * k - (this.vs + this.vz) * 5 * k) * dt; }
+    const mouth = g ? this.bottom - (g.mouth ?? g.top ?? 0) : 9; // in the hold the guides begin at the top of the shaft
+    if (g && (mouth > .85 || Math.abs(over) > g.tol * 1.5 || g.aim == null)) g.aim = over; // how well it was aimed, before the guides help
+    if (g && mouth < 1.1 && Math.abs(over) < g.tol * 1.25) { const k = cl(1 - mouth / 1.1, 0, 1) * (g.guide ?? 1); this.vs += (-over * 26 * k - (this.vs + this.vz) * 5 * k) * dt; }
     this.s += this.vs * dt; this.y = y; this.collide(y0, dt);
     this.still = Math.abs(this.vs + this.vz) < .5 && this.swing < .45 && Math.abs(this.vy) < .35 ? this.still + dt : 0; }
   // the highest thing right below the load
@@ -53,4 +54,5 @@ export class Driver {
       else if (g.hold && !g.held || !fine && !this.sure) h = cl((hover - y) * .8, -1, 1); // above it: calm down first
       else { this.sure = true; const gap = y - g.y; h = -cl(S > .45 ? .13 + gap * .16 : .4 + gap * .2, 0, 1); if (Math.abs(at) > g.tol * 1.3) this.sure = false; } if (g != this.lastG) { this.lastG = g; this.sure = false; }
       if (k.rest && Math.abs(at) > g.tol && !g.done) { h = .7; this.sure = false; } }
+    else h = y < 17 ? .8 : 0; // nothing to do yet: up and out of the way
     const r = 4 + 5 * S; this.u += cl(u - this.u, -r * dt, r * dt); this.h += cl(h - this.h, -r * dt, r * dt); k.u = this.u; k.h = this.h; } }
