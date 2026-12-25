@@ -37,9 +37,9 @@ Real terminal: no jumps; box and spreader within centimetres in height. Seen: li
 
 ## Open, in this order
 1. Yard cranes pull boxes up to 4.2 m sideways (`c.ox`, terminal has been told): ropes hang at a slant.
-2. Ships that roll and pitch: drawn, never seen moving. Run `fit.mjs` again when harbour switches it on.
-3. A hatch cover in the spreader, holds with covers off: not seen, the covers have no picture yet.
-4. Cartons behind open doors (`doors`, `fill`), wagons, road trucks close up: not looked at.
+2. Done: boxes on ships under way, covers in the spreader and on the quay, open holds, wagons.
+3. Quay crane Q3 carried a box 2.6 m out of line in x (`fit.mjs`, terminal has been told).
+4. Cartons behind open doors (`doors`, `fill`), road trucks close up: not looked at.
 5. Snow, rain, 412x915, cost of everything with interiors. Never run on a real phone.
 6. Plain: rail gantry, power house and foot of the mobile crane, electrical room on the sill of the quay cranes.
 7. Low boxes on ships stand 13 cm apart in height; twistlocks would fill the gap.

@@ -20,7 +20,7 @@ const N = Math.PI / 2;
 export const HOMES = {
   tug1: [376.8, 40, N], tug2: [393.2, 40, N], tug3: [376.8, 4, N], pilot: [408.4, -13.4, N], patrol: [417.4, -12.2, N], launch: [424.8, 34, N], bunker: [439.4, 28, N],
   fish1: [502, -18.4, Math.PI], fish2: [524, -18.4, Math.PI], fish3: [546, -18.4, Math.PI], fish4: [568, -18.4, Math.PI], fish5: [590, -18.4, Math.PI],
-  ferry: [965.6, 22, N], tanker: [-527, 70.6, Math.PI], cruise: [(CRUISE.x0 + CRUISE.x1) / 2, 16.2, 0],
+  ferry: [965.6, 22, N], tanker: [-527, 70.6, Math.PI], coaster: [-484, 6.9, Math.PI], cruise: [(CRUISE.x0 + CRUISE.x1) / 2, 16.2, 0],
 };
 export const MARINA = WM; //  world draws pontoons and lying yachts; the sailing ones come from its mouth
 export const MARINA_MOUTH = [1165, 92];

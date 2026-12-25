@@ -43,9 +43,9 @@ const float MX[${MASTS.xs.length}]=float[${MASTS.xs.length}](${MASTS.xs.map(v =>
 vec3 skyAt(vec3 d){float h=max(d.y,0.);vec3 c=mix(hor,top,pow(1.-exp(-h*3.6),.9));float s=max(dot(d,sunD),0.);return c+sunC*(pow(s,6.)*.12+pow(s,60.)*.2)*(1.-cloud*.8);}
 void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;float px=dist*.0011/max(.12,V.y);vec2 bd=bedAt(vP);float shoal=wsm(.2,4.5,bd.y);
  vec3 sl=waveSlope(vP,shoal,px);sl.xy*=.35+1.3*texture2D(tRip,vP/260.+vec2(.003,-.002)*uWT).b;float t=uWT;float rough=.5+.5*swellAt(vP);float w=clamp(uWind/8.,.25,1.3);
- vec4 r1=mix(texture2D(tRip,vP/37.+vec2(.011,.007)*t),texture2D(tRip,vec2(vP.x*.8+vP.y*.6,vP.y*.8-vP.x*.6)/171.+vec2(.004,.003)*t),smoothstep(250.,900.,dist)*.75),r2=texture2D(tRip,vec2(vP.y,-vP.x)/13.7+vec2(-.019,.023)*t),r3=texture2D(tRip,vec2(vP.x+vP.y,vP.y-vP.x)/5.1+vec2(.04,-.03)*t);
+ vec4 r1=mix(texture2D(tRip,vP/37.+vec2(.011,.007)*t),texture2D(tRip,vec2(vP.x*.8+vP.y*.6,vP.y*.8-vP.x*.6)/171.+vec2(.004,.003)*t),smoothstep(250.,900.,dist)*.75),r2=texture2D(tRip,vec2(vP.y,-vP.x)/13.7+vec2(-.019,.023)*t),r3=texture2D(tRip,vec2(vP.x+vP.y,vP.y-vP.x)/5.1+vec2(.04,-.03)*t,-.7);vec4 r4=texture2D(tRip,vec2(vP.x*.9-vP.y*.44,vP.y*.9+vP.x*.44)/2.3+vec2(-.07,.05)*t,-.7);
  float gust=smoothstep(.25,.75,texture2D(tRip,vP/520.+vec2(.0021,.0013)*t).b);float ra=w*(.55+.9*gust);
- vec2 rip=((r1.rg-.5)*.30+(r2.rg-.5)*.26+(r3.rg-.5)*.18*(1.-smoothstep(120.,420.,dist)))*ra;if(uRain>.02){vec4 q=texture2D(tRip,vP/1.7+vec2(.3,.21)*t);rip+=(q.rg-.5)*.35*uRain*(1.-smoothstep(40.,160.,dist));}
+ vec2 rip=((r1.rg-.5)*.30+(r2.rg-.5)*.26+(r3.rg-.5)*.22*(1.-smoothstep(120.,420.,dist))+(r4.rg-.5)*.24*(1.-smoothstep(12.,70.,dist)))*ra;if(uRain>.02){vec4 q=texture2D(tRip,vP/1.7+vec2(.3,.21)*t);rip+=(q.rg-.5)*.35*uRain*(1.-smoothstep(40.,160.,dist));}
  vec2 s=sl.xy+rip;vec3 N=normalize(vec3(-s.x,1.,-s.y));float nv=max(dot(N,V),.02);float F=.02+.98*pow(1.-nv,5.);F*=1.-.35*smoothstep(200.,1500.,dist);
  vec3 R=reflect(-V,N);R.y=abs(R.y)+.015;R=normalize(R);
  // hulls: foam along the side, and the mirror image of ship and boxes
@@ -65,7 +65,10 @@ void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;fl
  rf=mix(rf,mir,hit*(1.-smoothstep(260.,700.,best))*.92);
  c=mix(c,rf,F);
  // sun on the ripples: broad glow far away, single sparks near by
- vec3 Hv=normalize(V+sunD);vec3 Ng=normalize(vec3(-s.x*1.5,1.,-s.y*1.5));float nh=max(dot(Ng,Hv),0.);float far=smoothstep(60.,900.,dist);float gl=pow(nh,mix(900.,170.,far))*mix(7.,1.5,far);float spark=smoothstep(.78,.98,r3.b*.5+r2.b*.55)*(1.-far);gl+=pow(nh,120.)*spark*2.2;c+=sunC*gl*sh*(1.-hit)*(1.-cloud*.75)*mix(1.,1.7,uNight);
+ vec3 Hv=normalize(V+sunD);vec3 Ng=normalize(vec3(-s.x*1.5,1.,-s.y*1.5));float nh=max(dot(Ng,Hv),0.);float gl=pow(nh,900.)*3.5*(1.-smoothstep(60.,500.,dist));
+ // glitter: how much of the water leans the right way (envelope), cut into dashes whose size stays the same on the screen, so that the path sparkles up to the horizon
+ {vec2 need=Hv.xz/max(Hv.y,.08),dm=need+sl.xy;float sg=.085+.05*w;float env=exp(-dot(dm,dm)/(2.*sg*sg));float az=atan(toC.z,toC.x);vec2 q=vec2(az*7.002817,log(dist)*3.4);float a=textureLod(tRip,q+vec2(.03,.21)*t+rip*.6,0.).b,b=textureLod(tRip,q*vec2(2.,1.9)+vec2(-.05,.33)*t+rip*.8,0.).b,c2=textureLod(tRip,q*vec2(.25,.31)+vec2(.01,.05)*t,0.).b;float sp=smoothstep(.56,.74,a*.55+b*.45+(c2-.5)*.22);gl+=env*(.10+sp*4.6);}
+c+=sunC*gl*sh*(1.-hit)*(1.-cloud*.75)*mix(1.,1.7,uNight);
  // foam: at the edge of the land, along hulls, on crests out at sea
  vec4 fo=texture2D(tRip,vP/9.+vec2(.004,-.006)*t+rip*.3);vec4 fo2=texture2D(tRip,vP/23.-vec2(.005,.003)*t);float bub=fo.a*.65+fo2.a*.5;
  float lap=.5+.5*sin(t*.9+vP.x*.06+vP.y*.05+fo2.b*5.);float e1=1.-smoothstep(.2,2.2+2.6*lap*(1.-smoothstep(4.,12.,dp))+1.2*fo2.b,bd.x);float e2=(1.-smoothstep(-.5,.35+.35*lap,hull))*.42;float flat_=1.-smoothstep(.06,.13,dp/max(bd.x,1.));float ln=pow(.5+.5*sin(bd.x*.40+t*.7+r1.b*5.),12.);float surf=ln*flat_*smoothstep(1.,3.,bd.x)*(1.-smoothstep(12.,34.,bd.x))*(.75+.5*gust);float edge=max(max(e1,e2),surf);float foam=smoothstep(1.05-edge*1.05,1.45-edge*.85,bub+edge*.55);
