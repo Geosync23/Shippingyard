@@ -42,9 +42,9 @@ All plain data, runs in node. Sizes in cm (width, height, depth), weight in kg, 
 - **From box to parcel**: when the hub makes a parcel out of a container: `p.unit = u.no[0]`, `p.from = u.hist` (keep the reference, so that the journey survives the box) and `core.emit('parcel.born', p)`.
 
 ## hubview (`src/view/hub/*`): `E.view.hub`
-**Working now: `cut`, `force`, the light. Planned, not there yet: `pick`, `pos`, `opened`, `facts`, `places`, screens.** Draws the parcel hub from `src/shared/hubplan.js` and `sim.hub`. Sets `E.has.hub`. Ground of the site: x 424..706, z -350..-106 (y 0).
+Draws the parcel hub from `src/shared/hubplan.js` and `sim.hub`. Sets `E.has.hub`. Ground of the site: x 424..706, z -350..-106 (y 0).
 - `cut` 0..1 roof off (also written to `U.uCut.value.x`): follows the camera by itself; `force = 0 | 1 | null` overrides it for games, film and ui.
-- `pick(ray)`: `{kind: 'parcel', id}` (index in `sim.hub.parcels`), `{kind: 'machine', id, title, text}` (`'sorter'`, `'belt:<id>'`, `'chute:<k>'`, `'door:S12'`, `'tunnel:<k>'`, `'room:<id>'` ..), `{kind: 'building', id: 'hub'}` with the roof on. `pos(sel)` for all of them; `opened(sel, on)` takes the roof off.
+- `pick(ray)`: `{kind: 'parcel', id}` (index in `sim.hub.parcels`), `{kind: 'machine', id, title, text}` (ids: `sorter`, `small`, `belt:<line>`, `out:<id>`, `tunnel:<id>`, `door:S12`, `room:<id>`, `bag:<n>`, `gear:<n>`, `thing:<n>`), `{kind: 'building', id: 'hub'}` with the roof on. `pos(sel)` for all of them; `opened(sel, on)` takes the roof off.
 - `facts(sel) -> {title, sub, rows: [[label, value]]}` for cards.
 - Light on the hub site: `GLSL_HUB` in `src/shared/hublights.js` gives `vec3 hubLight(worldPos, normal, night)`: add `diffuse * hubLight(..)` to the emission. Every kit material does it already; own shaders (crowd, vehicles) should paste the same text.
 - Screens in control room and hall come from `E.ui.screen`. `places` as agreed with ui.

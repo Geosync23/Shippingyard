@@ -1,31 +1,43 @@
 # hubview: the picture of Magpie Parcels
-Files in `src/view/hub/`: `index.js` (puts it together, opens the roof, update), `mats.js` (materials, cut-open shader, extra patterns 16 to 22), `shell.js` (building from outside, the bird, the word mark), `machines.js` (belts, loop, chutes, booms, tunnels, small sort), `inside.js` (floor, rooms, furniture, signs), `parcels.js` (thousands of parcels, one shader), `site.js` (yards, planting, fence). Light: `src/shared/hublights.js`, pasted into kit.js, parcels, belts.
-- **Plan**: every position comes from `src/shared/hubplan.js`, every movement from `sim.hub`. Nothing is invented here.
-- **Roof**: `cut` 0..1 follows the camera (target over the building and nearer than 235 m). The roof dissolves in a pattern, walls towards the camera sink to `uWall`. Cut faces are the back sides of the walls in one dark colour.
-- **Belts**: all running surfaces are one mesh; the shader shifts the marks by the metres each line has run (`uB[line]`: shift, boom length, state, fill).
-- **Parcels** (not connected yet): `add()` fills instance arrays every frame; near version (bevels, dents) under 26 m, else plain.
-- **Own test page**: hub alone, without the other parts, by an esbuild plugin that swaps the parts lists (see git-ignored scratchpad/hubview).
+Written for somebody who does not know this code. Files in `src/view/hub/`:
 
-## State at the pause
-In the shared page: building from outside, roof that opens, all belts, loop, chutes, spirals, booms, tunnels, small-sort ring (they run by themselves while `sim.hub` is missing). About 37 thousand triangles outside, 103 thousand fixed inside plus moving copies.
-Written but **never run**: `parcels.js` (not connected; its shader has not been compiled once). The entrance steps and staff door in `shell.js` were seen only from afar.
-`site.js` is only a plain plate (asphalt, concrete, grass edges).
-Missing: `inside.js` (named above, does not exist yet), doors that move, lights at the doors, gear, `pick`, `pos`, `facts`, `places`, `opened`, screens.
+| File | What |
+|---|---|
+| `index.js` | puts it together, opens the roof, `update`, `places`, `opened` |
+| `mats.js` | materials, the shader that cuts the building open, extra patterns 16 to 22 (metal panels, solar cells, stripes, roll door, lit window, polished floor, wire mesh) |
+| `shell.js` | building from outside, the bird (`magpie`), the word mark (`word`) |
+| `inside.js` | floor paint, rooms, mezzanine, racks, signs, posters, cable trays, bridges |
+| `furniture.js` | one small builder per kind in hubplan's `THINGS`, helpers `mug`, `papers`, `gun`, `mon` |
+| `machines.js` | belts, loop, chutes, spirals, booms, tunnels, small sort. `sweep` pulls a profile along a path |
+| `moving.js` | roll doors, dock plates, lamps, cages, carts, pallets, sacks, all parcels |
+| `parcels.js` | thousands of parcels: three shapes, near and far, one shader (tape, label with colour band, brand, marks) |
+| `site.js` | yards, bays, chargers, wash, front garden, break garden, fence, trees |
+| `info.js` | `pick`, `pos`, `facts` and the texts of the cards |
+| `screens.js` | four wall screens painted by the interface |
+Light for the whole site: `GLSL_HUB` in `src/shared/hublights.js`, used by the kit, parcels and belts.
 
-## Next steps, in this order
-1. `furniture.js` and `inside.js`: floor (pattern 21 in mats.js is ready; leave holes for the steps at STAFFDOOR and SHOPDOOR), zone tints in ZONE colours, lanes from AISLES, big door numbers and room names lying on the floor, ROOMS walls (solid, glass, mesh = pattern 22 with `insideGlass()`, line), MEZZANINE slab with two stair wells, RACKS, one builder for each kind in THINGS, signs over OUTS, posters, clocks, plants, shift board. `index.js` already has the Builders `b`, `up` (mezzanine, hidden by `level = 0`) and `paint`; lettering goes into a `Signs` of its own.
-2. Connect parcels: `new Parcels(bands)`, each frame `begin`, `add` for all with `alive == 1` (interpolate when `moving`, apply `frame`), `end`. Rotation order is Ry * Rz * Rx, as hubsim asks. Carried ones: `E.crowd.hand(i, out)` for people with `carry[i] >= 0`.
-3. Doors: instanced roll doors (pattern 19), leveller, red and green lamps from `sim.hub.doorsS/N`; gear (cages, carts, pallets, trolleys), sacks on the small sort.
-4. `site.js`, the real one: finer paving, hub roads, PARK, VANPARK with chargers, WASH, BUS, VISITORS, lamp posts at `HUB_MASTS`, garden with picnic tables, smoking shelter, guard house, fence. Outside it is world's.
-5. pick, pos, facts, places, `E.ui.screen` (hub, sorter, vans, kpi). Then dusk, night, 412x915, triangles and draw calls.
+## How it works
+- **Plan**: every position comes from `src/shared/hubplan.js`, every movement from `sim.hub`. New solid furniture needs a line in `THINGS` (hubsim), otherwise people walk through it. A kind without a picture is reported in the console.
+- **Roof**: `cut` 0..1 follows the camera (target over the building, nearer than 290 m, closes at 320 m). The roof dissolves, walls towards the camera sink to `uWall`; what hangs on walls uses the same material (Builder `wl`) and sinks too. `level = 0` hides the mezzanine, `force` 0/1 overrides.
+- **Belts**: one mesh; the shader shifts the marks by the metres each line has run (`uB[line]`: shift, boom length, state, fill).
+- **Parcels**: `add()` fills instance arrays every frame. Label bands: 1 to 6 vans, 7 to 12 trailers (`bandOf`).
 
-## Agreed with others
-- vehicles: `INSIDE` and `SHELF` in `src/shared/vehicles.js`; doors read `.open`; roofs vanish when `uCut.x > .5`. Container floor 1.36, bridge about .35 m with the lip.
-- hubsim: parcels in trailers are real ones in the trailer's `frame`; no painted walls of parcels.
-- crew: cages are pushed at 1.05 m height, .55 m before the body.
-- goods: `PACKAGING` rows, index = `look`.
-## To raise with hubsim
-Canteen tables at x 467.3 (third row) and x 473.1 come within the stair wells of MEZZANINE, and the canteen's south wall (z -276) crosses both wells: leave gaps there.
+## Numbers
+Triangles: outside 37 k, inside 240 k, yard 31 k, plus moving copies. Hub, vehicles and people alone, shadows included: 610 k from above, 950 k close to the racks with many cartons; 106 to 118 draw calls. `update` 1.2 ms with 1,640 parcels (software machine). Making it takes 1.3 s.
+
+## Looked at
+Day, night, 412x915, from 420 m to 5 m, with the real `sim.hub` at 5:00, 5:30 and 21:40. Not looked at: rain, snow, a full stock of parcels at the busiest minute, picking by hand on a phone.
+
+## Weak points, next
+1. Making time 1.3 s and the 950 k near the racks: draw cartons in the middle of racks more simply.
+2. `sofa` area and the west end of the mezzanine are roomy; the ground floor between the inbound lines is large and bare when nobody works there.
+3. The bridges over the low belts (`inside.js`) are not known to the simulation: nobody walks over them, somebody may walk through their feet.
+4. Glass of the porch and rooms has no reflection of its own.
+
+## Own test page
+`scratchpad/hubview/` (not in git): `shot.sh name WxH columns "query" js...` builds the hub, its simulation, crew and vehicles alone, by an esbuild plugin that swaps the parts lists. Much faster than the whole page.
+
 ## Mistakes made
-Negative numbers pasted into shader text (`p.z--200.`) broke every kit material: put them in brackets.
-Leaving the site empty: world leaves a hole there, so the hub stood in open water in the shared page.
+- Negative numbers pasted into shader text (`p.z--200.`) broke every kit material: put them in brackets.
+- An empty site: world leaves a hole, so the hub stood in open water for a while.
+- Raised roll doors still threw shadows after the wall over them was cut away: no shadow for them.
