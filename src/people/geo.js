@@ -2,6 +2,7 @@
 // parts: 0 pelvis 1 torso 2 head 3 upper arm L 4 forearm L 5 upper arm R 6 forearm R 7 thigh L 8 shin L 9 thigh R 10 shin R 11 skirt 12 suitcase 13 blanket
 // slots: 0 skin 1 hair 2 top 3 bottom 4 shoes 5 accent 6 dark 7 white 8 metal 9 hi-vis 10 cup 11 face 12 flowers 13 cap 14 sleeve lower (skin if short sleeves) 15 strap/leather
 import * as THREE from 'three';
+import { gearNear, gearFar, gearTiny } from './gear.js';
 export const BIT = { suitcase: 1, backpack: 2, bag: 4, hat: 8, longHair: 16, coat: 32, phones: 64, cup: 128, uniform: 256, hivis: 512, child: 1024, umbrella: 2048, flowers: 4096, beard: 8192, blanket: 16384, umbrellaOpen: 32768, bun: 65536, bald: 131072, phone: 262144, book: 524288, beanie: 1048576, food: 2097152 };
 class Sk { constructor() { this.p = []; this.n = []; this.a = []; this.i = []; this.acc = 0; this.part = 0; this.slot = 0; this.sh = 1; }
   set(part, slot, acc = 0, sh = 1) { this.part = part; this.slot = slot; this.acc = acc; this.sh = sh; return this; }
@@ -51,7 +52,7 @@ export function personNear() { const s = new Sk(), ss = (a, b, x) => { x = Math.
   // hair cap: skin-tight shell that dives inside the head below the hairline
   const cap = (line, puff, slot, acc) => s.set(2, slot, acc).ell(0, HEAD_Y + .004, -.002, .104, .137, .12, 13, 8, (q, d) => { headWarp(q, d); const front = d[2], hl = line(d), k = ss(hl - .1, hl + .1, d[1]); const f = .9 + (puff - .9) * k; const up = Math.max(0, d[1]); return [q[0] * f, q[1] * (f + .02 * up * k), q[2] * f - (front > 0 ? .004 * k : 0)]; });
   cap(d => d[2] > .25 ? .5 + .18 * Math.abs(d[0]) - .5 * ss(.55, .95, Math.abs(d[0])) : d[2] > -.2 ? .1 : -.48, 1.13, 1, off(BIT.bald));
-  s.set(2, 1, off(BIT.bald)).ell(.035, HEAD_Y + .112, .062, .07, .034, .056, 7, 4); // fringe
+  s.set(2, 1, 300).ell(.035, HEAD_Y + .112, .062, .07, .034, .056, 7, 4); // fringe
   s.set(2, 1, on(BIT.longHair)).loft([[1.66, .098, .06, 0, -.055], [1.58, .124, .072, 0, -.05], [1.48, .122, .062, 0, -.062], [1.37, .118, .05, 0, -.09], [1.27, .088, .034, 0, -.108]], 8, { round: .2 });
   s.set(2, 1, on(BIT.bun)).ell(0, HEAD_Y + .1, -.115, .054, .052, .05, 6, 4);
   // hats
@@ -77,6 +78,7 @@ export function personNear() { const s = new Sk(), ss = (a, b, x) => { x = Math.
   s.set(4, 7, on(BIT.flowers)).loft([[HL[1] - .14, .02, .02, HL[0], .1], [HL[1] + .02, .05, .05, HL[0], .1], [HL[1] + .15, .1, .1, HL[0], .1]], 8, { open1: 1 }); for (let k = 0; k < 5; k++) s.set(4, 12, on(BIT.flowers), k / 5).ell(HL[0] + Math.cos(k * 1.57) * .055 * (k ? 1 : 0), HL[1] + .175 + (k ? 0 : .03), .1 + Math.sin(k * 1.57) * .055 * (k ? 1 : 0), .042, .036, .042, 5, 3);
   { const g = new THREE.CylinderGeometry(.034, .012, .58, 7); g.translate(HL[0], HL[1] - .3, .03); s.set(4, 5, on(BIT.umbrella)).geoRaw(g); const h = new THREE.TorusGeometry(.03, .008, 4, 7, Math.PI); h.translate(HL[0] - .03, HL[1] + .03, .03); s.set(4, 15, on(BIT.umbrella)).geoRaw(h); }
   { const g = new THREE.SphereGeometry(.56, 8, 3, 0, Math.PI * 2, 0, 1.0); g.translate(0, 1.55, .06); s.set(1, 5, on(BIT.umbrellaOpen)).geoRaw(g); const c = new THREE.CylinderGeometry(.008, .008, 1.1, 5); c.translate(.12, 1.55, .12); s.set(1, 8, on(BIT.umbrellaOpen)).geoRaw(c); }
+  gearNear(s, HEAD_Y);
   // blanket for beds (person space, will be rotated with the root)
   s.set(13, 5, on(BIT.blanket)).loft([[1.27, .29, .11, 0, .02], [1.24, .33, .135, 0, .02], [.95, .345, .135, 0, .015], [.6, .335, .112, 0, .005], [.25, .33, .108, 0, 0], [.08, .325, .15, 0, .03], [-.03, .31, .15, 0, .03], [-.06, .28, .1, 0, 0]], 14, { sq: .55, round: .1 }); s.set(13, 7, on(BIT.blanket)).loft([[1.3, .3, .115, 0, .02], [1.27, .34, .143, 0, .02], [1.12, .35, .146, 0, .018], [1.1, .34, .13, 0, .018]], 14, { sq: .55, round: .1 });
   return s.build(); }
@@ -89,10 +91,10 @@ export function personFar() { const s = new Sk();
   s.set(11, 2, on(BIT.coat)).loft([[1.0, .16, .115], [.55, .21, .175]], 6, { open0: 1, round: 0 });
   s.set(1, 5, on(BIT.backpack)).box(0, 1.17, -.18, .27, .38, .16); s.set(12, 5, on(BIT.suitcase)).box(0, .37, 0, .4, .58, .23); s.set(12, 8, on(BIT.suitcase)).box(0, .8, -.07, .18, .3, .012); s.set(0, 5, on(BIT.bag)).box(.225, .86, .03, .08, .2, .27);
   { const g = new THREE.SphereGeometry(.56, 6, 2, 0, Math.PI * 2, 0, 1.0); g.translate(0, 1.55, .06); s.set(1, 5, on(BIT.umbrellaOpen)).geoRaw(g); }
-  s.set(13, 5, on(BIT.blanket)).box(0, .62, .01, .66, 1.3, .26);
+  s.set(13, 5, on(BIT.blanket)).box(0, .62, .01, .66, 1.3, .26); gearFar(s, HEAD_Y);
   return s.build(); }
 // ~100 triangles: the crowd seen from the roof
 export function personTiny() { const s = new Sk(), O = { open0: 1, open1: 1 }; for (const [m, a, b] of [[1, 7, 8], [-1, 9, 10]]) { const x = .082 * m; s.set(a, 3).loft([[.92, .09, .1, x], [.46, .06, .065, x]], 3, O); s.set(b, 3).loft([[.49, .06, .065, x], [0, .055, .08, x, .02]], 3, O); }
   s.set(1, 2).loft([[.86, .155, .112], [1.3, .19, .118], [1.41, .09, .07]], 5, { open0: 1, round: .1 }); for (const [m, a] of [[1, 3], [-1, 5]]) s.set(a, 2).loft([[1.37, .05, .055, .2 * m], [.8, .04, .045, .2 * m]], 3, O);
   s.set(2, 0).ell(0, HEAD_Y - .01, .012, .1, .145, .118, 5, 3); s.set(2, 1, off(BIT.bald)).ell(0, HEAD_Y + .04, -.03, .115, .125, .12, 5, 2); s.set(2, 5, on(BIT.hat)).loft([[HEAD_Y + .065, .165, .18], [HEAD_Y + .17, .1, .115]], 5, { open0: 1 }); s.set(2, 13, on(BIT.uniform)).loft([[HEAD_Y + .07, .13, .15], [HEAD_Y + .16, .13, .14]], 5, { open0: 1 }); s.set(11, 2, on(BIT.coat)).loft([[1.0, .16, .115], [.55, .21, .175]], 5, O); s.set(12, 5, on(BIT.suitcase)).box(0, .37, 0, .4, .58, .23); s.set(1, 5, on(BIT.backpack)).box(0, 1.17, -.18, .27, .38, .16);
-  { const g = new THREE.SphereGeometry(.56, 5, 1, 0, Math.PI * 2, 0, 1.0); g.translate(0, 1.55, .06); s.set(1, 5, on(BIT.umbrellaOpen)).geoRaw(g); } s.set(13, 5, on(BIT.blanket)).box(0, .62, .01, .66, 1.3, .26); return s.build(); }
+  { const g = new THREE.SphereGeometry(.56, 5, 1, 0, Math.PI * 2, 0, 1.0); g.translate(0, 1.55, .06); s.set(1, 5, on(BIT.umbrellaOpen)).geoRaw(g); } s.set(13, 5, on(BIT.blanket)).box(0, .62, .01, .66, 1.3, .26); gearTiny(s, HEAD_Y); return s.build(); }
