@@ -1,33 +1,38 @@
-# terminal: state of the work
-**Paused half way. Nothing is registered in `src/sim/parts.js`; `stub.js` still stands in.** All files below parse and import; NONE of the terminal code has been run in the simulation yet. Expect bugs.
+# terminal: how the port's brain works
+**State: runs in the page and in node.** Interface: docs/INTERFACES.md "terminal". Test: `tools/tt.sh hours seed [minute] [all]` (short lines; `all` = with every other part; without it goods, weather, harbour and a stand-in for the road). `src/sim/terminal/check.js` does the box accounts every clock hour and must stay silent.
 
 ## Files
-| File | What | State |
-|---|---|---|
-| `src/shared/termplan.js` | lanes of the cranes, places for covers, depot, lay-bys | done, agreed with portside and cranes |
-| `terminal/machine.js` | motion of sts, rtg, mhc: `makeCrane, step, hang, to, lift, H` | written |
-| `terminal/yard.js` | stacks, `reserve`, truck visits, digging, tidying, 12 yard cranes | written |
-| `terminal/depot.js` | empties, 3 handlers, way of the trucks in and out | written |
-| `terminal/stow.js` | stacks on board, `planWork, planLoad, nextOff, nextOn, lidToOpen, lidToClose, trim, obstacles` | written |
-| `terminal/quay.js` | crane split, moves, hatch covers, booms | written |
-| `terminal/fleet.js` | 32 tractors, tickets at the cranes, dispatcher, lay-bys, `T.place, quay, drive, rest, stow, fetch` | written |
-| `terminal/calls.js`, `terminal/index.js`, `terminal/check.js` | see below | **missing** |
+| File | What |
+|---|---|
+| `src/shared/termplan.js` | lanes of the cranes, where ships lie (`LIE`), places for covers, depot, lay-bys |
+| `terminal/index.js` | puts the parts together (`T` = shared by the modules), hands of the cranes (lock, grab, release, ready), one step for all machines |
+| `machine.js` | motion of quay, yard and mobile crane: acceleration, trolley over obstacles, sway, slow landing |
+| `yard.js` | stacks, choice of slot (`reserve`), the visit of a truck, digging, tidying at night, 12 yard cranes |
+| `depot.js` | empties: way of the trucks in and out, 3 handlers |
+| `stow.js` | stowage as stacks: `keep` stays on board, `goal` height when loaded, `on` = loading; what may be done next |
+| `quay.js` | which bay next, one box off, one box on, covers, booms, neighbours make room |
+| `fleet.js` | 32 tractors, tickets at the cranes, dispatcher (every .5 s), errands, lay-bys |
+| `calls.js` | berth plan, a call from sea to sea, unlashing and lashing, which box goes on board next, the opening state |
+| `office.js` | `sim.terminal`: ready, wanted, serve, trainIn, bring, faults, figures, `ui()` |
+| `standin.js` | road trucks as long as `sim.gate` is missing (only in tests) |
 
-## How it fits
-`T` (= `sim.terminal`) is one object that all modules share. A stack on board has `keep` (stays), `goal` (height when loaded), `on` (true = loading). A truck at a quay crane is a ticket in `crane.tks`; first in the lane is served; a loaded truck that comes too early drives round (`turn`), a surplus one goes elsewhere (`away`). A box is bound to its cell only when the crane lifts it, so the order of trucks cannot block. Bays in the yard keep 3 free slots, so digging always works inside the bay.
-Quay lanes 0 and 3 of `Q3>Q2` are shut: the mobile crane and its cover pile (z -34, it reaches only 34 m) stand there.
+## Rules that keep it running
+- A box is bound to its cell on board only when the crane lifts it: the order of trucks never blocks.
+- First in the lane is served. A loaded truck that is too early drives round (`turn`), a surplus one goes to another crane or back to the yard (`away`). A crane that holds an import always gets an empty tractor (`hang`).
+- Every yard bay keeps 3 free slots (reservations count), so digging works inside the bay.
+- Nobody stops on a road without work: lay-by, or keep driving. Nobody waits in the short links of the aisles: the tail stands in a junction.
+- Trucks set out for the depot only when a stop or the waiting place there will be free.
+- Nothing is put on a flat rack; a stack with one on top counts as finished.
+- `v.free` and `v.stop` belong to traffic / cranes: never use these names for other things.
 
-## Next steps, in order
-1. `index.js`: make `T`, `sim.cranes = []`, then yard, depot, quay, fleet, calls; one core step that calls `step(c)` for my cranes, moves `c.load` (box: `boxes.move(u, x, hoist - H, z, 0, tilt)`; cover: set lid x, y, z) and `depot.step`. Still to write and used by the modules: `T.boxOn, load, unload` (traffic's, with a stand-in), `T.lock(c, s), grab(c, u), release(c), ready(c)` (fault, wind, `crew.manned / due / relieve`), `T.count(c, s), T.plug(u, on), T.alarm(level, text, sel), T.blockName(b)`.
-2. `calls.js`: `T.calls.next(call, crane)` -> `{u, x, z}` best box in the yard (few digs, quiet block, heavy low, reefers near the house), `{u: null}` = any empty, null = none left; `ship.call = {id, open, dis: [done, total], load: [..]}`; rolling calls (big one about every 17 to 20 h, alternating B1 and B2, a feeder a day; harbour needs about 700 s each way). After `harbour.newShip`: `layStacks`, set `work[i].lids[c]` from `ship.lids`, `planWork`, fill, `arrive`, `planLoad`, unlash ahead of the cranes, lash finished bays, `quay.clearOf(ship)`, `depart`, drop boxes, `remove`.
-3. Start: yard 55 to 65 % full, depot about half, ships by `newShip({at})` at B1 (half worked), B2 and F1, boxes with histories. Use `goods.fill`.
-4. API for landside and hub as in INTERFACES: `ready, unbook, waiting, wanted, serve, trainIn, bring, send, release`, then `ui()` and `report()`.
-5. Ships heave, roll and pitch: `Boxes.toWorld`, setting down and `stow.worldOf` need the full transform. Order: roll r about local x (y1 = y cos r - z sin r, z1 = y sin r + z cos r), pitch p about local z (X = x cos p - y1 sin p, Y = x sin p + y1 cos p), then ry, then x, y, z. The spreader must follow the cell until it lets go: x and z too, today only y does (`yf`).
-6. `check.js` (each box in exactly one place, no gaps, no overlaps, nothing floating) and a run of 48 h with several seeds; tune cycles to 45 to 60 s; tick below 1.5 ms. Then register, remove the stub line, look at pictures.
-7. Faults: crane fault, reefer alarm, wrong box, damaged box. Only the stuck twistlock is written. Storms no longer come by themselves; keep the wind stop for games.
+## Numbers (48 h, seeds 7 to 12 and 23, without the other parts)
+550 to 780 quay moves a day, crane cycle 50 to 85 s including waits, .2 to .3 ms a tick for the whole test, 0 errors, no box lost. Big calls 12 to 24 h, one about every 17 h, berths in turns, feeder about once a day. Yard 57 % falling to 52 % in two days.
 
-## To watch
-- Ship bays beside Q1 and Q2: trucks stop inside the junction lane and hold it for about a minute.
-- Trailers may still stand a few degrees askew at depot stops 2 and 3 (computed on paper, not seen).
-- High cubes are drawn 2.70 high; ship cells are 2.72.
-- `TRACTOR_PARK` of portside is not used; idle tractors go to `LAYBYS`.
+## Mistakes worth remembering
+- `yield () => test` with a test that is true at once does not cost a tick: `for (;;) { ...; continue; }` around it hangs the page. Put a `yield .1` in.
+- A line comment in the middle of a long line killed the rest of it once more: use `/* */`.
+- Do not change files while tests wait in the queue: they load whatever is there when their turn comes.
+- Limits on trucks per crane must never forbid the empty truck a crane is waiting for.
+
+## Weak points and next
+See the end of the file; renewed at each milestone.

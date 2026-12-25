@@ -2,7 +2,7 @@
 import { DEPOT as D, depotX, depotZ, stand } from '../../shared/termplan.js'; import { H } from './machine.js';
 const OUT = 1.4, LEN = 7.6;
 export function makeDepot(T) { const { sim } = T, { core, boxes, traffic: R } = sim;
-  const cols = Array.from({ length: D.cols }, () => Array.from({ length: D.deep }, () => [])), stops = D.stops.map((s, i) => ({ ...s, i, x: D.truckX, busy: null, jobs: [] })), W = { cols, stops, handlers: [], moves: 0, gate: null, out: null, stage: null, near: 0, pending: 0 }; // pending: trucks on their way or waiting
+  const cols = Array.from({ length: D.cols }, () => Array.from({ length: D.deep }, () => [])), stops = D.stops.map((s, i) => ({ ...s, i, x: D.truckX, busy: null, jobs: [] })), W = { cols, stops, handlers: [], moves: 0, gate: null, out: null, stage: null, near: 0, pending: 0, ours: 0 }; // trucks on their way or waiting, and yard tractors among them
   const height = s => { let y = 0; for (const u of s) y += H(u); return y; }, n = c => { let k = 0; for (const s of cols[c]) k += s.length; return k; }, CAP = D.deep * D.high;
   W.count = () => { let k = 0; for (let c = 0; c < D.cols; c++) k += n(c); return k; }; W.cap = CAP * D.cols;
   const front = c => { for (let r = D.deep - 1; r >= 0; r--) if (cols[c][r].length) return r; return -1; }; //  the row a handler can reach
@@ -11,7 +11,7 @@ export function makeDepot(T) { const { sim } = T, { core, boxes, traffic: R } = 
   const colFor = (s, kind) => { let best = -1, bs = 1e9; for (let c = s.cols[0]; c <= s.cols[1]; c++) { const k = n(c); if (kind == 'put' ? k >= CAP - 1 : k < 1) continue; const q = Math.abs(depotZ(c) - s.z) * .6 + (kind == 'put' ? k : -k) * .6; if (q < bs) { bs = q; best = c; } } return best; };
   // ---- the truck's side. j = {kind: 'put'|'take', u (put)}; a take brings any empty box
   W.has = () => W.count() > 12;
-  W.visit = function* (v, j) { W.pending++; try { yield* visit(v, j); } finally { W.pending--; } };
+  W.visit = function* (v, j) { const t = v.kind == 'tractor' ? 1 : 0; W.pending++; W.ours += t; try { yield* visit(v, j); } finally { W.pending--; W.ours -= t; } };
   // way in: southbound lane of Y40>Y30, then off the road. A truck sets out only when a stop or the waiting place (stage, north of the first stop) will be free for it, a stop is given on arrival. Nobody waits in the short links of the aisle: their tails stand in junctions
   const STAGE = -190, open = k => stops.reduce((n, q) => n + (!q.busy && colFor(q, k) >= 0 ? 1 : 0), W.stage ? 0 : 1);
   function* visit(v, j) { let s = null; const free = () => stops.filter(q => !q.busy && colFor(q, j.kind) >= 0).sort((a, b) => a.i - b.i)[0], go = () => W.near < open(j.kind); while (!go()) yield* T.rest(v, go); W.near++; let near = true, stage = false; const here = () => { if (near) { near = false; W.near--; } }, take = () => { if ((s = free())) { s.busy = v; here(); } return s; };
