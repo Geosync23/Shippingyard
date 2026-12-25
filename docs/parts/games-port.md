@@ -1,0 +1,49 @@
+# Games of the port
+Code: `src/play/port/<game>/`. Every game has four layers: **rules** (no picture, no simulation), **job** (the rules meet the real port), **run** (camera, thumbs, words), **index** (levels, register). Rules and job run in node, so balance and hand-back are tested without a browser.
+
+| Game | Id | Rules | Meets the port through | Tests |
+|---|---|---|---|---|
+| Quiet hands (quay crane) | `crane` | `crane/hook.js` | `core.job('crane.move'`, `'crane.cover')`, `crane.pilot` | `tools/play/hooktest.mjs`, `cranetest.mjs` |
+| Nose to the wall (tug) | `tug` | `tug/water.js` | the ship's `track`, `boat.hand` | `tugtest.mjs`, `tugport.mjs` |
+| Last in, first out (stowage) | `stow` | `stow/plan.js` | `T.calls.bayFor`, `T.calls.fix` | `stowtest.mjs`, `stowport.mjs` |
+| Nothing is tied down (yard tractor) | `truck` | `truck/rig.js` | `vehicle.wheel`, `T.fleet.give` | `trucktest.mjs` |
+
+In the browser: `DIST=dist-you tools/slot.sh node tools/play.cjs crane:hold 412x915 shots/you/x_ "t=600&run=20" secs=400 every=25 skill=.9`. Games with a ship coming in need `&due=F1.feeder` (or `B1.ocean`, `B2.panamax`).
+
+## Quay crane
+- **Mechanic**: the load is a pendulum. Stop the trolley and the box goes on; follow it and it hangs still. Everything is steeper than in life (`G`), so that a swing takes 3 to 6 s and can be read by eye.
+- **Two views**: from the side, with quay, water and hold sawn open (`hud.js` `ground`, `well`); from the cabin. One thumb steers both ways in the side view, two thumbs in the cabin.
+- **Pilot**: as long as `crane.pilot` is set the machine does not move the crane; `CraneJob.write()` sets trolley, hoist and sway every picture, value and previous value alike. Driving along the quay and moving the boom stay with the machine (`auto` in quay.js).
+- **Landing**: the offset is taken before the guides pull (`goal.aim`). Below .3 of the tolerance = dead centre. In the hold the guides begin at the top of the shaft (`goal.mouth`).
+- **Cones**: a deck box hangs quietly over the truck for 1.5 s until the pinmen are done.
+- **Consequences**: a hard landing damages the real box (`T.damaged`), waiting trucks wait, the ship's time moves.
+- **For other games**: `shift(K, {crane, unit, moves: 1, tol, assist, line})` plays the move of one given box.
+
+## Tug
+- **Mechanic**: a very heavy body that slides. Push at an end and she turns, in the middle and she slides. Without a line one can only push; made fast one can also hold her back. The bars on the board are green while the speed fits the distance (`ideal`).
+- **The ship**: `TugJob` replaces `step` and `pose` of her track. `arrive()` in the harbour goes on reading `T.s` and `T.done` and knows nothing of the game. On leaving half way a new track from the present pose to the berth is laid into the same object.
+- **Ships do not come on command.** The page opens again with `due` (`window.name`, `sim.due`): the berth is empty and a ship is just turning (`callNow`, `ship.near`).
+
+## Stowage
+- **Mechanic**: boxes come one by one, one or two can be kept aside; low port numbers must end on top. Later weight, sockets for cold boxes, balance. The voyage afterwards shows every mistake as a box that is dug out.
+- **Real**: the bay is one that no crane has begun, the boxes are real exports from the yard. `fix()` stores the plan; dispatcher and crane follow it (`w.planned`, `u.planned`). Test: 43 of 44 boxes stood where planned. If no such bay exists, the game is played with invented boxes and says nothing about cranes.
+- Stars compare with a planner that sees everything (`solve`), so an unlucky deal is not the player's fault.
+
+## Yard tractor
+- **Mechanic**: the box only lies in its corner guides. Speed times bend makes it lean; beyond 1 it slides (real damage). And stopping to the hand under a crane.
+- **Real**: `traffic.drive` hands the way to `v.wheel` and waits until the truck stands there. Orders, queue, crane and box stay those of the port. No new trucks are sent to a crane while the player is on the way there.
+- The tail does not catch on posts and the ends of the stacks: the lanes are too narrow for that to be fair.
+
+## Balance (automatic players)
+| Game | good (.9) | average (.5) | clumsy (.1) | nothing | only full power |
+|---|---|---|---|---|---|
+| crane | 33 to 48 s a box, mostly dead centre | 36 to 45 s | 45 to 100 s, 5 to 10 knocks | 0 | knocks |
+| tug | .81 to .95 | .5 to .75 | .34 to .5 | not in, or a crash | crash, .34 |
+| stowage (rate) | .97 to 1 | .7 to .95 | 0 to .4 | - | - |
+Finishing is worth one star.
+
+## Not tested
+A real phone, real thumbs, the sound. Teaching sheets are skipped by the automatic player.
+
+## Next
+Customs officer, shift leader. Twin lifts are not in the simulation, so not in the crane game either.
