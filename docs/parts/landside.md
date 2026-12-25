@@ -26,7 +26,7 @@ Interface for others: docs/INTERFACES.md, "landside". This page: how it works an
 - **drivers.js**: names, hauliers, mood.
 ## Seen and tested (25 December)
 - `tools/landside/manoeuvres.mjs`: docks, hitching, merging, customs bay, stopping under cranes.
-- `tools/landside/day.mjs`: **whole days with all parts, 24 h, seeds 7 and 11**: no errors, nobody squeezed through, longest wait 263 s of motion (behind trucks being served, or in the evening peak at the gate exit and the staff park). About 200 trucks, 62 boxes off and 62 on the trains, 9 drays, 1,000 passers-by. Seed 23 ran clean until 20:00 when last looked at.
+- `tools/landside/day.mjs`: **whole days with all parts, 24 h, seeds 11 and 23** (7 with the train still further west): no errors, nobody squeezed through, longest wait 263 s of motion (behind trucks being served, or in the evening peak at the gate exit and the staff park). About 200 trucks, 62 boxes off and 62 on the trains, 9 drays, 1,000 passers-by.
 - Pictures by day: gate, train under the gantry, scanner, examination shed, Harbour Road, car, truck, forklift, bus with drivers.
 - Cost: traffic about 17 % of the whole tick (was 24 %).
 ## Weak
