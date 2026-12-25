@@ -7,7 +7,7 @@ export const paint = line => PAINT[line % PAINT.length];
 const FRAG = `
 if(vTag>.5&&vTag<1.5){float y=vOP.y;float fw=fwidth(y)+1e-4;vec3 H=mix(uBoot,uHull,smoothstep(uBY-fw,uBY+fw,y));H=mix(H,vec3(.86,.85,.8),smoothstep(uBY-fw,uBY+fw,y)*(1.-smoothstep(uBY*2.07-fw,uBY*2.07+fw,y)));
  vec2 pl=vec2(vOP.x/8.4,(y+20.)/2.5);float seam=gridL(pl,.006);float k=h21(floor(pl));H*=.955+.08*k;H*=1.-.16*seam;float dn=vn(vOP.xy*.55);H*=.94+.1*dn;
- float run=vn(vec2(vOP.x*2.3,y*.16+3.))*.55+vn(vec2(vOP.x*7.,y*.35))*.3+vn(vOP.xy*vec2(.05,.03))*.35;float src=smoothstep(.72,.9,vn(vec2(vOP.x*.21,floor((uTopY-y)/5.)*3.7)));float rust=smoothstep(.86,1.05,run+uWear*.16+src*.12)*(.3+.7*smoothstep(-4.,uTopY,y));H=mix(H,vec3(.24,.10,.045),rust*.55);H*=1.-.10*smoothstep(.45,.8,run);
+ float run=vn(vec2(vOP.x*2.3,y*.16+3.))*.55+vn(vec2(vOP.x*7.,y*.35))*.3+vn(vOP.xy*vec2(.05,.03))*.35;float src=smoothstep(.72,.9,vn(vec2(vOP.x*.21,floor((uTopY-y)/5.)*3.7)));float rust=smoothstep(.86,1.05,run+uWear*.16+src*.12)*(.3+.7*smoothstep(-4.,uTopY,y));H=mix(H,vec3(.24,.10,.045),rust*.42);H*=1.-.10*smoothstep(.45,.8,run);
  float scuff=smoothstep(.58,.8,vn(vec2(vOP.x*.32,y*1.6))*.7+vn(vec2(vOP.x*3.,y*9.))*.35)*smoothstep(.5,1.4,y)*(1.-smoothstep(3.2,5.2,y));H=mix(H,H*.45+.05,scuff*.5);
  H=mix(H,vec3(.13,.17,.09),(1.-smoothstep(-.2,.3,abs(y+.2)))*.45*vn(vec2(vOP.x*.8,1.)));diffuseColor.rgb=H*diffuseColor.rgb;kR=mix(kR,.9,rust);}
 else if(vTag>1.5&&vTag<2.5)diffuseColor.rgb*=uFun;else if(vTag>2.5&&vTag<3.5)diffuseColor.rgb*=uAcc;
