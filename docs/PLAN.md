@@ -15,7 +15,7 @@ Status: [ ] open · [~] in work · [x] done and looked at
 | world | `src/view/world/*` | [x] town edge, hills, breakwater, lighthouse, marina, cruise quay, roads, plants, birds, weather |
 | hubsim | `src/shared/hubplan.js`, `src/sim/hub/*` | [x] (runs; notes: docs/parts/hubsim.md) receiving, belts, sorter, small sort, vans, trailers, shifts |
 | hubview | `src/view/hub/*` | [x] building, roof, inside, machines, parcels |
-| goods | `src/goods/*`, `src/story/*` | [ ] catalogue of goods, packaging, models; the story of the package |
+| goods | `src/goods/*`, `src/story/*` | [x] catalogue of goods, packaging, models, unboxing; the story of the package |
 | ui | `src/main.js`, `index.html`, `src/ui/*`, `src/sound.js` | [ ] interface, cards, control-room screens, film, sound |
 
 ### Smaller team (from 25 December, 11:00)

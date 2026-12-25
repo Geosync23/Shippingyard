@@ -7,7 +7,7 @@ const boxAt = (ui, id) => () => { const p = ui.E.posOf({ kind: 'box', id }); ret
 const berthed = ui => S(ui).ships.filter(s => s && /berthed/.test(s.state || 'berthed') && s.z < 40), working = ui => (S(ui).cranes || []).filter(c => c && c.kind == 'sts' && c.load?.no);
 // a good box to talk about: on a ship if one is in, on top of its stack, with something nice inside; else one in the yard
 function anyBox(ui) { const B = S(ui).boxes, slots = new Set(berthed(ui).map(s => s.slot)); let best = -1, bs = -1; for (let i = 0; i < B.n; i++) { const u = B.U[i]; if (!B.alive[i] || !u || B.moving[i] || u.type != 'dry' && u.type != 'hc') continue; const on = slots.has(B.frame[i]), v = (on ? 40 : u.at?.k == 'yard' ? 10 : -90) + B.y[i] + (u.cargo?.lines?.length ? 8 : 0) + (i * 7 % 13) / 4 + (on ? -Math.abs(B.x[i] - 20) / 12 : u.at?.row == 0 ? 5 : 0); if (v > bs) { bs = v; best = i; } } return best; }
-const moving = ui => S(ui).ships.find(s => s && /fairway|swing|berthing|leaving/.test(s.state)), soon = ui => (ui.ctl.data('terminal')?.calls || []).some(c => { const now = S(ui).clock, a = c.eta - 200 - now, b = c.etd - now; return /planned|coming/.test(c.state) && a > -200 && a < 150 || /working|lashing/.test(c.state) && b < 150; });
+const moving = ui => S(ui).harbour?.moving?.()[0] || null; // {kind, id, name, len, x, z}: the harbour's own list, best first
 const contents = u => u?.cargo?.text || (typeof u?.cargo == 'string' ? u.cargo : ''), lineName = u => LINES[u?.line]?.name;
 export const PLACE = {
   name: ['Port', 'Linnet'], home: { at: [-30, 0, -40], d: 620, yaw: 118, pitch: 32 },
@@ -35,8 +35,7 @@ export const PLACE = {
   // moments. m: minute of the day; until(ui): true when it is there; none of the two: as it is now
   moments: [
     { id: 'now', name: 'Right now', line: 'Just let me look', shot: () => PLACE.home },
-    // only offered when a ship moves within the next hours of the clock: waiting for it must not take minutes
-    { id: 'ship', name: 'A ship on the move', line: 'Two tugs, one pilot and very little room', pic: 'ship', until: ui => !!moving(ui), need: ui => moving(ui) || soon(ui), shot(ui) { const s = moving(ui); return s ? { sel: { kind: 'ship', id: s.slot }, follow: true, track: () => [s.x, 10, s.z], d: s.plan.loa * 1.6, yaw: 112, pitch: 16 } : { at: [-150, 5, 200], d: 620, yaw: 96, pitch: 17 }; } },
+    { id: 'ship', name: 'A ship on the move', line: 'Something big, and very little room', pic: 'ship', need: ui => moving(ui), shot(ui) { const s = moving(ui); if (!s) return { at: [-150, 5, 200], d: 620, yaw: 96, pitch: 17 }; const sel = { kind: s.kind, id: s.id }; return { sel, follow: true, track: () => { const p = ui.E.posOf(sel); return p ? [p.x, 9, p.z] : [s.x, 9, s.z]; }, d: Math.max(150, (s.len || 100) * 1.7), yaw: 112, pitch: 16 }; } },
     { id: 'cranes', name: 'All cranes at work', line: 'Count the boxes, if you can', pic: 'crane', until: ui => working(ui).length >= 2, shot: ui => { const c = working(ui)[0]; return { at: [c ? c.x : -120, 12, -10], d: 230, yaw: 140, pitch: 17 }; } },
     { id: 'dusk', name: 'Lights on the quay', line: 'The sun goes, the shift does not', m: 1258, shot: () => ({ at: [-60, 6, -30], d: 420, yaw: 112, pitch: 15 }) },
     { id: 'train', name: 'The train is loaded', line: 'A long line of wagons and somebody with a list', pic: 'train', until: ui => S(ui).rail?.trains?.some(t => t.state == 'working'), shot: ui => { const t = S(ui).rail?.trains?.find(t => t.state == 'working'), c = t?.cars?.[t.cars.length >> 1]; return { at: [c?.x ?? -60, 4, -258], d: 125, yaw: 36, pitch: 19 }; }, need: ui => S(ui).rail },

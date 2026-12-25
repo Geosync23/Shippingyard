@@ -1,30 +1,30 @@
-# Goods and the story of the package, from the inside
-Owner: goods. Files `src/goods/*`, `src/story/*` (empty so far). Contract: INTERFACES.md, "goods" and "story".
+# Goods, unboxing and the story of the package, from the inside
+Files `src/goods/*`, `src/story/*`. Contract: INTERFACES.md, "goods" and "story". The interface has its own page: `ui.md`.
 
-## In and working (runs in node, registered first in `src/sim/parts.js`)
-- `list1.js` .. `list4.js`: the catalogue, one line per item (format at the top of list1). `catalog.js` parses it, works out packed size and carton, and holds the colour names (`COL`). About 400 items, 21 categories (16 one-of-a-kind items in `odd`), 41 makers in `brands.js`, ports, buyers and names in `places.js`.
-- `packaging.js`: 39 looks of parcels; the index is a parcel's `look`. hubview and hubsim use it.
-- `index.js`: `fill()` (contents and papers of a container; bulk, reefer, tank, flat and removals too), `parcel()`, `address()`, `reason()`, `why()`. About 5 microseconds each.
+## The catalogue (plain data, runs in node)
+- `list1.js` .. `list4.js`: one line per item, format at the top of list1. `catalog.js` turns lines into objects, works out packed size and carton, `COL` = colour names, `nameOf`, `many` ("Padlocks"). 405 items, 21 categories, 41 makers (`brands.js`), 16 one-of-a-kind items; `places.js` ports, buyers, names.
+- `packaging.js`: 39 looks; the index is a parcel's `look`.
+- `index.js`: `fill()` contents and papers of a container, `parcel()`, `reason()`, `why()`. Mean parcel from the mail about .025 m3, from containers about .034; a quarter are mailers.
 
-## Written, never run, not registered
-- `art.js`: the makers' marks, label layouts, `Art` (canvas atlas with quads and curved labels).
-- `mk.js`: modelling tools. Work in centimetres on y = 0, front to +z. `Kit`: `B` box, `L` lathe, `cyl`, `S` soft body, `T` limb, `Y` rod, `E` outline, `R` ring, `lab` label, `wheel`, `C(i)` material from the variant. Only a syntax check has been done: winding of lathe, soft and limb surfaces must be looked at first.
+## The models (three.js, only loaded when something is looked at)
+- `mk.js` tools: work in **centimetres** on y = 0, front to +z. `Kit`: `B` box (y = its foot), `L` lathe, `cyl`, `S` soft body, `T` limb, `Y` rod, `E` outline, `R` ring, `puff` bag, `lab` lettering (flat, round a cylinder `r`, or on any surface `f(u, v)`), `C(i)` colour i of the variant, `F(i)` cloth.
+- One function per family (`m.f` in the lists): `m_home` homes, `m_table` food, kitchen, bathroom, `m_tech` machines, tools, office, books, art, `m_play` garden, toys, `m_wear` clothes, pets, `m_sound` sport, music, odd. `prints.js` framed pictures, dials, book covers; `art.js` makers' marks, labels, the canvas atlas `Art`.
+- `models.js`: `build`, `mesh(id, v, {art, detail, far, box})`, `paint` / `icon` (draws a model into a 2D canvas without WebGL: card pictures, retail boxes). 200 to 7,500 triangles, mean about 2,000. For shelves full of things use `detail: .5` or `far: true` (far = plain body).
+- Look at them: `tools/slot.sh node tools/goodssheet.cjs out.png "kitchen,teapot:*" '{"cols":9,"w":200}'` (category, item:variant, item:*, `none` = without a model). It prints what is far from its size in the list; many differ on purpose (open lids, things beside it).
 
-## Not there yet
-No model of any item, no contact sheet, no unboxing, no story code. INTERFACES already promises `models.js`, `unbox.js`, `heap.js` and `sim.story`: these do not exist.
+## Unboxing (`unbox.js`)
+`ui.unbox({parcel | unit, item, close})`. Uses the port's renderer; the port is not drawn meanwhile (`E.noDraw`). Kinds: box (tape, flaps, paper), bag (strip), crate (sides fall outwards). Table up to 72 cm, floor above. Everything is a function of `t` in `frame()`, so "Again" is `t = 0`.
 
-## Next, in this order
-1. `m_table.js` (food, kitchen, bathroom): one function per family name in the lists (`m.f`), signature `family(k)` with k a `Kit`. A first draft was composed but never saved; write it again. Then `m_home.js` (textiles, furniture, lamps, pictures: extra care, the owner wants homewares and furniture to be seen again in homes), `m_tech.js` (appliances, electronics, tools, office), `m_play.js` (toys, sport, music, pets, clothes, garden, odd).
-2. `models.js`: `build(id, v, {far, box, art})`, centimetres to metres, opaque + glass + label mesh; retail box with a picture of the item (plan: paint the model's triangles into the 2D canvas, sorted by depth; the same gives icons for ui).
-3. Contact sheet page and tool, all items with names. Look and correct.
-4. `src/story/sim.js`: `follow, stop, next, now, timeline` from `box.hist` and `parcel.hist`; sets `unit.follow` / `p.follow`. terminal, landside and hubsim were asked to honour the flag; hubsim confirmed.
-5. `unbox.js`, then the story view (camera, X-ray box, closing card) with ui.
-
-## Facts from the others
-hubsim: `sim.hub.parcels.P[i]` record, `p.i` index in the arrays (-1 when delivered, then `p.gone`), `parcels.world(i, out)`, `parcels.find(no)`, `p.unit`, `p.from` (history of the container), event `parcel.born`. Stock cartons become pallets (`gear.item`, `gear.from`).
+## The story
+- `story/sim.js` (node): what is followed (`now`), stations (`WAYS`), `where()` reads the station off the real place, `facts()` the sentences, `pace()` the speed of time, `next()` chooses a good box about to be lifted. `unit.follow` / `p.follow` = first in every queue. When the container is opened, `hub.unpacked` lets the story choose its parcel (route in the town, near the doors, same goods).
+- `story/view.js`: waybill, camera (`shot()` per station), picture bubble, "meanwhile" views while it waits (`ELSE`), closing card. Turning the camera by hand holds it for 7 s. Opening a card hides the story, closing it goes on. `xray.js`: outline and ghost cartons, ours lit (the cartons are a drawing, not the real stowage).
+- Length: about 6 minutes from the ship to the cage, 2 to 3 for the night, 3 for the morning. A box followed in the afternoon waits in the yard until 07:00.
+- Test without a picture: a loop that calls `story.next()` and advances by `story.pace()` (seeds 7, 11, 5 went as far as the van; seed 7 in the page to the closing card).
 
 ## Weak points
-Mean parcel volume from `parcel()` is .055 m3 (measured before list4), the research plans .032: vans and trailers fill sooner. Mailers are only about a tenth of parcels, the research says 40 % small items. Tune `EASY` in `index.js`.
+- X-ray cartons are invented; the hub's parcels and the thing in the X-ray carton need not be the same variant.
+- Several items deserve a second look: dungarees, wrist watch, bananas. Retail boxes (`box: true`) were never looked at.
+- The bundle carries all models (about 0.9 MB before minifying).
 
 ## Mistakes worth remembering
-A message arriving can cancel a tool call: save big files one at a time and check that they exist.
+A command over about 130 KB does not start: write big files with the Write tool, one at a time. The box's history goes on after it was emptied: cut it where the parcel begins. Surfaces built from u, v face the wrong way when one direction is reversed: v must run downwards.

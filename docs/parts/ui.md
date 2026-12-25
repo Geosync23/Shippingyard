@@ -30,13 +30,12 @@ Files: `index.html`, `src/main.js`, `src/ui/*`, `src/sound.js`, tests `tools/uit
 - **A menu for games**: a choice "Play" once a game exists (docs/MENU.md).
 
 ## Waits for others
-- **Story**: the choice "Follow a package" appears by itself when `sim.story.next` and `.follow` exist; `Menu.act('story')` then goes to `story.now`. Cards have "Follow its story" and use `story.timeline`. Never run, since there is no story yet.
+- **Story** and **unboxing** run (docs/parts/goods.md): `ui.story`, `ui.unbox`; cards have "Follow its story", "Unpack one", "Open it".
 - **Hub**: page `pages/hub.js`, parcel card and tutorial pages 3 and 4 open with real data (belts, doors, waves, one parcel card seen, by day only). Not checked: the bar "Loaded" of the waves stays empty for waves that are gone, contents and address of parcels, tapping doors, the night.
-- **Unboxing**: "Open the doors" and "Look inside" only list the contents and call `opened(sel, on)` of the views. Wanted: `unit.doors`, the goods as models (`booth.js` can show them).
 
 ## Open points, in order
-1. Hub page and parcel card in the busy hours (night, 05:00 to 08:00); the story; unboxing.
-2. "A ship on the move" is only offered when one moves within 150 clock minutes. The port always opens with three berthed ships, the first sails about ten hours later. Wanted from terminal: an opening in which a ship is just coming in; then the moment can always be there.
+1. Hub page and parcel card in the busy hours (night, 05:00 to 08:00).
+2. "A ship on the move" now uses `sim.harbour.moving()`; it is offered whenever something big is under way.
 3. Hour charts are empty in the first hour after opening: parts could start with yesterday's figures.
 4. `crane.queue` and `next` were still empty: the crane card and the vessel page show them when they come.
 5. Lapping water in `sound.js` runs on its own rhythm; take strength from `src/shared/waves.js`.
