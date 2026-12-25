@@ -2,3 +2,5 @@
 import './test.js';
 import './port/index.js';
 import './hub/index.js';
+import './town/index.js';
+import './story/index.js';
