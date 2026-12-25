@@ -1,5 +1,11 @@
 // The parts of the simulation in the order they are made. One line per part, so that several people can add theirs.
+import { weather } from './weather.js';
+import { harbour } from './harbour/index.js';
 import { stub } from './stub.js';
+import { goods } from '../goods/index.js';
 export const parts = [
+  ['goods', goods], // what is in every box and parcel
+  ['weather', weather],
+  ['harbour', harbour],
   ['stub', stub], // boxes, trucks and people standing in for the parts that are still being built
 ];
