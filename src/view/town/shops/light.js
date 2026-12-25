@@ -5,7 +5,7 @@ import { AREA } from '../../../shared/townplan.js';
 const C = .25, W = Math.ceil((AREA.x1 - AREA.x0) / C), H = Math.ceil((AREA.z1 - AREA.z0) / C), D = new Uint8Array(W * H * 4), T = new THREE.DataTexture(D, W, H); T.magFilter = T.minFilter = THREE.LinearFilter;
 export const LAMPS = { tLamps: { value: T }, uLampBox: { value: new THREE.Vector4(AREA.x0, AREA.z0, 1 / (W * C), 1 / (H * C)) }, uLampDay: { value: .5 } };
 export const GLSL_LAMPS = `uniform sampler2D tLamps;uniform vec4 uLampBox;uniform float uLampDay;
-vec3 lampLight(vec3 P,vec3 N,float night){vec2 u=(P.xz+N.xz*.5-uLampBox.xy)*uLampBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec3(0.);vec3 l=texture2D(tLamps,u).rgb;return l*l*3.2*(.66+.34*N.y)*mix(uLampDay,1.,night);}
+vec3 lampLight(vec3 P,vec3 N,float night){vec2 u=(P.xz+N.xz*.5-uLampBox.xy)*uLampBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec3(0.);vec3 l=texture2D(tLamps,u).rgb;return l*l*3.2*(.66+.34*N.y)*mix(uLampDay,.6,night);}
 `;
 export const LAMP_EMIS = 'totalEmissiveRadiance+=diffuseColor.rgb*(1.-vPbr.y*.55)*lampLight(vWP,vON,uNight);';
 // box = [x0, z0, x1, z1] of the building; rooms = [{x0, z0, x1, z1}] stop light at walls; lamps = [{x, z, r: reach in m, c: '#colour', i: strength, on}]
