@@ -35,6 +35,7 @@ export class Buses { constructor(crew) { this.crew = crew; this.sim = crew.sim; 
   // the second bus at the halt moves up when the first has left
   *moveUp(b) { if (b.at == STOPS[0] && b.slot == 1 && !this.list.some(o => o != b && (o.res != null || o.at == STOPS[0]))) { b.slot = 0; yield* this.T.follow(b.v, [[b.v.x, b.v.z], [HALT.x, HALT.z - 3], [HALT.x, b.front]], { v: 2 }); } }
   halts(b) { return this.list.filter(o => o != b && o.at == STOPS[0]); }
+  quay(x) { return onQuay(x); }
   // where to halt near a stop: a bus never stands under a quay crane
   spot(S, b) { const L = b.v.len, C = (this.sim.cranes || []).filter(c => c.kind == 'sts'); for (const d of [0, -5, 5, -10, 10, -15, 15, -20, 20, -26, 26]) { const x = S.x + d; if (C.every(c => c.x - 13.5 > x + L || c.x + 13.5 < x) && !this.list.some(o => o != b && o.at?.kind == 'quay' && Math.abs(o.v.x - x) < 16)) return x; } return null; }
   // the buses use lane 0 next to the sea (agreed with the terminal: its cranes load in the others) and pull over to the left, onto the strip along the crane rail
