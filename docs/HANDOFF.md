@@ -2,6 +2,8 @@
 Read this first if you are new here, in another session, or if your memory has just been shortened. It says where things stand and points to the rest. Keep it short and true: a wrong handoff is worse than none.
 
 ## Where things stand (25 December, 14:10 UTC)
+**Since 19:30 UTC: phase 3, jobs and the first street of the town, with nine helpers and the lead** (docs/PLAN.md 3a and 3b, docs/TOWN.md). The table below is the state of port and hub at its start.
+
 **Port and hub are complete enough to be played with; the second private preview shows commit `b3e53fc`.** The owner has the link; it is left out here because this repository is public. All seven helpers have finished their lists and rest; nothing is half done. The next round should start from what the owner says about the preview.
 
 Checked on (nearly) this version: three whole days with all parts (seeds 1001, 7, 77): no errors, every queue cleared by itself. One hour on the final commit: no errors, .58 ms a tick on a quiet machine. Opened once without `?test` in phone format: menu and start of the story. Script memory 225 MB.

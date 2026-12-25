@@ -25,7 +25,7 @@ It should lean towards real enterprise software: real plans, queues, documents, 
 - **Every place is a hub**: clicking any business, home, person or thing in the town opens the same range of experiences as the big simulations, scaled to what it is: watch it, understand it, follow its connections, play it (docs/CITY.md, "The guiding idea").
 - **Main menu**: modelled on the one of the finished station, above all its tutorial; dressed for port and parcel hub (docs/MENU.md). The rest of the interface keeps its course and should feel related.
 - **Interiors**: very detailed, beautiful and intricate, in the town and already now in the port (hub hall, control room, canteen, crane cabins, workshop).
-- **Town**: size, phases and a New England harbour look are agreed, homewares and furniture follow the grocery; building it is paused (docs/CITY.md). The port's surroundings should already belong to that town.
+- **Town**: size, phases and a New England harbour look are agreed, homewares and furniture follow the grocery; the first two blocks are being built, in the port's quality (docs/TOWN.md). The port's surroundings should already belong to that town.
 - **Water**: it has to feel alive: real moving waves on a finely divided surface, beautiful to look at, and vessels that answer to them according to their size. Gentle harbour weather only: **no storms**. One wave function for picture and simulation (`src/shared/waves.js`): small boats bob clearly, big ships breathe slowly and hardly move at the quay.
 - **Documentation is part of the work**: thorough handoff notes and design documents, renewed at milestones rather than constantly.
 

@@ -1,5 +1,5 @@
 # The town: proposal
-Status: **size, look, phases and first shops agreed; building is paused** until port and hub are finished. Nothing here is built yet except the seeds named under "Already growing".
+Status: **T1 is being built since 25 December, 19:30 UTC**: two blocks of Main Street, contract in docs/TOWN.md. The rest is the way ahead.
 
 ## What it is for
 The port and the hub end at a road to the north. The town is where the story of the package ends: van, doorstep or loading bay, box cut open, object on the shelf, wall or table. Later it becomes a complete simulated town: every building, floor and room enterable, somebody living behind every door.
@@ -66,6 +66,10 @@ Robots that drive under shelves and bring them to the packer (kept in mind on th
 - **Look** (confirmed): a New England style harbour town in cheerful colours: painted clapboard and weathered shingle houses with porches and bay windows, brick warehouses and mill buildings turned into shops and lofts, a white steeple, a lighthouse, granite kerbs and sea walls, a hill with crooked streets, pines and maples, real autumns and snowy winters.
 - **Addresses**: the hub delivers to 1,496 addresses on 34 van routes. The town that can be entered is the first district, `town: 'Port Linnet'` in `addressbook.js`: routes 0 to 5, 264 addresses, all shops among them, most of them flats in shared houses. The other districts lie beyond the portals: their vans leave and come back, their doors are not built.
 - **Shops after the grocery**: homewares **and a furniture store** come next, because their goods are seen again in people's homes. Furniture also gives the vans two-person deliveries, assembly in the room, and old pieces carried out.
+
+- **First step**: two blocks with everything in them (all homes, all floors, ten businesses, about 200 residents), of the port's quality; the other streets stay background for now. Goods arrive by van and, for large orders, on pallets by lorry.
+- **Needs**: residents act from simple needs (food, rest, washing, fun, company, an orderly home) that can be seen on their cards.
+- **Fallback**: if it becomes too heavy, town and port become separate pages and the journey between them is bridged by calculation (docs/TOWN.md, end).
 
 ## Open
 - Seasons: one season at a time, or a running year?

@@ -34,5 +34,13 @@ Seven helpers instead of twelve. Five finish their piece, write their notes for 
 ## Phase 2: hard looks
 [ ] whole days without anything stuck · [ ] every view upright and sideways · [ ] cost on a phone · [ ] independent review · [ ] page published
 
-## Phase 3: the town (agreed, paused)
+## Phase 3a: jobs (from 25 December, 19:30 UTC)
+Kit and hub jobs: ui (`src/play/kit.js`). Port jobs: terminal (`src/play/port/*`). List and rules in docs/GAMES.md.
+[ ] kit, Play menu · [ ] quay crane · [ ] tug · [ ] stowage planner · [ ] tractor · [ ] customs · [ ] shift leader · [ ] label reader · [ ] van loader · [ ] jam
+
+## Phase 3b: the first street
+Owners, contract and time table in docs/TOWN.md.
+[ ] roads and first vans · [ ] first residents · [ ] grocery runs · [ ] one thing from the ship to a kitchen · [ ] all businesses · [ ] all homes · [ ] whole days counted · [ ] close-up beauty · [ ] town jobs
+
+## Phase 3: the town (the way beyond the first street)
 Starts when phase 2 is done. See docs/CITY.md; the way beyond it is in docs/ROADMAP.md.
