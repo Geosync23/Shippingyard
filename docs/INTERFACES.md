@@ -220,3 +220,14 @@ st.dispose();
 ```
 One drawing call for each shelf (and its shadow). Near 2.3 m: about 420 triangles a piece, to 8.5 m about 100, beyond plain shapes. `st.ms` (5) = time it may take per frame. Look at it alone: `tools/goodsshelf.cjs`.
 
+## town, insides of the businesses (`src/view/town/shops/`; owner: shopview)
+```
+import { make, planOf, has } from './shops/index.js';            has(id): is there an inside yet (id of SHOPS: 'grocery', ..)
+const s = make(E, 'grocery');  parent.add(s.group);              plan and state may be given: make(E, plan, sim.town.biz.grocery). The group stands at the building's x0, floorY, z0
+s.update(dt, near);  s.done;  s.dispose();                       builds itself in steps of about 7 ms a frame (about half a second in all), then follows the state. near = false: goods only
+```
+- Reads `biz.shelves[].slots[] {item, v, n, mark}`, `biz.gear[id] {on, open, v}`, `biz.tills[]`, `biz.props[]`, `biz.spots[]`, `biz.lights` (0..1); without a state it stands there empty and at rest.
+- **Cut**: looking down, inner walls end at 2.75 m (`cut`); with the camera inside, walls are whole and roof and beams appear. Outside walls, street doors, window glass belong to facades; the shop lines them from inside (1.2 cm).
+- **Lamp light** for everything that stands inside a building of the street: `shops/light.js`. `lampMap(box, rooms, lamps)` writes a floor's lamps into one small map of the whole street; materials take `LAMPS` as uniforms, `GLSL_LAMPS` as `fdecl` and `LAMP_EMIS` as `emis`. People and goods in homes may use the same.
+- Drawing kit for homes too: `shops/fixtures.js`, `shops/things.js` (chairs, cups, plants, lamps, pots), patterns in `shops/mats.js`.
+- Alone, without the port, 10 s: `tools/slot.sh node tools/shopview/shot.mjs grocery shots/you/x_ 1280x760 "pose(26,0,14,88,90,55)" "eye(17,3,1.7,8,12)"`.

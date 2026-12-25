@@ -39,6 +39,11 @@ export function grocery() {
   // ---- cafe corner in the north-east window
   P.shelf('counter', 'cafe', 562.6, -496.6, W, 2.6, .7, 1.2, [.75], { id: 'cafe', gaps: [.35], parts: 4, form: 'tray', glass: true, serve: true }); P.thing('coffeemachine', 564.4, -496.8, W, .9, .5, 1.5, { use: [{ x: 563.6, z: -496.8, ry: E }] });
   for (const [x, z] of [[556.4, -498.7], [559.2, -498.7], [557, -495.8], [559.9, -496]]) P.thing('cafetable', x, z, 0, .7, .7, .75, { use: [{ x: x - .7, z, ry: E, seat: .46, pose: 'sit' }, { x: x + .7, z, ry: W, seat: .46, pose: 'sit' }] });
+  // ---- what stands in the way on purpose: iron columns of the hall, a hand cart with vegetables, cardboard displays, plants, the noticeboard
+  for (const [x, z] of [[521, -493], [521, -489], [531.6, -494.8], [531.6, -488.2], [524.7, -484.2], [541, -484], [554, -483.4], [554, -494.2]]) P.thing('column', x, z, 0, .4, .4, 7, { use: [] });
+  P.shelf('cart', 'veg', 517.6, -498, S, 2.2, .95, 2.3, [.72, .86], { id: 'cart', gaps: [.35, .35], parts: 3, depths: [.4, .38], step: .4, rx: .16, form: 'pile', crate: true });
+  P.shelf('promo', 'snacks', 534.6, -489.9, W, .7, .45, 1.8, [.22, .55, .88, 1.2], { id: 'promo0', gaps: [.3, .3, .29, .3], parts: 1, depths: [.36, .36, .36, .36] }); P.shelf('promo', 'drinks', 553.9, -491.6, W, .7, .45, 1.8, [.22, .6, .98], { id: 'promo1', gaps: [.35, .35, .35], parts: 1, depths: [.36, .36, .36] });
+  P.thing('planter', 514.3, -497.6, 0, .7, .7, 1.9, { use: [] }); P.thing('planter', 554.9, -499.1, 0, .6, .6, 1.6, { use: [] }); P.thing('noticeboard', 547.8, -499.5, S, 1.5, .1, 2, { solid: false, use: [{ x: 547.8, z: -498.7, ry: N }] });
   // ---- back rooms. stock: places that hold cartons (racks); pallets stand on dock.drop
   for (let i = 0; i < 9; i++) for (let l = 0; l < 3; l++) P.stock.push({ id: `r${i}${l}`, k: 'rack', x: 526.3 + i * 2.1, z: -480, y: .15 + l * .95, w: 2, d: .8, h: .85, use: { x: 526.3 + i * 2.1, z: -479, ry: N }, cap: 12 });
   for (let i = 0; i < 3; i++) P.stock.push({ id: `k${i}`, k: 'chill', x: 517.7 + i * 1.15, z: -479.9, y: .15, w: 1.1, d: .8, h: 1.9, use: { x: 517.7 + i * 1.15, z: -478.9, ry: N }, cap: 24, cold: 3 }, { id: `i${i}`, k: 'freeze', x: 513.9 + i * 1.15, z: -479.9, y: .15, w: 1.1, d: .8, h: 1.9, use: { x: 513.9 + i * 1.15, z: -478.9, ry: N }, cap: 24, cold: -20 });
