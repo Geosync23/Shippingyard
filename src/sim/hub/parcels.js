@@ -18,8 +18,8 @@ export class Parcels {
   drop(p, keep) { const i = p.i; if (this.P[i] != p) return; this.alive[i] = 0; this.P[i] = null; this.count--; this.gone++; this.free.push(i); this.touch(i); p.i = -1; p.gone = true; this.core.emit('parcel.gone', p); if (keep) { this.done.push(p); if (this.done.length > 3000) for (const q of this.done.splice(0, 500)) this.byNo.delete(q.no); } else this.byNo.delete(p.no); }
   touch(i) { this.ver[i] = ++this.version; }
   find(no) { return this.byNo.get(no) || null; }
-  note(p, code, text, who) { p.hist.push({ clock: this.core.clock, code, text, who }); if (p.hist.length > 40) p.hist.splice(1, 1); }
-  scan(p, code, place, who, text) { p.scan = { code, place, clock: this.core.clock }; this.note(p, code, text || place, who); }
+  note(p, code, text, who, place) { const e = { clock: this.core.clock, code, text, place: place || p.place }; if (who != null) { e.who = who; e.name = this.sim.people.P[who]?.name; } p.hist.push(e); if (p.hist.length > 40) p.hist.splice(1, 1); }
+  scan(p, code, place, who, text) { p.scan = { code, place, clock: this.core.clock }; this.note(p, code, text || place, who, place); }
   // put it down for good: frame is an index in frames or -1
   set(i, x, y, z, ry = 0, frame = -1) { this.x[i] = this.px[i] = x; this.y[i] = this.py[i] = y; this.z[i] = this.pz[i] = z; this.ry[i] = this.pry[i] = ry; this.rz[i] = this.rx[i] = this.prz[i] = this.prx[i] = 0; this.frame[i] = frame; this.moving[i] = 0; this.hand[i] = -1; this.line[i] = -1; this.touch(i); }
   // world coordinates, whatever frame it is in
