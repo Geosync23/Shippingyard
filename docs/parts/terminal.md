@@ -11,9 +11,10 @@
 | `depot.js` | empties: way of the trucks in and out, 3 handlers |
 | `stow.js` | stowage as stacks: `keep` stays on board, `goal` height when loaded, `on` = loading; what may be done next |
 | `quay.js` | which bay next, one box off, one box on, covers, booms, neighbours make room |
-| `fleet.js` | 32 tractors, tickets at the cranes, dispatcher (every .5 s), errands, lay-bys |
+| `fleet.js` | 36 tractors, tickets at the cranes, dispatcher (every .5 s), errands, lay-bys |
 | `calls.js` | berth plan, a call from sea to sea, unlashing and lashing, which box goes on board next, the opening state |
 | `office.js` | `sim.terminal`: ready, wanted, serve, trainIn, bring, faults, figures, `ui()` |
+| `tools/cranewatch.mjs`, `tools/jam.mjs`, `tools/claimtest.mjs` | time of the cranes and reasons for waiting; who blocks whom; games taking over jobs |
 | `standin.js` | road trucks as long as `sim.gate` is missing (only in tests) |
 
 ## Rules that keep it running
@@ -22,29 +23,44 @@
 - Every yard bay keeps 3 free slots (reservations count), so digging works inside the bay.
 - Nobody stops on a road without work: lay-by, or keep driving. Nobody waits in the short links of the aisles: the tail stands in a junction.
 - Trucks set out for the depot only when a stop or the waiting place there will be free.
+- A big ship is emptied first: loading starts when two thirds are off or a crane finds nothing more to take off (`loads`, `w.loadOk` in quay.js).
+- Cranes on one ship work in different truck lanes (`laneOf`).
+- Boxes change hands only in `pick()` and `put()` of a move M (quay.js, yard.js), for the simulation and for games.
 - Nothing is put on a flat rack; a stack with one on top counts as finished.
 - `v.free` and `v.stop` belong to traffic / cranes: never use these names for other things.
 
-## Numbers (48 h, seeds 7 to 12 and 23, without the other parts)
-550 to 780 quay moves a day, crane cycle 50 to 85 s including waits, .2 to .3 ms a tick for the whole test, 0 errors, no box lost. Big calls 12 to 24 h, one about every 17 h, berths in turns, feeder about once a day. Yard 57 % falling to 52 % in two days.
+## Numbers
+| | |
+|---|---|
+| 48 h with every part, seed 7 from 07:00 and seed 11 from 16:07 | 1435 and 1489 quay moves, 0 errors, box accounts clean every hour |
+| crane time a move, with waiting, covers, moving along and change of operator | 60 to 61 s with every part, 56 to 58 s without crew and road (24 h, seeds 7 and 12) |
+| a big ship being worked | 96 to 97 % of the time |
+| cranes on a big ship | mostly 2, often 3, now and then 4, 1 at the end |
+| digging | about one lift in eight (without the opening figures) |
+| box out of line with the crane | 15 cm at most |
 
 ## Mistakes worth remembering
 - `yield () => test` with a test that is true at once does not cost a tick: `for (;;) { ...; continue; }` around it hangs the page. Put a `yield .1` in.
 - A line comment in the middle of a long line killed the rest of it once more: use `/* */`.
 - Do not change files while tests wait in the queue: they load whatever is there when their turn comes.
+- A yard crane that waits with a box over the lane for a truck that is still coming must look out for others who stop before it, and put the box back (`coming` in yard.js).
+- A truck that turns into a lane just before its stop stands askew: up to 2.6 m off. It has to come straight through the junction (`atCrane`).
+- Trucks for the next bay must not be sent early: their queue closes the lane for the bay in work.
 - Limits on trucks per crane must never forbid the empty truck a crane is waiting for.
 
 With all other parts (12 h by day, 11 h by night): about 31 to 39 quay moves an hour, no errors, accounts clean, 1.3 to 1.7 ms a tick for everybody together. Longer runs with all parts were not made yet.
 
+## The opening
+Ocean ship at B1 half worked, B2 just arrived, feeder at F1 with two boxes to go (sails after about two hours; harbour wished 60 to 90 min). `past()` in office.js writes the 24 hours before: moves of the open calls lie between their arrival and now, one earlier (invented) ship per berth fills the rest. Hours, moves per crane since midnight and the counters of the calls add up. `hours[].clock` is the beginning of the hour, the last row is still running; cranes start from 0 at midnight.
+
 ## Weak points
-- One rehandle for about 20 lifts: real yards have 4 to 8. Weights in `calls.next` and `office.ready` (`digsFor`) set it.
-- The last ten boxes of a call go slowly: few bays left, empties come one by one from the depot (about 8 an hour).
-- After about 28 h two or three hours can pass with only the feeder at work.
-- Quay crane Q2 often has nothing to do in the opening: the bays left are too close to Q1 and Q3.
-- Crane cycle with waits is 50 to 85 s; the motion alone fits 45 to 60 s.
-- The mobile crane needs lanes 0 and 3 of Q3>Q2 closed.
-- Trailers may stand a few degrees askew at depot stops 2 and 3: not measured.
-- `core.job` wrappers exist, but no game has claimed one yet: untested. Wrong box, damage, reefer alarm and stuck twistlock came up by themselves in 30 h (seed 21); crane fault and wind stop were forced in a test: cranes hold still, then go on, accounts clean. A crane fault by chance is rare (none in those 30 h).
+- Ships load less than planned when trucks and trains bring too few exports (115 of 158 once in 48 h). Landside was asked for 260 to 280 visits a day.
+- When both big ships load at once the 36 tractors are the limit: up to 5 % of crane time waiting for the first loaded truck.
+- The last bay of a call has one crane; Q2 can be without work in the opening.
+- Empties leave the depot at about 8 an hour.
+- Trailers at depot stops 2 and 3 may stand a few degrees askew: not measured.
+- `empty.move` is not in stages yet. A crane fault by chance is rare; forced faults and the wind stop were tested before the last changes.
+- Not watched live at speed 16: only as pictures three hours apart, by day and into the night.
 
 ## Next
-1. 48 h with all parts and three seeds. 2. Watch a whole call at speed 16 in pictures, by day and night. 3. Two handlers for one busy stop of the depot. 4. Fourth crane for a late ship. 5. A test with claimed jobs.
+1. More exports with landside, then ships full. 2. Two handlers for one busy depot stop. 3. `empty.move` in stages. 4. Longer runs (a week).
