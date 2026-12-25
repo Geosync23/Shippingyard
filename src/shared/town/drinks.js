@@ -1,0 +1,2 @@
+// The six coffees of the town: how many shots, how full of milk (0..1), what they cost. For the simulation (trade/hands.js) and for the barista's game
+export const DRINKS = { espresso: { name: 'Espresso', shots: 1, milk: 0, price: 2 }, double: { name: 'Double espresso', shots: 2, milk: 0, price: 2.8 }, macchiato: { name: 'Macchiato', shots: 1, milk: .25, price: 2.4 }, cappuccino: { name: 'Cappuccino', shots: 1, milk: .55, price: 3.2 }, latte: { name: 'Milk coffee', shots: 1, milk: .9, price: 3.4 }, strong: { name: 'Strong milk coffee', shots: 2, milk: .7, price: 3.8 } };
