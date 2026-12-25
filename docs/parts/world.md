@@ -35,12 +35,12 @@ Building this part 1.5 to 2 s here. About 330 k triangles merged, plus instanced
 Day, dusk, night, rain, fog; opening view, old harbour, hill town, north, west, beach, marina, breakwater gap, 412x915. Not tested: a real phone. Not looked at closely: the lettering on the brick mills (moved last, not seen since), the bird hide, the inside of the tunnels, the hill railway in motion.
 
 ## Open, in this order
-1. People: nobody walks outside the fence. Planned as `src/sim/promenade.js`, about 60 along `WALKS` with `people.line`.
+1. People: `src/sim/promenade.js`, 64 of them on `WALKS`, home at night through front doors (0.02 to 0.08 ms a tick). They do not sit on the benches yet and the shops have no customers.
 2. Shore: marina yachts lie still at `WATER`, they should ride on harbour's waves; surf at rocks and beach; light water at the slipway at night.
 3. Measure this part alone; fewer calls: most come from plant cells (`Trees`, size 260) and from areas in the shadow pass.
-4. The camera can enter the hills: give rig.js a floor from `E.view.world.gy`.
+4. Done: the camera stays above the ground (`rig.floor` = `gy`). A hill between camera and target still hides the target.
 5. `U.uWet`: hub and other buildings do not get wet yet (kit.js).
-6. Plain plate under the hub (`plate` in index.js): remove when the hub's own ground is complete.
+6. Done: the plate under the hub is gone.
 7. Snow and autumn: land and roofs know `uSnow`, leaves do not.
 8. When the real town comes (CITY.md), `north.js` streets and `ridge2` give way to it.
 

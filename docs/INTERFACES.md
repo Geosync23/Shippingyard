@@ -129,6 +129,8 @@ Draws every entry of `sim.traffic.list`, its `trailer`, loose trailers in `sim.t
 - `MOLES` (breakwater), `OLD` (old harbour: mole, tower of the harbour master, pilot station, fish market), `MARINA`, `FERRY`, `CRUISE_HALL`, `SILOS`, `TANKS`, `BEACH`, `WALKS` (polylines people can walk on outside the fence, y 0, mole y 1).
 - `TUNNELS`: the portals of traffic are tunnel mouths. Inside it is dark: a vehicle that has gone `len` metres past the face, or whose tail is past it, may vanish.
 
+**People outside the fence** (`src/sim/promenade.js`): `sim.promenade.list`, ordinary people of `sim.people` with grid 'town'.
+
 **Weather.** `sim.weather = {kind: 'clear'|'cloud'|'fog'|'rain', amount 0..1, wind (m/s, mean), gust (m/s, now), dir (radians; the wind blows TOWARDS (cos dir, -sin dir) in x, z), wet 0..1 (ground), temp (degrees), vis (metres), text, next: {clock, kind, text}, storm (true while cranes have to stop)}`. `core.emit('weather', w)` at every change, `core.emit('storm', true|false)`. Limit for cranes: `sim.weather.limit` 20 m/s, warning from `warn` 16. `sim.weather.force = {kind, amount, wind}` or null: for games and pictures. In normal running the wind stays below the limit, `storm` only comes through `force`.
 
 ## portside (`src/shared/portplan.js`, `src/view/port/*`): `E.view.port`

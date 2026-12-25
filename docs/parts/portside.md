@@ -14,6 +14,7 @@ Written for somebody who does not know this code. Handed over to hubview on 25 D
 | `gate.js` | Canopies, kiosks, barriers, portal, gate office, coffee van, turnstile, crew bus shelter |
 | `ops.js`, `opsdeco.js` | Operations building; what hangs and lies about in it |
 | `halls.js` | Workshop and customs, dog, cartons |
+| `dress.js` | What lies about in both halls (`shed` in world metres, `garage` from the workshop's north-west corner) |
 
 ## How a room is furnished
 Kit: `Builder` (`kit.js`) merges boxes, cylinders, tubes; `push(x, y, z, ry)` / `pop()` set a frame. Everything ends in a few meshes per floor.
@@ -35,22 +36,22 @@ One flat sheet. A map of distances (.5 m a pixel; asphalt, concrete, grass, ball
 `sim.gate.lanes[]`, `sim.gate.flash`, `sim.customs.scanner / picture / exam / dog`, `sim.rail.signals`, `E.ui.screen(name, w, h)`. Without them: barriers open for any vehicle near by, the dog sits in its basket, signals are red. **With the real gate and customs none of this has run yet.**
 
 ## Numbers
-Triangles inside the operations building, floors 0 to 3: 70,000, 78,000, 191,000, 78,000. Making the whole part takes about 3 s here, with a busy machine. Whole page near the workshop: 2.0 million triangles, 197 draw calls, all parts and shadows.
+Triangles inside the operations building, floors 0 to 3: 70,000, 78,000, 191,000, 78,000. Making the whole part took 3 s; now 1.15 s on a busy machine (`E.view.port.times` lists the pieces): the kit's Builder and `tile` got faster, and the floors of the operations building are made when the camera first comes near or 5 s after the start (`build(f)` in ops.js, each floor with its own lettering). Whole page near the workshop: 2.0 million triangles, 197 draw calls, all parts and shadows.
 
 ## Looked at, not looked at
 Looked at by day: gate, gate office, control room, canteen, planning, parts of mustering hall, lockers and kitchen, workshop, customs. One night view from far. **Not looked at**: rain, snow, dusk, night inside and under the quay cranes; toilets, first aid, drying room, manager, archive, terrace, stairs close up; picking and `places` by hand; the lift.
 
 ## Open, in this order
 1. Night on the quay: the masts stand at z = -60, the lanes at -12 to -27. The lead asks whether it is too dark; talk to cranes about lamps on the portals.
-2. Making time: `Builder.geo` works vertex by vertex. Make the insides of the building only when the camera first comes near.
-3. Dark see-through patch over the tracks at the west fence (x -450, z -258): probably overlaps with the world's ground.
+2. Making time: next are ground (350 ms, map of distances), halls and tile (250 each).
+3. The dark patch at the west fence was not seen again by day (25 December).
 4. People on floors that are cut away still throw shadows into the open floor: crew has been asked.
 5. Lettering: anything wider than its atlas is cut off; the console says `sign atlas full` when one overflows (last run: not reported).
 6. Not built: bicycles (`BIKES`), `FLOWERS`, workshop `CAT`, goals on the `PITCH`, `NOTICE` board, brick `PUMPHOUSE` with the faded name, anchor sculptures, wind sock, weather mast, trees on the lawns. All have places in portplan.js.
 7. Triangles of floor 2: the many binders on the shelves; draw rows of them more simply.
 
 ## Interiors that deserve more
-Examination shed (large empty floor: pallets, scales, a strip-out in progress), workshop (bays look sparse from above: hoses, cables, parts, a pit, notices), scanner hall (officers' room), locker rooms, corridors, stairs, kitchen, the shelters and the trouble desk.
+The shed and the workshop are furnished since 25 December (seen by day and night); still plain: scanner hall (officers' room), locker rooms, corridors, stairs, kitchen, the shelters and the trouble desk.
 
 ## Mistakes worth remembering
 Long files sent in one command are lost when a message arrives first: one file at a time. A label's `px` times its width to height ratio must stay below the atlas size.
