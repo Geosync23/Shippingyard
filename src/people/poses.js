@@ -40,6 +40,7 @@ export function target(pose, S, seatH, ph, v, t, q, s, bits, bed, age = 9, hold 
     case 'hook': { const e = ease(sin(t * 1.6 + q * 9) * .5 + .5); arms(2.35 - .9 * e, 2.4 - .9 * e, .3 + .6 * e, .25 + .6 * e, wide * .6); T[10] = -.35 + .3 * e; TOOL.h = 1.72 - .5 * e; break; }
     case 'twist': { const e = sin(t * 2.3 + q * 9); squat(.22, s, .3); arms(1.05 + .16 * e, .72 - .16 * e, .55, .85, .12); T[9] = .24 * e; T[8] = .06; T[10] = -.34; TOOL.pitch = .95 + .05 * e; TOOL.h = 1.16; break; }
     case 'drive': { const e = .1 * sin(t * .7 + q * 9); arms(.72 + e, .72 - e, .78, .78, .04); T[8] = -.06; T[10] = .02; T[11] = .35 * sin(slow * .4) * sin(slow * .23); T[0] = T[1] = 1.42; T[2] = T[3] = 1.2; break; }
+    case 'operate': { const e = .07 * sin(t * 1.3 + q * 9), k = .05 * sin(t * 2.1 + q * 5); arms(.3 + e, .34 + k, 1.22 - e, 1.18 - k, .62); T[8] = .1; T[10] = .34 + .12 * sin(slow * .3); T[11] = .3 * sin(slow * .4) * sin(slow * .23); T[0] = T[1] = 1.42; T[2] = T[3] = 1.25; break; }
     case 'crouch': { const e = sin(t * 3 + q * 9) * .1; squat(1.42, s, .15); T[8] = .38; arms(.75 + e, .75 - e, .5, .55, .04); T[10] = -.05; TOOL.h = .55; break; }
     case 'kneel': { const e = sin(t * 2.6 + q * 9) * .14; squat(1.38, s); T[1] = .05; T[3] = 1.55; T[15] = .4 * s; T[2] = 1.42; T[8] = .16; arms(.7 + e, .85 - e, .7, .6, .02); T[10] = .16; TOOL.h = .7; TOOL.pitch = -.3; break; }
     case 'point': T[5] = 1.5; T[7] = .06; T[13] = .02; T[9] = .16; T[11] = -.12; T[10] = -.02; break;

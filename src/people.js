@@ -56,7 +56,7 @@ export class Crowd {
     this.stats.near = nr.n; this.stats.far = fr.n; this.stats.tiny = ty.n; nr.flush(); fr.flush(); ty.flush(); }
   // is this agent on something to sit on? decides whether reading/typing/eating is done seated, and how high the seat is
   _seat(i, pose, kind, x, z, y) { this.bed[i] = 0; if (this.wasOn[i]) { this.sit[i] = this.wasOn[i] > 9 ? this.wasOn[i] / 100 : .45; return; } if (pose == 'walk' || pose == 'stand' || pose == 'lean' || pose == 'run' || pose == 'cycle' || pose == 'lookup') { this.sit[i] = 0; return; }
-    this.sit[i] = pose == 'sit' || pose == 'drive' || pose == 'sleep' || pose == 'play' ? .45 :  WORKING.has(pose) ? 0 : this.simSit?.(i) ? .45 : seatHash.has(sk(x, z)) ? .45 : 0; }
+    this.sit[i] = pose == 'sit' || pose == 'drive' || pose == 'operate' || pose == 'sleep' || pose == 'play' ? .45 :  WORKING.has(pose) ? 0 : this.simSit?.(i) ? .45 : seatHash.has(sk(x, z)) ? .45 : 0; }
   // the middle between the hands of somebody who carries: whoever draws the thing puts it there (bottom of the thing = y - .1)
   hand(i, out = {}) { const p = POSES[this.last[i]] || '', k = .42, r = this.wr[i]; out.x = this.wx[i] + Math.sin(r) * k; out.z = this.wz[i] + Math.cos(r) * k; let h = 1.05; if (p == 'lift') { let e = Math.min(1, this.age[i] / 1.15); e = e * e * (3 - 2 * e); h = .32 + .73 * e; } else if (p == 'reach') h = 1.8; else if (p == 'hook') h = 1.5; else if (p == 'crouch') h = .55; out.y = this.wy[i] + h; out.ry = r; return out; }
   worldPos(i, out = new THREE.Vector3()) { return out.set(this.wx[i], this.wy[i], this.wz[i]); }

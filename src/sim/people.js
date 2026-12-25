@@ -1,7 +1,7 @@
 // PEOPLE. Bodies are arrays (the crowd renderer reads them), lives are generators: `yield* people.walk(p, x, z)`.
 import { hash, hash01 } from './rng.js'; import { Grid } from './nav.js'; import { seatsOf } from '../shared/vehicles.js';
 export const MAX = 2048;
-export const POSE = { stand: 0, walk: 1, sit: 2, sleep: 3, lean: 4, type: 5, phone: 6, eat: 7, play: 8, read: 9, cycle: 10, lookup: 11, carry: 12, push: 13, lift: 14, scan: 15, wave: 16, reach: 17, twist: 18, drive: 19, crouch: 20, point: 21, pull: 22, climb: 23, sweep: 24, signal: 25, heave: 26, hook: 27, drink: 28, kneel: 29 };
+export const POSE = { stand: 0, walk: 1, sit: 2, sleep: 3, lean: 4, type: 5, phone: 6, eat: 7, play: 8, read: 9, cycle: 10, lookup: 11, carry: 12, push: 13, lift: 14, scan: 15, wave: 16, reach: 17, twist: 18, drive: 19, crouch: 20, point: 21, pull: 22, climb: 23, sweep: 24, signal: 25, heave: 26, hook: 27, drink: 28, kneel: 29, operate: 30 };
 export const ACC = { suitcase: 1, backpack: 2, bag: 4, hat: 8, longHair: 16, coat: 32, headphones: 64, cup: 128, uniform: 256, hivis: 512, child: 1024, umbrella: 2048, flowers: 4096, beard: 8192 };
 // what somebody has in the hand (A.hold), drawn by the crowd
 export const HOLD = { none: 0, rod: 1, bar: 2, clipboard: 3, tablet: 4, radio: 5, broom: 6, scanner: 7, twistlock: 8, rope: 9, coffee: 10, parcel: 11, spanner: 12, flag: 13, mop: 14, tray: 15, box: 16, cone: 17, torch: 18, line: 19, bag: 20 };
