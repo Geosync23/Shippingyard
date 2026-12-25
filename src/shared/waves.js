@@ -33,6 +33,6 @@ float chopAt(vec2 p){return .5+.5*wsm(740.,980.,p.y)-.32*wsm(330.,390.,p.x)*(1.-
 // displacement of a surface point; cell: size of the mesh here, waves too short for it are left out
 vec3 waveAt(vec2 p,float shoal,float cell){float s=swellAt(p)*shoal,c=chopAt(p)*shoal;vec3 o=vec3(0.);for(int i=0;i<NW;i++){float a=uAmp[i]*mix(c,s,WS[i].x)*smoothstep(2.2,5.,WS[i].y/cell);float f=WV[i].z*dot(WV[i].xy,p)-WV[i].w*uWT;o.y+=a*cos(f);float h=-a*${F(STEEP)}*sin(f);o.xz+=WV[i].xy*h;}return o;}
 // slope (dy/dx, dy/dz) and height at an undisplaced point; px: size of a pixel on the water
-vec3 waveSlope(vec2 p,float shoal,float px){float s=swellAt(p)*shoal,c=chopAt(p)*shoal;vec3 o=vec3(0.);for(int i=0;i<NW;i++){float a=uAmp[i]*mix(c,s,WS[i].x)*smoothstep(1.5,4.,WS[i].y/px);float f=WV[i].z*dot(WV[i].xy,p)-WV[i].w*uWT;o.xy-=WV[i].xy*(a*WV[i].z*sin(f));o.z+=a*cos(f);}return o;}
+vec3 waveSlope(vec2 p,float shoal,float px){float s=swellAt(p)*shoal,c=chopAt(p)*shoal;vec3 o=vec3(0.);for(int i=0;i<NW;i++){float a=uAmp[i]*mix(c,s,WS[i].x)*smoothstep(1.5,4.,WS[i].y/px);if(a<.0006)continue;float f=WV[i].z*dot(WV[i].xy,p)-WV[i].w*uWT;o.xy-=WV[i].xy*(a*WV[i].z*sin(f));o.z+=a*cos(f);}return o;}
 `;
 export { WATER };
