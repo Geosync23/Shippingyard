@@ -1,32 +1,40 @@
 # Hub, simulation side (hubsim)
-Status: plan, addresses, parcels, belts and sorter work and are tested alone. Yard, people's work and shifts are NOT written yet, so **the hub is not registered in `src/sim/parts.js`** (index.js imports yard.js, work.js, staff.js, which do not exist).
+Registered in `src/sim/parts.js`, runs whole days. Every parcel is one record with one place; `tools/hubtest.mjs` counts them.
 
-## What exists
-| File | State |
+## Files
+| File | What |
 |---|---|
-| `src/shared/hubplan.js` | Done, hubview draws from it. Keep coordinates stable. `LOOP`, `LINES`, `OUTS`, `SMALL`, `TUNNELS`, `DOORS_S/N`, `BOOM`, `RACKS`, `PACK`, `HOLD`, `IRREG`, `ROOMS`, `THINGS`, `PARK`, `VANPARK`, `WASH`, `BUS`. Lines join end to start; checked |
-| `src/shared/addressbook.js` | 34 routes x 44 stops, each town shop once on routes 0 to 5, 10 long-road regions (`REGIONS`), `farAddress` |
-| `src/sim/hub/parcels.js` | `Parcels` (arrays and records), `shape` (from goods), `address` (label, route, shelf), `Packer` (walls in trailers, cages) |
-| `src/sim/hub/belts.js` | `Belts`: all lines, induction with reserved carriers, loop, chutes, tilt trays, flights, jams |
-| `src/sim/hub/index.js` | `Hub`: grids, frames, gear, hands, sort plan, tunnel reading, bags, exceptions, figures. Syntax checked only, never run |
-| `tools/hubbelts.mjs` | Belts alone, no people: 1,440 parcels in 900 s, none lost, no jump over .42 m a tick, 0.09 ms a tick |
-Interface: "hub" in docs/INTERFACES.md. It describes the target; `ui()` and `report()` of the hub are still to be written.
+| `src/shared/hubplan.js` | the plan: `LOOP`, `LINES`, `OUTS`, `SMALL`, doors, racks, rooms, `THINGS` (furniture, partly by hubview), yard |
+| `src/shared/addressbook.js` | 34 routes x 44 stops; routes 0 to 5 are the town with real doors; 10 long roads (`REGIONS`) |
+| `src/sim/hub/parcels.js` | arrays and records, `shape` (what a parcel is), `address`, `Packer` (walls in trailers), `Heap` (cages) |
+| `src/sim/hub/belts.js` | lines, induction, loop, chutes, tilt trays, flights, jams |
+| `src/sim/hub/index.js` | puts it together: walking grids `hub`, `hubm`, `fork`; hands, gear, sort plan, reading, bags, exceptions, `ui()`, `report()`, `fillBelts()` (belts filled when the page opens) |
+| `src/sim/hub/yard.js` | trailers, doors, yard tractors, road trucks, vans, containers, shop lorries, state at the start |
+| `src/sim/hub/work.js` | one generator per task; each does a short piece and returns true, or false when there is nothing to do |
+| `src/sim/hub/staff.js` | jobs, shifts, breaks, staff bus, drivers, desks, forklifts, shunting vans |
+| `tools/hubtest.mjs` | `[hours] [start minute] [seed] [q]`, `WITH=crew,terminal,..` adds parts. Reports lost and double parcels, hanging people, belts, trailers |
+| `tools/hubbelts.mjs` | belts alone |
 
-## How the belts work
-A line is a path with a list of parcels, front first. Belts move as a whole and stop when the front cannot pass on; rollers, chutes and the singulator (`each`) move parcels one by one. When a parcel changes line, `attach` keeps its place in the world as `lat, dy, ang`, which then settle: so nothing jumps, also when a person lays it down. The singulator lets one go every .62 s (a carrier passes every .6 s). An induct holds at `hold`, reserves a free carrier and arrives with it. `rem` = metres to the way out; a full chute adds a lap. Lines are stepped downstream first.
+## How it works
+- **Belts**: a line is a path with parcels in a row. Belts move as a whole, rollers, chutes and the singulator parcel by parcel. `attach` keeps a parcel's place in the world when it changes line (`lat, dy, ang` settle), so nothing jumps. Inducts reserve a free carrier and arrive with it; whoever has waited 9 s longer goes first (`hungry`), or the last feeding line starves. After three laps a parcel for a full door goes to the hold.
+- **People** try the tasks of their job in order (`JOBS.does`) and wait at their place when all return false. A parcel is claimed with `who` before it is lifted.
+- **Trailers** are one object handed on by hitch and unhitch; `t.hub` holds kind, state, load, packer. Kinds: in, out, empty, box, shop. Loads are frames: parcels keep local coordinates.
+- **Doors west of x 503** have no room for the usual approach: the truck pulls forward off the lane first.
+- **Vans**: park, load, closing, away, home, unload, toPark. On leaving through the portal the parcels leave the arrays; their records are delivered stop by stop.
+- **Shops**: three lorries with 7 pallets each, staged in the evening, event `shop.delivery`.
 
-## Numbers
-Loop 344 m, 287 carriers, 2 m/s, lap 172 s, 1.67 carriers a second. Target day: in 5 night trailers x 380 (85% local), 3 day and 3 evening x 330 (90% transit), 2 direct containers x 350, 2 stock containers x 120 cartons, 500 orders, 34 vans x 20 pick-ups, 40 at the counter; out 34 vans x 68, 10 trailers x 350. One person: unload 2 s, load a trailer 3 s, a van 8 s. None of this is measured yet.
+## Numbers (measured, about 9,500 parcels a day)
+Sorter limit 800 an hour of the clock. Busiest: 02:30 to 05:30 (600 to 820 an hour), 15:00 to 21:30 (600 to 750), 11:00 (650 to 720). Quietest: 22:00 to 01:00 and 07:30 to 09:00 (380 to 480). Vans leave 07:30 to 08:06, come home 15:55 to 19:00. About 63 to 80 people, 150 at shift changes. Hub, its traffic and people: 0.2 to 0.35 ms a tick on this machine.
 
-## Next steps, in this order
-1. **yard.js** `Yard(hub)` with `start, vans[34] {state: 'park'|'load'|'closing'|'away'|'unload'}, waves(), board(), report()`. Trailers are objects handed on by `traffic.hitch/unhitch`; put `{kind 'in'|'out'|'empty'|'box', load[], n0, plan, packer, f}` in `t.hub`. Road trucks bring and fetch in row B, two jockeys shuffle between park and doors. Docking: stop on the apron (z -176, westbound) with the tail 8 m past the door, `follow(.., {reverse: true})`. Doors west of x 505 have no room for that: pull forward south-west off the lane first. One manoeuvre at a time in 35 m, and a blocker about 10 m behind the tail keeps followers away. Vans dock from N2>N0 (tail 6 m past), park by driving through `VANPARK` from N0>N1. Then `takeContainer, giveEmpty, emptyReady, wantContainers` (agreed with landside).
-2. **work.js** `Work(hub)`: one generator per task, doing one short piece and returning false when there is nothing: unload, lineload, vanload, small feed, bagging, hold cages, tipping, hand coding, rewrap, long goods by cart, strip to pallets, forklift, pick, pack, customs, jams, pick-ups. Use `hub.grab / lay / onLine`, wrap in `core.job`. Jams should clear by themselves after 200 s if nobody comes.
-3. **staff.js** `Staff(hub)` with `start, present(), board()`: shifts 02:15, 08:00, 15:45, 22:15; staff bus to `BUS`; breaks in the canteen; about 200 employed. Drivers come about 06:45.
-4. Starting state for any minute of the day (vans partly loaded, trailers partly full, cages, racks), then `ui()`, `report()`, registration in parts.js.
-5. `tools/hubtest.mjs`: no parcel lost or double, nobody stuck, 48 clock hours, several seeds, under 1.2 ms a tick.
+## Mistakes worth remembering
+- Two people at one chute took the same parcel: claim before the first yield. The same for yard tractors: reserve before driving.
+- Vans docking with `careful` on and walkers in the lane waited for each other: manoeuvres use `careful: false`.
+- Washing queue waited on the road: decide before leaving the dock.
+- A shared scratch object (`W`) must be copied before the next yield.
 
-## Weak points and open questions
-- The address book has 1,496 addresses; the decided town has 80 to 90 buildings and 600 to 800 residents. Decide which routes are the real town (0 to 5?) and which are the country round it, and put house numbers there onto real buildings. New England character for names and streets.
-- Grocery (Marigold Market), homewares (Copper Pan) and furniture (Mole End Furniture) are receivers, but get one ordinary stop each, no pallets yet.
-- Parcels over 1.05 m never go on the loop: they need the cart work of step 2.
-- `RB` (hand coding back to the sorter), moved `PACK` benches and new row A of `PARK` came after hubview's first reading: tell them if the picture disagrees.
+## Weak points, next steps
+1. Night: the hold gets full about midnight when many parcels wait (cages about 12 parcels each). Watch `HD0`, `HD1` in the test.
+2. Not built: returns desk, customers at the counter, leaking parcel, wrong van, late trailer held by a decision. `missort` is always 0.
+3. Forklift turns are on the spot; staged goods and nested cages are not obstacles for walkers.
+4. The pick orders come from nowhere: later from the town.
+5. Robots under the shelves: `rackPos` and `forklift` are the place to start.
