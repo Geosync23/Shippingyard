@@ -25,8 +25,8 @@ export class Buses { constructor(crew) { this.crew = crew; this.sim = crew.sim; 
     for (const q of off) { b.on.splice(b.on.indexOf(q), 1); P.off(q.s.p); this.sim.core.run(this.step(q, dx, dz, v), 'steps out'); yield 1.1; }
     const t0 = this.sim.t; for (; ;) { const q = b.on.length < b.cap && this.wait.find(mine); if (!q) { if (S.kind == 'halt' && b.on.length && b.on.length < b.cap && this.sim.t - t0 < 16) { yield 1; continue; } break; }
       q.bus = b; this.wait.splice(this.wait.indexOf(q), 1); if (q.b.kind == 'row' && b.row == null) b.row = q.b.row; let seat = 0; while (b.on.some(o => o.seat == seat)) seat++; q.seat = seat; q.in = false; b.on.push(q); this.sim.core.run(this.enter(q, dx, dz, v), 'gets in'); yield 1.1; }
-    b.over = false; yield* slow(() => b.on.every(q => q.in)); v.side = 0; yield .6; }
-  *enter(q, dx, dz, v) { const P = this.sim.people, p = q.s.p; p.mine = v; p.grid = 'bus'; yield* P.line(p, dx, dz, 0, 1.6); P.ride(p, v, q.seat); P.say(p, `Rides the crew bus to ${q.b.name}`); q.in = true; }
+    b.over = false; { const t1 = this.sim.t; yield* slow(() => b.on.every(q => q.in) || this.sim.t - t1 > 14); for (const q of b.on.filter(q => !q.in)) { this.pushed = (this.pushed || 0) + 1; q.late = true; P.ride(q.s.p, v, q.seat); q.in = true; } } v.side = 0; yield .6; }
+  *enter(q, dx, dz, v) { const P = this.sim.people, p = q.s.p; p.mine = v; p.grid = 'bus'; yield* P.line(p, dx, dz, 0, 1.6); if (q.late) return; P.ride(p, v, q.seat); P.say(p, `Rides the crew bus to ${q.b.name}`); q.in = true; }
   *step(q, dx, dz, v) { const P = this.sim.people, p = q.s.p; p.grid = 'bus'; yield* P.line(p, dx, dz, 0, 1.4); p.grid = 'out'; p.mine = null; q.done = true; }
   // a place at the halt is booked before a bus turns towards it; without one it goes on to the first stop on the quay, a short walk away. Nobody ever waits on the road
   book(b) { if (b.res != null) return true; const full = k => this.list.some(o => o != b && (o.res == k || o.at == STOPS[0] && o.slot == k || o.big && (o.res != null || o.at == STOPS[0]))); if (full(1) || b.big && full(0)) return false; b.res = full(0) ? 1 : 0; return true; }

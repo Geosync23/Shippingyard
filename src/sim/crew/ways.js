@@ -26,13 +26,14 @@ export function street(sim) { const T = sim.traffic, G = sim.nav.grids.out, A = 
   sim.people.offRoad = off;
   // who is near is looked up once a second; between that only those few are asked
   const look = p => { const N = p.nearV || (p.nearV = []), x = A.x[p.i], z = A.z[p.i]; N.length = 0; for (const v of T.list) { const dx = v.x - x, dz = v.z - z; if (dx < 58 && dx > -58 && dz < 58 && dz > -58 && v != p.veh) N.push(v); } p.nearT = sim.core.tick; };
-  const M = .45, HARD = .1; // stays that far from a vehicle; whoever is nearer already may slide along it, but not into it
-  return (p, ux, uz, tx, tz, wait) => { const i = p.i, tick = sim.core.tick, x = A.x[i], z = A.z[i], nx = x + ux * 1.1, nz = z + uz * 1.1, a = G.idx(x, z), b = G.idx(nx, nz), on = a >= 0 && road[a] == 1, next = b >= 0 && road[b] == 1;
+  const FAR = .45, HARD = .1; // stays that far from a vehicle; whoever is nearer already may slide along it, but not into it
+  return (p, ux, uz, tx, tz, wait) => { const i = p.i, tick = sim.core.tick, M = p.dodge ? .2 : FAR, x = A.x[i], z = A.z[i], nx = x + ux * 1.1, nz = z + uz * 1.1, a = G.idx(x, z), b = G.idx(nx, nz), on = a >= 0 && road[a] == 1, next = b >= 0 && road[b] == 1;
     if (!on && !next) { if (p.blk) off(p); if (!wait && (tick + i) % 3) return 0; } if (!p.nearV || tick - p.nearT > 10) look(p); let ask = false, brave = false; const N = p.nearV;
     for (let n = 0; n < N.length; n++) { const v = N[n]; if (v == p.mine || !v.alive) continue; const mv = v.v > .3, c0 = Math.cos(v.ry), s0 = Math.sin(v.ry), dx = x - v.x, dz = z - v.z; if (dx * dx + dz * dz > 420 && !(mv && (on || next))) continue; const w = v.K.w / 2;
       for (let part = 0; part < 2; part++) { const q = part ? v.trailer : v; if (!q) break; const c = part ? Math.cos(q.ry) : c0, s = part ? Math.sin(q.ry) : s0, X = nx - q.x, Z = nz - q.z, f = X * c - Z * s, l = X * s + Z * c, X0 = x - q.x, Z0 = z - q.z, fn = X0 * c - Z0 * s, ln = X0 * s + Z0 * c, f1 = part ? 1.2 : 0, f0 = part ? -(v.K.tl || 12) : -v.len, al = l < 0 ? -l : l, an = ln < 0 ? -ln : ln;
         if (f < f1 + M && f > f0 - M && al < w + M) { const inNow = fn < f1 + M && fn > f0 - M && an < w + M; if (inNow && (fn < f1 && fn > f0 && an < w || !(f < f1 + HARD && f > f0 - HARD && al < w + HARD))) continue; if (v.v < .1 && wait > .8 + (p.id % 7) * .15) { p.block = { v: q, f0: v.trailer && !part ? f0 - 10 : f0, f1: part ? f1 + 5 : f1, w }; return 2; } return 1; }
-        if (!part && mv && (on || next)) { const reach = v.v * 2.6 + 2.5; if (f > -1 && f < reach && al < w + .7) { if (an < w + .55) continue; if (fn > v.v * v.v / 3.2 + 4 && wait > 4) { brave = true; continue; } ask = true; } } } }
-    if (ask) return 1;
+        if (!part && mv && (on || next)) { const reach = v.v * 2.6 + 2.5; if (f > -1 && f < reach && al < w + .7) { if (an < w + .55) continue; if (fn > v.v * v.v / 3.2 + 3 && wait > 4) { brave = true; continue; } ask = true; } } } }
+    // nobody lets me over: after seven seconds I put a foot on the road, and the next one who can brakes
+    if (ask) { if (wait > 7 && next && !on) { const k = p.blk || (p.blk = { x: 0, z: 0, r: .5, on: true, walk: true, p: i }, T.blockers.push(p.blk), p.blk); k.x = x + ux * 1.7; k.z = z + uz * 1.7; } return 1; }
     if (on || next) { const k = p.blk || (p.blk = { x: 0, z: 0, r: .5, on: true, walk: true, p: i }, T.blockers.push(p.blk), p.blk); const h = brave || on ? .9 : .2; k.x = x + ux * h; k.z = z + uz * h; }
     return 0; }; }
