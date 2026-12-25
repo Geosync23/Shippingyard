@@ -1,6 +1,12 @@
 # History: what happened, and mistakes worth remembering
 Newest first. Not a commit log: only what somebody should know before touching the same thing.
 
+## 25 December, evening: the first street
+- **From plan to 232 living residents in 75 minutes**: worked because the contract (docs/TOWN.md) and one shared plan file existed before anybody started, and because every part had a simple version registered in its first hour.
+- **Games that only looked real**: four shop games ran their own little world and nothing reached the shop. Rule one of docs/GAMES.md is checked first from now on: what the player makes must be found in the simulation afterwards.
+- **An unfinished edit of a shared file stopped the page for everybody** (a property defined twice in the kit for games). Larger edits on a copy; open the page once before a shared file stays changed.
+- **Triangles**: a beautifully furnished floor or shop costs twice the budget at once. Simple shapes for the view from above belong to the first version, not to the last.
+
 ## 25 December, second round: everything runs together
 - **Traffic stood still for good in whole-day runs.** Causes, one by one: trains stood so that both gantries shared one lane; the terminal sent tractors to the train without asking for room; a bend passed too close to parking bays; two manoeuvring vehicles waited for each other; staff coaches all arrived at once. Lesson: only 24 h runs with all parts show this, each part alone was clean.
 - **A handsome hall can still be empty**: the hub was finished in structure, but wide floors and few parcels made it dull. Judge density at a quiet hour too, not only at the peak.
