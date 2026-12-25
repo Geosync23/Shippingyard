@@ -1,24 +1,44 @@
 # People and crew: from the inside
-State: paused. Bodies, clothes, movements and ways are in the page. **The port's own staff (shifts, gangs, buses) does not exist yet**: `sim.crew` has the ground for walkers and plain waits in the agreed shape (docs/INTERFACES.md, "crew").
+State: the port's staff is at work. About 370 people on the roster, 125 on shift, 12 day staff. Run it: `tools/slot.sh node tools/crew/soak.mjs 2.6 795 7 1` (a shift change), `.. 26 400 11` (a day). Pictures: `tools/crew/look.sh`, all roles and poses: `tools/crew/sheet.sh`.
 
-## What exists
-- `src/sim/people.js`: arrays `A` (now also `hold`, `size`, `bare`: 1 = own clothes, 2 = helmet off), `ride`, `sitAt(p, fn)`, `off`, `alight`, `board`/`ashore` (world <-> ship's frame), `act`, `take`, `handAt`; `walk` (path over grids and doors, `via` points for stairs), `line` (keeps right, steps aside for others by at most 4.5 cm a tick, waits or goes round vehicles through `people.street`). `SEATS` = seats per kind of vehicle. `POSE`, `HOLD`, `ROLES`.
-- `src/sim/nav.js`: A* on typed heaps, `Grid.work` spreads questions over ticks (walkers wait above 14,000 cells a tick). About 1.6 ms for a long route, 10 ms at worst.
-- `src/sim/crew/ways.js`: grid `out` (2 m, shifted to z -350.9 so that cell middles fall on the painted walkways) from `portplan.js` and the traffic lanes, `road` flags, islands closed; doors and stairs of the operations building; `street()` = kerb, gaps, blockers, going round standing vehicles.
-- Picture: `src/people.js` (crowd, three draw calls, `hand(i)`), `src/people/poses.js` (all movements as formulas), `clothes.js` (outfits by role), `gear.js` (helmets, radios, life jackets, tools), `bits.js` (gear bits), `geo.js`, `shader.js` (vests, silver bands that shine at night, mast light, cut of the operations building by `uCut.y`).
+## Files
+| File | What |
+|---|---|
+| `src/sim/people.js`, `nav.js` | bodies as arrays, walking, stepping aside, riding, boarding; paths. Hub, harbour and world use them too |
+| `src/sim/crew/ways.js` | outdoor grid from `portplan.js` and the lanes; stairs; `street()`: kerb, gaps, blockers, round standing vehicles |
+| `crew/index.js` | `Crew`: roster clock, a person's shift from coach to coach, relief of drivers, what others may call, words for cards |
+| `crew/roster.js` | posts, who works in which shift, titles, homes, habits, talk |
+| `crew/bus.js` | two minibuses and one large bus on a round (halt > quay westwards > yard row 2 > halt), staff coaches, own cars |
+| `crew/rooms.js` | chairs, coffee, canteen queue and meals, changing, briefing, huts on the quay |
+| `crew/cranes.js` | stairs that move with the crane, taking over in the cabin |
+| `crew/gangs.js` | lashing, twistlocks, mooring |
+| `crew/jobs.js` | one generator per job: what somebody does on the post |
+| `src/people.js`, `src/people/*` | the crowd picture: three draw calls, clothes, gear, poses as formulas |
 
-## Checks
-`tools/slot.sh node tools/crew/walktest.mjs 6000`: 160 walkers over all floors and the whole port among 30 trucks: 0 lost, 0 jumps; 50 of about 96,000 samples stood inside a vehicle's outline (still to be cured). `node tools/crew/navtest.mjs`: 544 places reached from the control room, 0 lost. `tools/crew/sheet.sh name`: pictures of all roles and poses. Seen by day and at night, near and middle; **not yet looked at: far away, phone upright.**
+## How a shift runs (clock minutes before the start)
+44: coaches (55 s apart) and cars set out · 32 to 24: changing (`A.bare` 1 = own clothes, 2 = helmet off) · to 14: benches in the muster hall, foreman speaks · then on foot or by bus to the post. The new one takes the post (`post.holder`), the old one gets `s.release` and goes home: bus, sometimes a meal, changing, coach. Without a successor people leave at the end of the shift, at the latest 45 minutes after it.
+Everything outside a person's routine comes as `s.call = {run}` (`gangs.give`): waits let go of it within half a second. Waits use `slow()` (twice a second), not a test every tick.
+- **Cranes**: the new operator climbs (attached to the crane by `sitAt(.., late)`), waits at the landing (`due`), the terminal calls `relieve` between two moves. Relief operators give quay crane operators a break in the middle of the shift.
+- **Tractors**: new drivers wait on the walkway z -71; `due(v)` binds one to a tractor at the end of a trip, at most six at a time; the change happens in the lay-by.
+- **Lashing**: two gangs of four, two people at each end of a bay, about 60 to 80 s a bay; a bay that nobody can do in 480 s is declared done (counted in `slowBays`).
+- **Mooring**: gangs fore and aft of three; `ship.near` sends them ahead.
 
-## Next steps, in this order
-1. `src/sim/crew/roster.js`: posts and three shifts (6, 14, 22) plus day staff (8 to 16.30); persistent staff records with home, habit, log, mood. Posts: all `sim.cranes`, `terminal.tractors`, handlers, 2 relief operators, 2 lashing gangs of 4, 2 twistlock hands a quay crane, 3 checkers, 2 foremen, 6 linesmen, 2 reefer and 4 other mechanics, 3 bus drivers, 10 control desks (`SEATS[3].post`), canteen 5, cleaners 2, guards 2, reception, first aid, offices, and for landside: gate.clerk1, gate.clerk2, gate.out, gate.trouble, customs.1, customs.2, customs.dog, rail.foreman, rail.1, rail.2 (night: one clerk, one officer, two rail).
-2. `src/sim/crew/bus.js`: three crew buses (kind `crew`, 12 seats) on a ring: `HALT` > quay westwards (lay-by at z -31.2, passengers use the door on the right) > one yard row eastwards (stops in its lane) > `HALT`; requests with from and to; walk when under 150 m. Leave the halt only when junction Q4 is empty. Staff coach from TOWN into the park (`P2>P0`, aisle z -70.5), own cars into `CARPARK`, `traffic.merge` to leave.
-3. Life of a shift in clock minutes before the start: coach at -32, lockers (`bare` 1 to 0), muster hall -24, buses -17, at the post by -10 to +5; everybody starts at the post when the simulation begins.
-4. Operators: walk along `STS/RTG/RMG/MHC.climb` attached to the crane (`sitAt` with a function), swap with the trolley at `rest`, set `crane.op`. The riding step must then run after the cranes have moved, or the operator lags one tick. Tractor drivers swap at `v.reliefAt`.
-5. Gangs: lashing (board by `harbour.board`, side deck `DECKWAY`, gap between bays, `ship.rods`), twistlocks, `moor`/`unmoor` along `ship.lines` (`k` 0, .5, 1), rests in `HUTS`. Harbour does its own mooring until `crew.moor` exists.
-6. Canteen, control room, rounds, mechanics with a service truck, dog, `about(i)`, `ui()`; remove the walkers of `stub.js`.
-7. Ships will heave, pitch and roll: agree the fields with harbour and add them to `poses` in `src/people.js` so that people stand on the moving deck.
+## Numbers
+26 h, seed 11: 378 people relieved or sent home, 89 cabin changes, 0 forced, no post empty, 231 bus rides, 169 meals, 2 late. A shift change takes until about two hours after the start. Cost: people and crew together about 15 % of a tick.
+
+## Weak
+- Buses are slow in the queues on the quay (a round takes 5 to 8 minutes of motion), so many people walk; it looks alive, but it is the limit of the shift change.
+- Twistlock hands: a few samples in a hundred lie inside a trailer that is still turning.
+- `repair()` works on foot or by bus; no service truck yet. `plug()` does nothing.
+- Landside may `lend(id)` a clerk or officer and must `back(id)`; if it only poses the person, his own routine argues with it.
+- Not seen yet: sound; a real phone.
 
 ## Mistakes worth remembering
-- A* over walkways narrower than a cell: paint thin rectangles at least one cell wide.
-- GLSL functions must stand before their use; the crowd shader is one long string, so read the line number in the error.
+- A person who stands still on a road keeps his entry in `traffic.blockers` and closes the road: `offRoad` at the end of every walk, on boarding, riding, dropping.
+- Between two standing vehicles nobody could move, because every step was "too near": whoever is near already may slide along, only not deeper in.
+- Parking: a car that has to merge while it stands in the lane waits for the car behind, which waits for it. It joins at once now.
+- `Q3>Q2` lanes 0 and 3 are shut: a bus sent there waits for ever. Goals at the very start of a lane are never reached.
+- `cellN` must be old at the start, or stale chains loop for ever.
+
+## Next
+A service truck for mechanics; mechanics' cage on box tops; foremen who lead somebody to the next bay; more small moments (birthday cake, the cat in the workshop); children of `TALK` by weather and ship.

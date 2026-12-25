@@ -1,7 +1,6 @@
 // The parts of the simulation in the order they are made. One line per part, so that several people can add theirs.
 import { weather } from './weather.js';
 import { harbour } from './harbour/index.js';
-import { stub } from './stub.js';
 import { crew } from './crew/index.js';
 import { terminal } from './terminal/index.js';
 import { goods } from '../goods/index.js';
@@ -22,5 +21,4 @@ export const parts = [
   ['hub', hub], // Magpie Parcels: parcels, belts, vans, trailers, shifts
   ['story', story], // follows one package from the ship to the van
   ['promenade', promenade], // townspeople along the waterfront
-  ['stub', stub], // boxes, trucks and people standing in for the parts that are still being built
 ];
