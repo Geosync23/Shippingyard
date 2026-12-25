@@ -8,6 +8,7 @@ Written for somebody who does not know this code. Files in `src/view/hub/`:
 | `shell.js` | building from outside, the bird (`magpie`), the word mark (`word`) |
 | `inside.js` | floor paint, rooms, mezzanine, racks, signs, posters, cable trays, bridges |
 | `furniture.js` | one small builder per kind in hubplan's `THINGS`, helpers `mug`, `papers`, `gun`, `mon` |
+| `props.js`, `wear.js`, `ceiling.js`, `lod.js` | equipment on the floor, worn places, roof from below, near and plain versions |
 | `machines.js` | belts, loop, chutes, spirals, booms, tunnels, small sort. `sweep` pulls a profile along a path |
 | `moving.js` | roll doors, dock plates, lamps, cages, carts, pallets, sacks, all parcels |
 | `parcels.js` | thousands of parcels: three shapes, near and far, one shader (tape, label with colour band, brand, marks) |
@@ -22,18 +23,23 @@ Light for the whole site: `GLSL_HUB` in `src/shared/hublights.js`, used by the k
 - **Belts**: one mesh; the shader shifts the marks by the metres each line has run (`uB[line]`: shift, boom length, state, fill).
 - **Parcels**: `add()` fills instance arrays every frame. Label bands: 1 to 6 vans, 7 to 12 trailers (`bandOf`).
 
-## Numbers
-Triangles: outside 37 k, inside 240 k, yard 31 k, plus moving copies. Hub, vehicles and people alone, shadows included: 610 k from above, 950 k close to the racks with many cartons; 106 to 118 draw calls. `update` 1.2 ms with 1,640 parcels (software machine). Making it takes 0.65 s.
+- **Filling the floor**: equipment is a block at the end of hubplan's `THINGS`, drawn in `props.js`. It was placed from maps of where people, trucks and cages went in 19 simulated hours. `wear.js` holds the same map: the floor is worn where they really go. After bigger changes of ways make both again (sum positions of `sim.people` and `sim.traffic` per square metre).
+- **Two versions** (`lod.js`): a `Dual` is a Builder that collects a plain version at the same time; `LodField` shows the fine one nearer than 28 m, square by square. Also used by the yard and by the port's gear.
+- **Standing inside**: when the camera itself is in the hall the roof closes and `ceiling.js` appears; sunlight still comes in.
+- **Screens on desks**: `mon()` notes its place in `MONS`, `inside.js` paints pictures on them (fixed pictures, not live). `SEATS` does the same for chairs and tells the crowd.
+
+## Numbers (25 December, shadows included)
+Whole page over the open hub from 270 m: 0.92 million triangles, 247 calls. Hub, people and vehicles alone at the racks from 45 m: 0.51 million (was 0.97). Inside 475 k near, 237 k plain. Making it: 1.7 s on a machine with load 9.
 
 ## Looked at
-Day, night, 412x915, from 420 m to 5 m, with the real `sim.hub` at 5:00, 5:30 and 21:40. The wall screens and the card of a picked parcel were checked in the whole page. Not looked at: rain, snow, a full stock of parcels at the busiest minute, touch on a real phone.
-Whole page over the open hub, everybody's parts and shadows: 1.43 million triangles, 162 draw calls.
+Day and night, 412x915, from 420 m to 1.6 m, from inside under the roof. Not looked at: rain, snow, touch on a real phone, morning rush with the new equipment.
 
 ## Weak points, next
-1. The 950 k near the racks: draw cartons in the middle of racks more simply.
-2. `sofa` area and the west end of the mezzanine are roomy; the ground floor between the inbound lines is large and bare when nobody works there.
-3. The bridges over the low belts (`inside.js`) are not known to the simulation: nobody walks over them, somebody may walk through their feet.
-4. Glass of the porch and rooms has no reflection of its own.
+1. The bridges over the low belts are not known to the simulation: nobody uses them, somebody may walk through their feet.
+2. The desks of the shift leads, the rest corner and the practice trailer have no people yet (hubsim).
+3. Pictures on desk screens stand still; the wall screens are live.
+4. Hold area: many empty cages by day, that is how the day runs.
+5. Fine and plain version change at 28 m at once; small things pop.
 
 ## Own test page
 `scratchpad/hubview/` (not in git): `shot.sh name WxH columns "query" js...` builds the hub, its simulation, crew and vehicles alone, by an esbuild plugin that swaps the parts lists. Much faster than the whole page.

@@ -12,6 +12,7 @@ Written for somebody who does not know this code. Handed over to hubview on 25 D
 | `bits.js` | Parts for outdoors: `wall` with openings, `gable` roof, `fence`, `lampPost`, `bench`, `planter`, `tree`, `spreader`, `Lamps` (lights that change, one draw call) |
 | `furn.js` | Furniture: desks, chairs, monitors, shelves, lockers, sofas, kitchenette, plants .. |
 | `gate.js` | Canopies, kiosks, barriers, portal, gate office, coffee van, turnstile, crew bus shelter |
+| `gear.js` | Gear behind the quay (`STRIP`, laid out by `src/shared/gearplan.js` round what stands there), pump house, bicycles, flowers, notice board, goals, cat, anchor, wind sock, weather mast, puddles |
 | `ops.js`, `opsdeco.js` | Operations building; what hangs and lies about in it |
 | `halls.js` | Workshop and customs, dog, cartons |
 | `dress.js` | What lies about in both halls (`shed` in world metres, `garage` from the workshop's north-west corner) |
@@ -47,7 +48,7 @@ Looked at by day: gate, gate office, control room, canteen, planning, parts of m
 3. The dark patch at the west fence was not seen again by day (25 December).
 4. People on floors that are cut away still throw shadows into the open floor: crew has been asked.
 5. Lettering: anything wider than its atlas is cut off; the console says `sign atlas full` when one overflows (last run: not reported).
-6. Not built: bicycles (`BIKES`), `FLOWERS`, workshop `CAT`, goals on the `PITCH`, `NOTICE` board, brick `PUMPHOUSE` with the faded name, anchor sculptures, wind sock, weather mast, trees on the lawns. All have places in portplan.js.
+6. Not built: trees on the lawns. Puddles do not grow with rain yet. The place of the hatch covers (z -54 to -38) stays empty on purpose.
 7. Triangles of floor 2: the many binders on the shelves; draw rows of them more simply.
 
 ## Interiors that deserve more

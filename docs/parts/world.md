@@ -44,6 +44,9 @@ Day, dusk, night, rain, fog; opening view, old harbour, hill town, north, west, 
 7. Snow and autumn: land and roofs know `uSnow`, leaves do not.
 8. When the real town comes (CITY.md), `north.js` streets and `ridge2` give way to it.
 
+## Shadows from far
+Beyond 450 m houses throw the shadow of a plain block (`C.blocks`, never seen itself), trees and small things none. Whole page, port from 900 m: 1.28 million triangles.
+
 ## Mistakes worth remembering
 - `d` had its own frame at first: small things of pushed houses landed at the middle of the port.
 - `areas.js` imported files that did not exist yet and broke the page for everybody: save empty functions first.
