@@ -24,7 +24,7 @@ export function planLoad(ship, n) { const W = ship.work.filter(w => w.state != '
 export const offLeft = w => { let n = 0; for (const s of w.stacks) if (!s.on && s.s.length > s.keep) n += s.s.length - s.keep; return n; };
 export const onLeft = w => { let n = 0; for (const s of w.stacks) n += Math.max(0, s.goal - (s.on ? s.s.length : s.keep)); return n; };
 const deckOff = w => { let n = 0; for (const s of w.deck) if (!s.on) n += Math.max(0, s.s.length - s.keep); return n; };
-const flip = w => { for (const s of w.stacks) if (!s.on && s.s.length <= s.keep) s.on = true; };
+const flip = w => { for (const s of w.stacks) { if (!s.on && s.s.length <= s.keep) s.on = true; if (s.on && s.goal > s.s.length && s.s[s.s.length - 1]?.type == 'flat') s.goal = s.s.length; } }; // nothing stands on a flat rack
 const lidOff = (w, c) => w.lids[c] && !w.lids[c].on;
 export function nextOff(w) { flip(w); if (!w.unlashed) return null; let best = null; for (const s of w.deck) if (!s.on && (!best || s.s.length >= best.s.length)) best = s; if (best) return best; for (const s of w.hold) if (!s.on && s.lids.every(c => lidOff(w, c))) return s; return null; }
 export function nextOn(w, u) { flip(w); let best = null; for (const s of w.hold) if (s.on && s.s.length < s.goal && s.lids.every(c => lidOff(w, c))) return s; if (deckOff(w) > 5) return null;

@@ -50,7 +50,7 @@ export function makeQuay(T) { const { sim } = T, { core, boxes } = sim, C = T.qu
         idle = 0; c.w = n.w; n.w.state = 'work'; n.w.crane = c; c.shipObj = n.s; c.ship = n.s.slot; c.bay = n.w.i; c.sx = c.kind == 'mhc' ? Math.max(MHC_RANGE[0], Math.min(MHC_RANGE[1], n.x)) : n.x; c.there = true; c.last = 0; yield* travel(c, c.sx); yield* boom(c, false); continue; }
       const w = c.w, k = first(c); let l; if (l = lidToOpen(w)) { yield* cover(c, l, true); continue; } if (l = lidToClose(w)) { yield* cover(c, l, false); continue; }
       const off = nextOff(w), on = nextOn(w, k?.u), more = offLeft(w); if (k && !k.u && !more) { k.done = true; yield .2; continue; }
-      if (k?.u) { if (on) { yield* core.job('crane.move', { crane: c, unit: k.u, dir: 'in', v: k.v }, () => load(c, k, on, !!off)); continue; } if (off) { K.rounds++; k.turn = true; yield () => !k.turn; continue; } if (!more && !onLeft(w) && !squeeze(w)) k.away = true; yield .3; continue; }
+      if (k?.u) { if (on) { yield* core.job('crane.move', { crane: c, unit: k.u, dir: 'in', v: k.v }, () => load(c, k, on, !!off)); continue; } if (off) { K.rounds++; k.turn = true; yield () => !k.turn; continue; } k.odd = (k.odd || 0) + 1; if (!more && !onLeft(w) && !squeeze(w) || k.odd > 200) k.away = true; yield .3; continue; }
       if (off) { if (on && !k && nearest(c)?.u) { c.phase = 'wait'; yield .5; continue; } yield* core.job('crane.move', { crane: c, unit: off.s[off.s.length - 1], dir: 'out' }, () => discharge(c, off)); continue; }
       if (!more && !onLeft(w)) { if (!w.pile.length) { finish(c); continue; } } else if (!more && c.dry && !c.tks.some(q => q.u || q.fetch)) { trim(w); continue; }
       c.phase = 'wait'; yield .5; } }
