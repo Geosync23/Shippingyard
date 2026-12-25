@@ -8,6 +8,7 @@
 - **Needs** are worked out only when somebody asks (`settle`: value then minus rate times time). `order` belongs to the home: dishes, washing, dust, bin.
 - **Goods**: a home holds stacks `{lot, n, left}`. Portions come from the catalogue (`item.eat.n`, `item.uses`). A dish needs its ingredients for all who eat. Empty packs are `used` and land in the bin, which is carried down. Old food is thrown away. `trade.check()` must stay empty.
 - **The chain**: cupboard low -> shopping list -> shop -> bag -> cupboard -> cooked -> eaten; wish -> shop or parcel -> its place at home -> a pastime with that very thing (new things are used first).
+- **Places for things**: `floors.spots()` offers shelves, free floor, walls, sofa and bed; the person carries it there (`home.place`, a job a game may take over).
 - **Together**: one cooks for all who are in, others join; talks on the stairs make friends, friends ring at the door and are given coffee; birthdays with cake.
 - **The doorbell** interrupts anything done at home (`bell()` inside `spend()`), and the person returns to the same place afterwards.
 - **Closed floors cost nothing**: a walk indoors is a waiting time of the same length, `r.pos` says where somebody is. `town.look(b, f)` opens a floor: those on it get a place in the picture and walk from then on. The decisions are the same.
@@ -25,4 +26,4 @@
 `node tools/town/days.mjs hours start day [full]`; `LOOK=n4:1` opens floors in turn and prints jumps, `WHO="Name"` prints every decision of one person, `HUNGRY=1` who has an empty stomach, `STANDS` lines = somebody outdoors who does not get on. Pictures: `tools/town/look.sh name 1100x760 "t=1140&run=60" js...`.
 
 ## Next
-Thing placement with homes (`placed[].spot`), children with grown-ups on the green, illness, clothes that wear out, wages and rent that come from somewhere.
+Children with grown-ups on the green, illness, clothes that wear out, wages and rent that come from somewhere.
