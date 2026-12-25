@@ -23,13 +23,14 @@ Light for the whole site: `GLSL_HUB` in `src/shared/hublights.js`, used by the k
 - **Parcels**: `add()` fills instance arrays every frame. Label bands: 1 to 6 vans, 7 to 12 trailers (`bandOf`).
 
 ## Numbers
-Triangles: outside 37 k, inside 240 k, yard 31 k, plus moving copies. Hub, vehicles and people alone, shadows included: 610 k from above, 950 k close to the racks with many cartons; 106 to 118 draw calls. `update` 1.2 ms with 1,640 parcels (software machine). Making it takes 1.3 s.
+Triangles: outside 37 k, inside 240 k, yard 31 k, plus moving copies. Hub, vehicles and people alone, shadows included: 610 k from above, 950 k close to the racks with many cartons; 106 to 118 draw calls. `update` 1.2 ms with 1,640 parcels (software machine). Making it takes 0.65 s.
 
 ## Looked at
-Day, night, 412x915, from 420 m to 5 m, with the real `sim.hub` at 5:00, 5:30 and 21:40. Not looked at: rain, snow, a full stock of parcels at the busiest minute, picking by hand on a phone.
+Day, night, 412x915, from 420 m to 5 m, with the real `sim.hub` at 5:00, 5:30 and 21:40. The wall screens and the card of a picked parcel were checked in the whole page. Not looked at: rain, snow, a full stock of parcels at the busiest minute, touch on a real phone.
+Whole page over the open hub, everybody's parts and shadows: 1.43 million triangles, 162 draw calls.
 
 ## Weak points, next
-1. Making time 1.3 s and the 950 k near the racks: draw cartons in the middle of racks more simply.
+1. The 950 k near the racks: draw cartons in the middle of racks more simply.
 2. `sofa` area and the west end of the mezzanine are roomy; the ground floor between the inbound lines is large and bare when nobody works there.
 3. The bridges over the low belts (`inside.js`) are not known to the simulation: nobody walks over them, somebody may walk through their feet.
 4. Glass of the porch and rooms has no reflection of its own.
