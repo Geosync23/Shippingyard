@@ -1,43 +1,50 @@
-# Harbour: ships, boats, water
-State at the first pause. **The simulation side runs in the shared simulation. The picture side is not in the page yet**: no water, no hulls, no boats are drawn; only the ship geometry exists, unregistered, and nobody has looked at it.
+# Harbour: water, ships, boats (and since the smaller team: shore, cranes, boxes in the picture)
+Everything here is registered and runs in the shared page. Cranes and boxes have their own notes: `cranes.md`; the shore is described in `world.md`.
 
-## What exists
-| File | What |
+## Which file to open
+| I want to change | File |
 |---|---|
-| `src/shared/harbourplan.js` | bollards, fenders, piers, home berths, buoys, lanes, hatch cover measures, mooring line plan, walkways on deck (some numbers were matched to the coast by world) |
-| `src/shared/hull.js` | hull lines: `half(kind, x, y)`, stem, stern, deck height, bridge. Used by simulation and picture |
-| `src/shared/boatplan.js` | sizes, speeds, names of all boats, and where their people stand (deck heights the models must match) |
-| `src/sim/harbour/motion.js` | splines, headings with a lead (the stern swings out), smoothing, `Track` with inertia and speed limits, `place` |
-| `src/sim/harbour/index.js` | ships, hatch covers, ship's crew, traffic control, arrive and depart, pilots, tugs, lookout, tick, `ui`, `report` |
-| `src/sim/harbour/lives.js` | fishing, ferry, cruise ship, bunker barge, launch, patrol, tanker, dredger, yachts |
-| `src/view/sea/shipgeo.js` | three classes near (`base` 18 to 26 thousand triangles, `fine` 7 to 23), far (about 750), hatch cover, gangway, pilot ladder. Only checked in node: builds, no NaN |
-| `tools/harboursoak.mjs [hours] [minute] [day]` | harbour alone with three berths busy: times, touching outlines, jumps, running aground, NaN. `WATCH=bunker` traces one boat |
+| waves: length, direction, strength, shelter | `src/shared/waves.js` (JS and GLSL are made from the same table) |
+| colour, foam, reflections, surf, night on the water | `src/view/sea/water.js`, fragment shader |
+| wakes, bow waves, tug wash | `src/view/sea/wakes.js` |
+| buoys, their rhythms, marina yachts | `src/view/sea/marks.js` |
+| shape of a ship | `src/shared/hull.js` (lines), `src/view/sea/shipgeo.js` (everything on them) |
+| paint, rust, names, night light of vessels | `src/view/sea/shipmat.js` |
+| covers, rods, gangway, mooring lines, lanterns, cards | `src/view/ships.js` |
+| boats, cruise ship | `src/view/sea/fleet.js` (models), `vessels.js` (placing, names, lights, cards), `src/shared/boatplan.js` (sizes, speeds, where people stand) |
+| ropes, flags, points of light | `src/view/sea/bits.js` |
+| arrival, departure, pilots, tugs, traffic control | `src/sim/harbour/index.js` |
+| daily life of boats | `src/sim/harbour/lives.js` |
+| places on the water: berths, lanes, buoys, bollards, covers | `src/shared/harbourplan.js` |
 
 ## How it works
-- A vessel runs along a `Track` of poses. `arm` turns turning into metres, so a swing takes time. `hold` stops it at a point, `cap` limits its speed.
-- Traffic control has phases: `in`, `basin`, `off`, `out`, `x` (alone). In: nobody in the channel. Off: nobody in channel or basin. Leaving ships go first. Ships outside wait in `line`, 340 m apart. No ship passes the outer buoys before two tugs are ready.
-- Tugs and pilot boat use `attend`: catch up with a `slot` beside a ship, lock on, then the slot itself moves (alongside, square push, pull on a line). `order()` cancels the old task of a boat; use it for whatever may be interrupted.
-- Small craft use `LANES` on the east side of the gap and wait while a big ship is in it.
-- `rise` follows the number of boxes on board. Lines, gangway and rods have the shapes agreed with crew.
+- **Waves**: two swells and five chop waves of fixed direction; the wind only weighs them. Swell is stopped by the breakwater, some comes through the gap. `sim.harbour.wt` is their clock.
+- **Water mesh**: a fan of 150 x 300 cells (90,000 triangles) from the foot of the camera to 7 km, finer near by. Waves shorter than a cell are left out of the shape, but the shading is computed per pixel, so nothing swims. Looking steeply down it becomes a full circle.
+- **Reflections**: the mirrored ray is tested against up to eight hull boxes; quay lamps and town lights are computed, not rendered.
+- **Response** (`respond`): damped springs for heave, pitch and roll, fed with wave heights under the hull. Period 1.2 + .6 * root of the length. Boats also lift the bow at speed, lean in turns; yachts heel to the wind.
+- **Vessels run on `Track`s** of poses with speed limits and inertia; `arm` turns turning into metres. Tugs and pilot boat use `attend`: catch up with a slot beside a ship, lock on, then the slot moves. `order()` cancels the old task of a boat.
+- **Traffic control**: phases `in`, `basin`, `off`, `out`, `x`. Leaving ships first. Ships outside wait in `line`, 340 m apart. No ship passes the outer buoys before two tugs are ready.
+- **Small boats** push each other aside (`spread`), slow down for what is ahead (`lookout`) and wait while a big ship is in the gap (`inGap`).
+- **Tags** in the ship material: 1 hull, 2 funnel colour, 3 accent, 4.xx window (lit when xx > .46), 5 lamp.
+- Distance: rails, rods and stays under 460 m, simple ships beyond 1900 m; cruise ship without people beyond 620 m.
 
 ## Numbers
-Alone, an ocean ship needs 1321 s from sea to gangway and 1163 s from the first order to out of sight (measured at B1). With three busy berths 1500 to 2300 s, at worst 4985 s. Planning figure given to terminal: 8 to 10 calls a day, an estimate. Cost .02 ms a tick. About 80 people.
+Ocean ship 25,700 triangles plus 23,500 fine ones; boats 1,900 to 7,800; cruise ship 116,000 near, 56,000 further off. Whole page: 0.94 to 0.99 million triangles and 91 to 129 calls upright (412x915), 2.1 million and 206 calls in a wide view from 900 m. Simulation about .06 ms a tick. An arrival takes about 1320 s alone, 1500 to 5500 s in traffic (waiting for the fairway). Measured roll: ocean ship under 1 degree, feeder 1.1, tugs up to 7 in hard turns.
 
-## Weak
-- Boats still touch: tugs 1 and 2 when they turn off the pier or wait inside the gap, tug 3 against tug 1 at a departing ship, pilot boat against returning tugs, yachts among themselves. Each lasts seconds. No ship touched a ship in the last runs, but tug 1 grazed a leaving ship.
-- Ships at the berths at start: asked of terminal (`newShip({at})`).
-- Ship crew's walk through the forecastle step and bay 0 has not been seen.
+## Tools
+`node tools/harboursoak.mjs [hours] [minute] [day]`: harbour alone, three busy berths: times, roll, touching outlines, running aground, jumps, NaN. **Also read the list of arrivals: a standstill shows no errors, only few ships.** `WATCH=bunker` traces a boat, `PAIR=Wolverine/To` prints a pair that touches.
 
-## Mistakes made
-- A track made outside `go()` had no `off`: NaN spread through the lookout to other boats. `off` now starts in `add()`.
-- After waiting for control the world has changed: ask again whether the ship is still at the berth (the barge once followed a leaving ship).
-- Two tasks steering one boat made it jump: always `order()`.
+## Checked and not checked
+Seen: arrival, swing, berthing, ships alongside, open hold, covers on the quay, all boats, cruise ship, marina, beach, buoy; departure with tugs, fuel hose, pilot boat alongside; day, dusk, night, rain, fog, wind 9; 1100x620 and 412x915. Not seen: a hatch cover hanging in the spreader, the pilot on the ladder close up, mooring lines being handled close up. Not tested: a real phone, frame rate.
 
-## Next, in this order
-1. `src/view/sea/`: ships in the page (base, `fine` under about 260 m, far beyond about 900 m). Shader by tag: 1 hull with boot topping by `vOP.y`, 2 funnel, 3 accent, 4.xx window, 5 lamp. Instanced covers (stretch z to `lidW`), rods, gangway, ladder, radar, flags. Name, home port and line's mark as decals that follow `half()`. Then look, hard.
-2. `src/shared/waves.js`: one height function as JS and as GLSL text, 4 to 6 Gerstner waves, time from `core.t`, strength and direction from `sim.weather`, damped by breakwater and `depth()` of worldplan.
-3. Water: displaced camera-centred grid, snapped, no cracks, under about 150 thousand triangles. Colour from a baked grid of `depth` and `shore`; fresnel with `E.S.skyU`; glitter; foam at walls, hulls and crests; ships' boxes mirrored by a ray against each hull's box; mast and town lights as streaks. Set `E.has.water`; debug.js draws its blue slab under `E.has.land`, so that line must be split. Wakes, bow waves and tug wash as one ribbon mesh.
-4. Mooring lines, tow lines (`b.tow`), fuel hose (`b.hose`) as one mesh; bollards at `bx, bz`.
-5. Boat models by `BOATS`, cruise ship, buoys and lights (IALA region A), `pick`, `pos`, `facts`.
-6. Response to waves. **Not switched on, ships still only have x, y, z, ry.** cranes already draws boxes with `roll, pitch, proll, ppitch` (radians) and heave in `y`. Order: roll about local x, pitch about local z, ry about y, shift: `y1 = y cos r - z sin r, z1 = y sin r + z cos r; X = x cos p - y1 sin p, Y = x sin p + y1 cos p`. Still to agree with crew (people on board) and terminal (`Boxes.toWorld`, lifts), then write it into INTERFACES. Big ships: under 1 degree under way, a few centimetres alongside. Boats have no such limit.
-7. Give way better between small boats.
+## Weak, and next
+1. The things not seen above; then the open list in `cranes.md`.
+2. Near the pier tugs 2 and 3, and the pilot boat and the patrol, still come 1 m too close for two or three seconds (soak, 60 h: four times; nothing else touched).
+3. Two ships of the same class look alike except for paint and rust.
+4. Slipway light at night, people on the promenade (world.md).
+
+## Mistakes worth remembering
+- A condition "the other tug has left the pier" that looked at one place only was never true again once that tug had arrived elsewhere: the whole port stood still without an error.
+- After waiting for permission the world has changed: ask again whether the ship is still there.
+- Two tasks steering one boat made it jump; a track made outside `go()` lacked a field and NaN spread through the lookout.
+- Foam at night took the purple of the night sky and glowed: light colours need their own night value.
