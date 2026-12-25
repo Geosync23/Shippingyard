@@ -7,6 +7,7 @@ Code: `src/play/port/<game>/`. Every game has four layers: **rules** (no picture
 | Nose to the wall (tug) | `tug` | `tug/water.js` | the ship's `track`, `boat.hand` | `tugtest.mjs`, `tugport.mjs` |
 | Last in, first out (stowage) | `stow` | `stow/plan.js` | `T.calls.bayFor`, `T.calls.fix` | `stowtest.mjs`, `stowport.mjs` |
 | Nothing is tied down (yard tractor) | `truck` | `truck/rig.js` | `vehicle.wheel`, `T.fleet.give` | `trucktest.mjs` |
+| Anything to declare (customs) | `customs` | `customs/cases.js` | `customs.settle` | `customstest.mjs` |
 
 In the browser: `DIST=dist-you tools/slot.sh node tools/play.cjs crane:hold 412x915 shots/you/x_ "t=600&run=20" secs=400 every=25 skill=.9`. Games with a ship coming in need `&due=F1.feeder` (or `B1.ocean`, `B2.panamax`).
 
@@ -34,16 +35,24 @@ In the browser: `DIST=dist-you tools/slot.sh node tools/play.cjs crane:hold 412x
 - **Real**: `traffic.drive` hands the way to `v.wheel` and waits until the truck stands there. Orders, queue, crane and box stay those of the port. No new trucks are sent to a crane while the player is on the way there.
 - The tail does not catch on posts and the ends of the stacks: the lanes are too narrow for that to be fair.
 
+## Customs
+- **Mechanic**: papers that do or do not add up, and a picture in which every material shows at its own power. Slide the power, tap on what does not belong, open there. Every step costs minutes of the shift.
+- Odd papers may have a good reason in the note. Later the note lies too (its numbers do not fit), and a few boxes are odd without a hint.
+- **Real**: the boxes are those that wait for their papers in the yard, with their real cargo, number and weight; what the player decides is written into their history. The hidden goods belong to the game: they come from the goods list and are not in the cargo of the simulation.
+
 ## Balance (automatic players)
 | Game | good (.9) | average (.5) | clumsy (.1) | nothing | only full power |
 |---|---|---|---|---|---|
 | crane | 33 to 48 s a box, mostly dead centre | 36 to 45 s | 45 to 100 s, 5 to 10 knocks | 0 | knocks |
 | tug | .81 to .95 | .5 to .75 | .34 to .5 | not in, or a crash | crash, .34 |
 | stowage (rate) | .97 to 1 | .7 to .95 | 0 to .4 | - | - |
+| customs (points) | .80 to .95 | .68 to .78 | .36 to .4 (guessing) | .39 to .48 (waving all through) | .18 to .29 (opening all) |
 Finishing is worth one star.
 
 ## Not tested
 A real phone, real thumbs, the sound. Teaching sheets are skipped by the automatic player.
 
 ## Next
-Customs officer, shift leader. Twin lifts are not in the simulation, so not in the crane game either.
+1. **Shift leader**: tried, not built. Rules were written with the levers the port has today: trucks per ship and the speed of the cranes. Measured over two clock hours (seeds 7 and 11, 18 drivers): 9 or 16 trucks on a ship = 27 or 34 boxes and 37 or 42; two trucks still moved 22 to 24; cranes 30 % faster = no clear gain. Good and bad leaders ended within a few boxes of each other, so decisions would not matter. First give the simulation levers that bite: gangs per bay, a third crane on a ship, a real lack of trucks, repair or go on slowly.
+2. Truck: queues at the crane are skipped behind a curtain. Better: fewer trucks sent ahead of the player.
+3. Twin lifts are not in the simulation, so not in the crane game either.
