@@ -5,7 +5,7 @@ export const uWall = { value: new THREE.Vector4(30, 30, 30, 30) };
 export const EAVE = 10.4; // everything of the shell above this height is roof
 const f = v => v.toFixed(2);
 export const CUT_GLSL = `uniform vec4 uWall;float hubCut(vec3 w){float H=40.;if(w.z>${f(HUB.z1 - 1)})H=min(H,uWall.x);if(w.z<${f(HUB.z0 + 1)})H=min(H,uWall.y);if(w.x<${f(HUB.x0 + 1)})H=min(H,uWall.z);if(w.x>${f(HUB.x1 - 1)})H=min(H,uWall.w);return H;}`;
-const DIS = `if(vWP.y>hubCut(vWP))discard;if(uCut.x>.001&&vWP.y>${f(EAVE)}&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<uCut.x)discard;`;
+const DIS = `float kA=1.;{float hc=hubCut(vWP);if(vWP.y>hc-.2){kA=1.-clamp((vWP.y-hc)/max(fwidth(vWP.y),1e-4)+.5,0.,1.);if(kA<=.01)discard;}}if(uCut.x>.001&&vWP.y>${f(EAVE)}&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<uCut.x)discard;`;
 // extra patterns: 16 = ribbed metal panels, 17 = solar cells, 18 = hazard stripes, 19 = roll door slats, 20 = window glass, lit at night, 21 = polished concrete, 22 = wire mesh (glass material), 23 = skylight seen from below, 24 = keys of a keyboard, 25 = rubber belt with a fine ribbed weave
 const PATS = `int hp=int(vPbr.w+.5);if(hp>15){vec3 an=abs(vON);vec2 q=an.x>an.z?vWP.zy:vWP.xy;float fw=max(fwidth(q.x),fwidth(q.y)),nr=1.-smoothstep(.04,.16,fw),nr2=1.-smoothstep(.2,.8,fw);
 if(hp==16){float s=abs(fract(q.x/.3)-.5);diffuseColor.rgb*=1.-.13*smoothstep(.3,.42,s)*nr;vec2 g=vec2(q.x/4.6,q.y/2.4);vec2 a=abs(fract(g)-.5);float l=max(smoothstep(.5-fwidth(g.x)*1.3-.004,.5,a.x),smoothstep(.5-fwidth(g.y)*1.3-.006,.5,a.y));diffuseColor.rgb*=1.-.2*l*(1.-smoothstep(.2,.6,fw));diffuseColor.rgb*=.965+.07*vn(vec2(q.x*.8,q.y*.12));}
@@ -19,9 +19,9 @@ else if(hp==24&&an.y>.6){vec2 z=vWP.xz/.0195;vec2 a=abs(fract(z)-.5);float f=fwi
 else if(hp==25){vec2 z=an.y>.6?vWP.xz:q;float f=fwidth(z.x)+fwidth(z.y);float n1=1.-smoothstep(.002,.008,f);diffuseColor.rgb*=1.+n1*(.35*(vn(z*vec2(260.,260.))-.5)+.18*sin((z.x+z.y)*900.)*sin((z.x-z.y)*900.));diffuseColor.rgb*=.86+.28*vn(z*3.1);}
 }`;
 // light in the yard comes from the shader too, see kit.js
-export const shellMat = () => makeOpaque({ key: 'hubshell', outdoor: true, uniforms: { uWall }, fdecl: CUT_GLSL, params: { side: THREE.DoubleSide },
-  frag: `${DIS}${PATS}`, emis: `if(!gl_FrontFacing&&uCut.x>.01){diffuseColor.rgb=vec3(.012,.05,.055);totalEmissiveRadiance=vec3(.006,.03,.034);}` });
-export const shellGlass = () => makeGlass({ key: 'hubshellg', uniforms: { uWall }, fdecl: CUT_GLSL, frag: DIS });
+export const shellMat = () => makeOpaque({ key: 'hubshell', outdoor: true, uniforms: { uWall }, fdecl: CUT_GLSL, params: { side: THREE.DoubleSide, alphaToCoverage: true },
+  frag: `${DIS}${PATS}diffuseColor.a=kA;`, emis: `if(!gl_FrontFacing&&uCut.x>.01){diffuseColor.rgb=vec3(.012,.05,.055);totalEmissiveRadiance=vec3(.006,.03,.034);}` });
+export const shellGlass = () => makeGlass({ key: 'hubshellg', uniforms: { uWall }, fdecl: CUT_GLSL, frag: DIS + 'diffuseColor.a*=kA;' });
 // the floor wears where people and trucks really went (wear.js)
 const wear = (() => { let t = null; return () => { if (t) return t; const d = new Uint8Array(WEAR_W * WEAR_H); for (let i = 0; i < d.length; i++) d[i] = +WEAR[i] * 28; t = new THREE.DataTexture(d, WEAR_W, WEAR_H, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }; })();
 const WORN = `if(vPbr.w>20.5&&vPbr.w<21.5&&vWP.y<1.5){vec2 z=vWP.xz;float w=texture2D(tWear,(z-vec2(${f(HUB.x0)},${f(HUB.z0)}))/vec2(${f(HUB.x1 - HUB.x0)},${f(HUB.z1 - HUB.z0)})).r;float n=vn(z*vec2(.9,5.))*.5+vn(z*vec2(5.,1.1)+7.)*.5;float g=w*(.45+.75*smoothstep(.3,.75,n));diffuseColor.rgb*=1.-.3*g;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.2,.19),.16*g);kR=mix(kR,.55,g*.6);float t=smoothstep(.62,.7,w)*smoothstep(.56,.72,vn(vec2(z.x*.22,z.y*6.)));diffuseColor.rgb*=1.-.22*t;float s=vn(z*.9+31.);diffuseColor.rgb*=1.-.13*smoothstep(.78,.86,s)*(.3+w);}`;

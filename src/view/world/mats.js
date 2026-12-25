@@ -1,7 +1,8 @@
 // Materials and small shapes for everything outside the fence. One opaque material for land and buildings, one for leaves, one additive for light on the ground.
 import * as THREE from 'three'; import { m, PAT, patch, Builder, U } from '../../kit.js'; import * as PLAN from '../../shared/worldplan.js';
 export const T = { uHour: { value: 12 }, uWind: { value: new THREE.Vector3(1, 0, .4) }, uOut: { value: 1 }, uShade: { value: .3 }, uDrift: { value: new THREE.Vector2() } }; // clock hour, wind x, z and strength, cafes open, cloud shadows and how far they have drifted
-export const SHADE = `float cl=vn((vWP.xz+uDrift)*.0032)*.62+vn((vWP.xz+uDrift)*.0091+7.)*.38;diffuseColor.rgb*=1.-uShade*(1.-uNight)*smoothstep(.47,.63,cl);`;
+export const SHADE = `float cl=vn((vWP.xz+uDrift)*.0032)*.62+vn((vWP.xz+uDrift)*.0091+7.)*.38;diffuseColor.rgb*=1.-uShade*(1.-uNight)*smoothstep(.47,.63,cl);
+/* moonlight takes the colour out of land, leaves and walls; what shines by itself keeps it */ float mn=smoothstep(.45,1.,uNight)*(1.-step(.01,vPbr.z));if(mn>0.){float ml=dot(diffuseColor.rgb,vec3(.28,.6,.12));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(ml)*vec3(.3,.42,.74)*.62+diffuseColor.rgb*.1,mn*.85);}`;
 const DECL = 'uniform float uHour,uOut,uShade;uniform vec2 uDrift;';
 // aTag: 0 plain · 0..1 a home window (its number decides when people go to bed) · 2 lit while cafes are open · 3 lamp or lit sign, dark by day · 4 always glowing a little (signal lights) · 5 office, terminal: lit from dusk to 23 h
 export const townMat = () => patch(new THREE.MeshStandardMaterial({ vertexColors: true }), { key: 'wtown', outdoor: true, uniforms: T, fdecl: DECL, frag: `

@@ -51,3 +51,7 @@ Beyond 450 m houses throw the shadow of a plain block (`C.blocks`, never seen it
 - `d` had its own frame at first: small things of pushed houses landed at the middle of the port.
 - `areas.js` imported files that did not exist yet and broke the page for everybody: save empty functions first.
 - Kinds of shore must blend by distance, or the ground gets steps.
+
+## Houses on slopes (gardens.js)
+`sit()` finds the floor height of a house on the hill: sills stay above the ground behind it, the front stands on a granite cellar storey. `lot()` lays the plot: terrace with cap stone and railing, stair along the wall, path, fence that follows the hill, shed, beds, washing or woodpile. `rows()` uses both everywhere; `lots: 1` gives every house its plot. The ridge north of the hub has four lanes (Signal lane, Upper Signal lane, Heron rise, Lookout lane) in place of scattered houses.
+At night `SHADE` in mats.js takes the colour out of land, leaves and walls (moonlight); lit windows and lanterns keep theirs.
