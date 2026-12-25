@@ -6,13 +6,13 @@ Read this first if you are new here, in another session, or if your memory has j
 
 | Part | State | Weak or open |
 |---|---|---|
-| terminal | 48 h alone, 12 h with all parts: every box accounted for | cycle 50 to 85 s, slanting lifts, too little rehandling |
+| terminal | 48 h with all parts, two seeds: every box accounted for; about 60 s a move; jobs can be claimed and handed back | ships sometimes sail short of exports |
 | landside | 24 h with all parts, two seeds: nobody stuck for good | evening queue at the gate exit, crew bus bay |
-| harbour | moving water, waves, ships and boats that respond, 60 h alone | wide view 2.1 million triangles, long waits in the fairway |
+| harbour | water rebuilt with visible waves and soft reflections; ships and boats respond | lighter shader for phones, boats that overlap when setting out |
 | hub | 48 h, no parcel lost, opens in the middle of its day | van side empty by day, exceptions |
 | hub hall, port buildings, town | furnished, by day and night | hall and quay still partly bare; heavy near the racks |
 | crew | shifts, buses, gangs, lashers on their bridges | see parts/crew.md |
-| goods, story, interface | all item models, unboxing, "Follow a package", menu with tutorial | see parts/ui.md, parts/goods.md |
+| goods, story, interface | all 405 item models, unboxing, "Follow a package" from ship to van, menu with tutorial | closing view, real cargo in the X-ray |
 | speed | 1.3 to 1.7 ms a tick on the busy machine | goal 1 ms; never measured on a phone |
 | Town to come | planned, **paused on purpose** | |
 
