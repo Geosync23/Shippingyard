@@ -22,7 +22,7 @@ export class Money {
   of(biz) { return { cash: this.cash[biz], week: this.book[biz] }; }
   // ---- people. Wages come from whoever they work for; somebody may put a part of it into the tin for a wish
   wage(r) { const b = r.job.biz, from = b in this.cash ? b : b == 'port' || b == 'hub' ? b : 'employers', n = this.move(from, r, r.wage); this.n.wages = c2(this.n.wages + n); if (this.book[b]) this.book[b].wages = c2(this.book[b].wages + n); this.settle(r); this.save(r); return n; }
-  settle(r) { if (!r.debts?.length) return; for (const d of [...r.debts]) if (r.purse > d.n + 5) { const o = typeof d.to == 'number' ? this.town.folk.list[d.to] : d.to; this.move(r, o, d.n); r.debts.splice(r.debts.indexOf(d), 1); if (typeof o == 'object') this.core.emit('town.paid', { r, o, n: d.n }); } }
+  settle(r) { if (!r.debts?.length) return; for (const d of [...r.debts]) if (r.purse > d.n + 5 && (typeof d.to != 'number' || this.core.clock - d.clock > 900)) { const o = typeof d.to == 'number' ? this.town.folk.list[d.to] : d.to; this.move(r, o, d.n); r.debts.splice(r.debts.indexOf(d), 1); if (typeof o == 'object') this.core.emit('town.paid', { r, o, n: d.n }); } }
   save(r) { const it = r.wanted; if (!it || r.child) return; const goal = it.price * 1.05, free = r.purse - this.keep(r); if (free <= 0 || (r.tin || 0) >= goal) return; const n = c2(Math.min(free * .5, goal - (r.tin || 0))); r.purse = c2(r.purse - n); r.tin = c2((r.tin || 0) + n); }
   untin(r, n = r.tin || 0) { n = Math.min(n, r.tin || 0); r.tin = c2((r.tin || 0) - n); r.purse = c2(r.purse + n); return n; }
   // what one should have left for food and rent until the next money comes
