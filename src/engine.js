@@ -27,7 +27,7 @@ export async function createEngine({ canvas, seed = 7, onProgress = () => { } })
     if ((skyT -= dt * Math.max(1, E.speed)) < 0 || !S.sunDir) { skyT = 1; const d = new Date(Date.UTC(2027, 4, 3 + sim.day)); S.setTime(E.light ?? sim.minute, 20 + Math.floor(sim.day / 7), sim.weather); }
     if (E.follow) { const p = E.posOf(E.follow); if (p) { rig.g.t.set(p.x, (p.y || 0) + 1, p.z); if (rig.k < 9) rig.k += dt * 3; } }
     if (!E.camera?.(dt)) rig.update(dt); for (const k in E.view) E.view[k].update?.(dt, a); crowd.update(sim, a, dt, S.cam);
-    S.focus.dist = rig.dist; S.focus.range = Math.max(14, rig.dist * .5); S.dof = E.blur ? E.dof ?? .8 : 0; S.fitShadow(rig.t, rig.dist); E.after?.(dt); if (!E.noDraw) S.render(fr % 2 == 0 || rig.dist < 90); E.overlay?.(dt); };
+    S.focus.dist = rig.dist; S.focus.range = Math.max(14, rig.dist * .5); S.dof = E.blur ? E.dof ?? .8 : 0; S.fitShadow(rig.t, rig.dist); E.after?.(dt); if (!E.noDraw) S.render(rig.dist < 90 || fr % (rig.dist < 350 ? 2 : 4) == 0); E.overlay?.(dt); };
   E.start = () => { let l = performance.now(); S.r.setAnimationLoop(n => { const dt = Math.max(0, Math.min(.1, (n - l) / 1000)); l = n; adapt(dt); E.frame(dt); }); };
   // o: {at: [x, y, z], d, yaw, pitch}. yaw 90 looks north from the sea, 270 looks south from the land
   E.look = (o, now) => { rig.fly(o, o.k); if (now) { Object.assign(rig, { yaw: rig.g.yaw, pitch: rig.g.pitch, dist: rig.g.dist }); rig.t.copy(rig.g.t); } };
