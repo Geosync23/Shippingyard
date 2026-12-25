@@ -30,13 +30,13 @@ For whoever takes this over without knowing the code. What the simulation must d
 - `tools/vehicles/inport.sh`: the real port, with `see(filter, dist, yaw, pitch)`. `tools/vehicles/crowd.sh`: 200 mixed vehicles for measuring.
 
 ## Numbers
-Near models 2,500 to 10,600 triangles, middle 700 to 2,300, far 200 to 700, arm's length up to 15,000. 200 mixed vehicles asked for, 178 in view in the overview, all far: 155,000 triangles including shadows, 25 model layers (each draws once, and once more for the shadow), .8 ms of script per frame on this machine. Measured before the arm's-length level existed; its cost in the port is not measured.
+Near models 2,500 to 10,600 triangles, middle 700 to 2,300, far 200 to 700, arm's length up to 15,000. 200 mixed vehicles asked for, 178 in view in the overview, all far: 155,000 triangles including shadows, 25 model layers (each draws once, and once more for the shadow), .8 ms of script per frame on this machine. Close up in the port with two arm's-length models: 101,000. With five of them: not measured.
 
 ## Seen
 Every model near by day; middle and far levels of nearly all; lamps, siren, blinkers at night; masts, booms, forks, tail doors, sliding door; 47 of 47 vehicles tapped from above; real drivers in truck, tractor, van, car, workshop van and motorbike; a real train with boxes; port at 1100x620 and 412x915.
 
 ## Not seen
-Seats after I lowered them (car, truck, forklift, motorbike); a real person going up with the order picker (`S.lift` in `people.ride`); side stripes of crew bus, customs van and ambulance after the last change; roofs off at the hub; van and trailer with real parcels inside; tail lift moving; unhitched trailers with legs down in the port; exhaust and dust; rain and snow on vehicles; a real phone.
+Seats after I lowered them (car, truck, forklift, motorbike); a real person going up with the order picker (`S.lift` in `people.ride`); side stripes of customs van and ambulance after the last change; roofs off at the hub; van and trailer with real parcels inside; tail lift moving; unhitched trailers with legs down in the port; exhaust and dust; rain and snow on vehicles; a real phone.
 
 ## Open points, in order
 1. Go through "Not seen".
