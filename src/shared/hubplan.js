@@ -79,7 +79,7 @@ export const SMALL = (() => { const cx = 513.5, cz = -258, h = 10, r = 3, y = F 
 // ---- STOCK: pallet racks for goods from sea containers. A place = row, col (0..19), level (0..3)
 export const RACKS = { x0: 459, bay: 2.7, bays: 10, levels: 4, lift: 1.65, depth: 1.1, y: F, rows: [{ z: -216, face: -1 }, { z: -220.4, face: 1 }, { z: -221.6, face: -1 }, { z: -226, face: 1 }, { z: -227.2, face: -1 }, { z: -231.6, face: 1 }] }; // two pallets in a bay; face: side of the aisle (+1 south, -1 north)
 export const rackPos = (row, col, level, o = {}) => { const R = RACKS, r = R.rows[row]; o.x = R.x0 + (col + .5) * R.bay / 2; o.z = r.z; o.y = F + (level ? level * R.lift + .12 : .02); o.aisle = r.z + r.face * 2.2; return o; };
-export const PACK = Array.from({ length: 8 }, (_, i) => ({ i, x: 466.6, z: -243.4 - i * 2.2, ry: 0, stand: [465.3, -243.4 - i * 2.2], drop: [469, -243.4 - i * 2.2] })); // benches; the packer stands on the west side and faces east
+export const PACK = Array.from({ length: 8 }, (_, i) => ({ i, x: 467.7, z: -243.4 - i * 2.2, ry: 0, stand: [466.6, -243.4 - i * 2.2], drop: [469, -243.4 - i * 2.2] })); // benches; the packer stands on the west side and faces east
 // ---- HOLD: cages with parcels waiting for the morning
 export const CAGE = { l: 1.2, w: .8, h: 1.7, floor: .2 };
 export const HOLD = { spots: [], tip: [{ x: 542.6, z: -251.8 }, { x: 545, z: -251.8 }, { x: 547.4, z: -251.8 }, { x: 549.8, z: -251.8 }] }; // tip: here cages are emptied onto belt CH
@@ -134,7 +134,7 @@ for (let i = 0; i < 4; i++) M('officedesk', 458 + (i & 1) * 3, -264 + (i >> 1) *
 export const AISLES = [{ kind: 'walk', x0: 456, z0: -289.4, x1: 644, z1: -287 }, { kind: 'fork', x0: 632, z0: -286, x1: 634, z1: -202 }, { kind: 'fork', x0: 456, z0: -213.6, x1: 634, z1: -211.8 }, { kind: 'fork', x0: 488.4, z0: -240, x1: 491.4, z1: -213.6 }, { kind: 'walk', x0: 551, z0: -243, x1: 552.6, z1: -213.6 }];
 // ---- YARD. Park places for trailers (row A next to the apron, row B by the southern road) and for vans (they drive in from the north road and out to the south)
 export const APRON = -176; // z of the lane along the docks (westbound)
-export const PARK = Array.from({ length: 48 }, (_, i) => { const a = i < 24, x = 490 + (i % 24) * 6.4; return { id: 'P' + two(i + 1), i, row: a ? 'A' : 'B', x, z: a ? -163.6 : -133, ry: a ? Math.PI / 2 : -Math.PI / 2 }; }); // x, z = coupling point of the parked trailer, ry = its heading (A noses north, B noses south)
+export const PARK = Array.from({ length: 48 }, (_, i) => { const a = i < 24, x = a ? 514 + i * 5.6 : 490 + (i - 24) * 6.4; return { id: 'P' + two(i + 1), i, row: a ? 'A' : 'B', x, z: a ? -163.6 : -133, ry: a ? Math.PI / 2 : -Math.PI / 2 }; }); // x, z = coupling point of the parked trailer, ry = its heading (A noses north, B noses south)
 export const VANPARK = Array.from({ length: 38 }, (_, i) => ({ id: 'V' + two(i + 1), i, x: 492 + i * 3.7, z: -315.6, ry: -Math.PI / 2, charger: true })); // x, z = front of the van
 export const WASH = { x: 484, z0: -326, z1: -312, w: 4.4 }; // drive-through wash next to the van park
 export const BUS = { x: 473, z: -308 }; // the staff bus stops here, next to the staff entrance

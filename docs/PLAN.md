@@ -13,7 +13,7 @@ Status: [ ] open · [~] in work · [x] done and looked at
 | crew | `src/sim/{people,nav}.js`, `src/sim/crew/*`, `src/people.js`, `src/people/*` | [ ] shifts, gangs, breaks; work clothes and work movements |
 | portside | `src/view/port/*` | [ ] quay, paving, markings, gate, control building with inside, workshop, customs, masts |
 | world | `src/view/world/*` | [ ] town edge, hills, breakwater, lighthouse, marina, cruise quay, roads, plants, birds, weather |
-| hubsim | `src/shared/hubplan.js`, `src/sim/hub/*` | [ ] receiving, belts, sorter, small sort, vans, trailers, shifts |
+| hubsim | `src/shared/hubplan.js`, `src/sim/hub/*` | [~] (plan, belts and sorter done, not registered: docs/parts/hubsim.md) receiving, belts, sorter, small sort, vans, trailers, shifts |
 | hubview | `src/view/hub/*` | [ ] building, roof, inside, machines, parcels |
 | goods | `src/goods/*`, `src/story/*` | [ ] catalogue of goods, packaging, models; the story of the package |
 | ui | `src/main.js`, `index.html`, `src/ui/*`, `src/sound.js` | [ ] interface, cards, control-room screens, film, sound |
