@@ -1,42 +1,50 @@
 # World: everything outside the fence
-Owner: helper world. Contract with the others: INTERFACES.md, "world". Paused at the first milestone: land, coast and roads stand; **no houses, old harbour buildings or people yet**.
+Files: `src/shared/worldplan.js` (plan), `src/sim/weather.js`, `src/view/world/*`. Contract: INTERFACES.md, "world". First complete version stands: a New England harbour town, coast, hills, weather. From now on harbour looks after the shore, hubview after town and land.
 
-## What exists
-| File | What | State |
-|---|---|---|
-| `src/shared/worldplan.js` | coast line, `height`, `depth`, `shore`, `near`, hills, flat places, moles, tunnels, places of the old harbour, walks | done; places may move while building |
-| `src/sim/weather.js` | forecast of spells, wind, gusts, wet ground; `sky`, `mist`, `rain` are the smooth values for the picture | done, run for 8 days in node: no storm |
-| `src/view/world/index.js` | puts areas together (`C.area(name, x, z, r)` -> `b` base, `d` small things near by), updates | done |
-| `mats.js` | materials (`townMat` tags: window, cafe, lamp..; `landMat`; `leafMat`), ribbons, plates, `Pools` | done |
-| `ground.js` | one land mesh, `gy(x, z)` = drawn height: place things on that | done |
-| `plants.js` | trees, rocks, blocks; near and far shape per map cell | done; maple missing |
-| `roads.js` | public roads, kerbs, lamps, bus stops, signs, tunnel mouths, railway to the west | carriageways, crossings, lamps, stops look right by day; tunnels have the fault below |
-| `coast.js` | breakwater, islet with lighthouse and fort, rocks, piers, marina, tank jetty | islet looked at, the rest not |
-| `houses.js` | `house` (shop fronts, dormers), `cottage`, awnings, parasols, benches, cars, crates | written, **never run on screen** except its small helpers |
-| `life.js` | flags, smoke, beacons, beam, rain, gulls, turbines | islet smoke and gulls seen; rain, beam, night not |
-| `oldport.js`, `areas.js` | paved quays only; `areas.js` lists the builders | begin here |
+## What is where
+| File | Contents |
+|---|---|
+| `worldplan.js` | coast line `COAST0`, `height`, `depth`, `shore`, `near`, hills (`HILLS`, `RIDGES`), flat places (`FLATS`), breakwater, tunnels, places of the old harbour. No three.js |
+| `index.js` | runs all builders, merges, updates every frame. `E.view.world.C.info` = time and triangles |
+| `areas.js` | list of the builders, in order. Order matters: who comes first gets the room |
+| `mats.js` | materials and helpers (`ribbon`, `along`, `plateXZ`, `pane`, `poly`), light on the ground (`Pools`) |
+| `ground.js` | the land mesh; `C.gy(x, z)` = drawn ground |
+| `houses.js` | `house` (near, detailed), `cottage` (cheap, 100 to 250 triangles), awnings, parasols, benches, cars |
+| `plants.js` | `Trees` (near and far shape per map cell), hedges, flowers |
+| `roads.js` | public roads, lamps, bus stops, tunnel mouths, west railway |
+| `oldport.js` | granite quays, tower, pilots, market, lobster shacks, boatyard, bandstand, cruise hall, ferry, shops, brick mills |
+| `hilltown.js` | `street`, `rows`, `steps`, church, hill railway |
+| `north.js` `west.js` `east.js` | town edge, school, farm, football, allotments, solar farm, woods · silos, tanks, marsh · beach, hotel, pier |
+| `coast.js` | breakwater, lighthouse islet, rocks, piers, marina |
+| `life.js` | flags, smoke, beacons, beam, rain, gulls, turbines, clock hands |
 
-## Numbers
-Create about .5 s here. Land and buildings 99 k triangles; whole page 252 k and 50 calls from 1700 m (software renderer). Budget for this part: 600 k, 80 calls. `height()` about 4 microseconds.
+## How to add things
+A builder is `f(C)`; put it into `areas.js`.
+- `const { b, d } = C.area('name', x, z, radius)`: `b` is always drawn, `d` (small things) only from less than radius + 330 m. Both are kit Builders and **share one `push`/`pop` frame**.
+- A house: `H.cottage(C, b, x, z, ry, width, depth, floors, colour, {k: 'front'|'hip', porch: 1|2})`; it finds the ground itself. Shop: `H.house(C, b, d, {x, y, z, ry, w, d, fl, c, shop: {name}, porch, bay, k})`. Local +z is the front.
+- A street with houses: `const s = street(C, 'name', points, width, {lamps: 30}); rows(C, s, {back: 7})`.
+- Room: `C.free(x, z, r)` asks, `C.take(x, z, r)` reserves. Always do both, otherwise trees grow through roofs.
+- A plant: `C.trees.add('maple', x, C.gy(x, z), z, size)`. Kinds: oak linden maple fire birch poplar apple spruce pine cypress bush reed wood rock block. A new kind: near and far shape in `KIND`, broad-leaved ones also a line in `CROWN`.
+- Light by `aTag`: `lit(colour, 2)` cafe, `3` street lamp, `4` signal, `5` office; windows carry a number 0..1 that decides their hours. `C.pools.add` puts light on the ground.
+- Never invent a height: `C.gy`. Quays need a plate, because the land dips to -4.2 next to them.
 
-## Known faults
-- The land is cut hard at x = 380: fields west, plain grass east (`farm` in ground.js). Must blend.
-- Fields end right at the port fence; the belt north of the port is empty. Hills have no woods yet (`forest()` in ground.js only colours them).
-- Terrain is not cut away inside the tunnels: discard it in `landMat` inside `TUNNELS`, seen on picture: green hill fills the mouth of the coast tunnel.
-- Grass shows as muddy brown and stretched rock stripes on flat and gentle ground (`landMat`: the shore band `sh` and `rock`): restrict `sh` to land near the water.
-- The far view is pale: fog begins at 700 m (render.js). Fog also jumps when the weather changes: let render.js use `weather.sky` and `weather.mist`.
-- `U.uWet` is set, but only my material reads it; kit.js could do the same for the port.
-- A plain plate lies under the hub at y -.05 until hubview paves its site. Remove it then (index.js, `plate`).
-- The camera can go into the hills: `gy` is offered for a floor in rig.js.
+## Cost (software renderer, whole page with everybody's parts)
+Building this part 1.5 to 2 s here. About 330 k triangles merged, plus instanced plants. Opening view upright: 135 calls, 1.02 million triangles. Everything from 1700 m: 320 calls, 1.8 million. The budget of 600 k and 80 calls for this part alone was **not measured separately**.
 
-## Next steps, in this order
-1. Fix the faults above; look at roads, tunnels, breakwater, marina from near, at dusk, at night, in rain, at 412x915.
-2. Turn `houses.js` to the decided **New England** look (CITY.md, "Decided"): clapboard (`PAT.wood`) and grey shingle walls (`PAT.roof`), white trim, dark steep roofs, porches, bay windows; colours barn red, navy, sage, butter yellow, white. Add maples.
-3. `oldport.js`: harbour master's tower on the mole, pilot station, fish market, boatyard with slipway, steam crane, promenade, row of shops z -74 north of Coast Road, brick warehouses x 652..796 made into lofts, cruise hall, ferry landing. All places are in `OLD`, `CRUISE_HALL`, `FERRY`.
-4. Hill town x 716..985, z -110..-400: crooked streets along the slope, white steeple near (985, -235), stairs, funicular.
-5. West: silos with a mural, tank farm, marsh with reeds. North: back gardens, allotments, football field, solar farm, edge of the town towards the TOWN tunnel. East: beach, hotels, huts.
-6. Surf and moving waterline from `src/shared/waves.js` (harbour writes it). 60 simulated people: `src/sim/promenade.js` along `WALKS`.
+## Looked at
+Day, dusk, night, rain, fog; opening view, old harbour, hill town, north, west, beach, marina, 412x915. Not tested: a real phone. Not looked at closely: the breakwater, the bird hide, the inside of the tunnels, the hill railway in motion.
 
-## Lessons
-- Kinds of shore must blend by distance, otherwise the ground has steps where the nearest kind changes.
-- The land mesh dips to y -4.2 near quays and is covered by a plate; anything on a quay needs that plate below it.
+## Open, in this order
+1. People: nobody walks outside the fence. Planned as `src/sim/promenade.js`, about 60 along `WALKS` with `people.line`.
+2. Shore: marina yachts lie still at `WATER`, they should ride on harbour's waves; surf at rocks and beach; light water at the slipway at night.
+3. Measure this part alone; fewer calls: most come from plant cells (`Trees`, size 260) and from areas in the shadow pass.
+4. The camera can enter the hills: give rig.js a floor from `E.view.world.gy`.
+5. `U.uWet`: hub and other buildings do not get wet yet (kit.js).
+6. Plain plate under the hub (`plate` in index.js): remove when the hub's own ground is complete.
+7. Snow and autumn: land and roofs know `uSnow`, leaves do not.
+8. When the real town comes (CITY.md), `north.js` streets and `ridge2` give way to it.
+
+## Mistakes worth remembering
+- `d` had its own frame at first: small things of pushed houses landed at the middle of the port.
+- `areas.js` imported files that did not exist yet and broke the page for everybody: save empty functions first.
+- Kinds of shore must blend by distance, or the ground gets steps.

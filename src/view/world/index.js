@@ -5,7 +5,7 @@ const V = new THREE.Vector3();
 export function create(E) {
   const g = new THREE.Group(), { sim } = E, t0 = performance.now(), land = ground(), mat = townMat(), glass = makeGlass({ key: 'world' }), areas = new Map(), plants = new Trees(leafMat()), rocks = new Trees(townMat()), flagsL = [], times = { land: Math.round(performance.now() - t0) }; E.has.land = true; g.add(land.mesh);
   const C = { E, R: new Rand(4711), gy: land.gy, pools: new Pools(), sg: new Signs(2048), smoke: [], beacons: [], posts: [], perch: [], tick: [], clocks: [], occ: [], mat, group: g, trees: { add: (k, ...a) => (k == 'rock' || k == 'block' ? rocks : plants).add(k, ...a) },
-    area(name, x, z, r) { let a = areas.get(name); if (!a) areas.set(name, a = { name, x, z, r, b: new Builder(), d: new Builder() }); return a; },
+    area(name, x, z, r) { let a = areas.get(name); if (!a) { areas.set(name, a = { name, x, z, r, b: new Builder(), d: new Builder() }); a.d.stack = a.b.stack; /* one frame for both */ } return a; },
     // room for a building: circles [x, z, r] that are taken
     free(x, z, r) { for (const o of C.occ) { const a = o[0] - x, b = o[1] - z, q = o[2] + r; if (a * a + b * b < q * q) return false; } return true; }, take(x, z, r) { C.occ.push([x, z, r]); },
     // a pole with a flag; b may be inside a push()
