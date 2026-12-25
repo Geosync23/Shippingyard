@@ -50,6 +50,7 @@ If the working folder fails, test the saved state: `git archive HEAD | tar x -C 
 | What is wanted, what was decided, what was rejected? | `DESIGN.md` |
 | Where is this going after the port? | `ROADMAP.md`, `CITY.md` |
 | How will games plug in? | `GAMES.md` |
+| What should the interface be like, and why? | `INTERFACE.md` |
 | Who owns what, what is open? | `PLAN.md` |
 | How do the pieces fit, coordinates, clock? | `ARCHITECTURE.md` |
 | What does each part offer the others, exact shapes? | `INTERFACES.md` |
