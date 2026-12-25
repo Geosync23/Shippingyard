@@ -54,7 +54,7 @@ void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;fl
   vec3 dr=vec3(Rs.x*A.z-Rs.z*A.w,Rs.y,Rs.x*A.w+Rs.z*A.z);vec2 inv=1./(abs(dr.xz)+1e-4)*sign(dr.xz+1e-6);vec2 bx=vec2(B.x*.94,B.y);vec2 t0=(-bx*sign(inv)-q)*inv,t1=(bx*sign(inv)-q)*inv;float a=max(max(t0.x,t0.y),0.),z=min(t1.x,t1.y);
   if(z>a&&a<best){float y=dr.y*a+.0;vec3 h=vec3(q.x,0.,q.y)+dr*a;float inX=1.-smoothstep(.72,.9,abs(h.x)/B.x);float endF=1.-smoothstep(.70,.93,abs(h.x)/B.x);float topY=mix(B.z,B.w,inX);if(y<topY){best=a;float bay=floor(h.x/14.4),tier=floor((y-B.z)/2.72),row=floor(h.z/2.54);vec3 bc=.5+.5*cos(6.283*(hsh(vec2(bay+row*7.,tier+float(i)*13.))+vec3(0.,.33,.6)));bc=mix(vec3(dot(bc,vec3(.33))),bc,.55)*.42;if(uHullD[i].g>.5)bc=mix(vec3(.80,.80,.77),vec3(.10,.15,.18),step(.42,fract(y/2.85))*step(.25,fract(h.x/2.9))*.75);vec3 c=y<B.z?uHullC[i]:bc;float lit=.35+.55*max(0.,dot(sunD,normalize(vec3(V.x,.6,V.z))));mir=c*(sunC*lit*(1.-uNight*.9)+hor*.5);float wn=mix(step(.6,hsh(vec2(floor(h.x/2.6),floor(y/2.9)))),.3+.2*hsh(vec2(floor(h.x/9.),2.)),smoothstep(30.,160.,dist));mir+=uGlow*uNight*wn*uHullD[i].r*step(B.z,y);hit=(1.-smoothstep(topY-5.,topY+.5,y))*endF;}}}
  float sh=getShadowMask();float sunUp=clamp(sunD.y*2.2+.1,0.,1.);
- vec3 deep=vec3(.007,.085,.120),mid=vec3(.012,.165,.190),shal=vec3(.10,.46,.40);float dp=bd.y;vec3 body=mix(shal,mix(mid,deep,smoothstep(5.,17.,dp)),1.-exp(-dp*.30));body=mix(body,vec3(.40,.36,.24),exp(-dp*2.2)*.6);body*=.94+.12*gust;
+ vec3 deep=vec3(.007,.085,.120),mid=vec3(.012,.165,.190),shal=vec3(.10,.46,.40);float dp=bd.y;vec3 body=mix(shal,mix(mid,deep,smoothstep(5.,17.,dp)),1.-exp(-dp*.30));body=mix(body,vec3(.40,.36,.24),exp(-dp*2.2)*.6);body*=.80+.38*gust;
  float crest=clamp(.5+sl.z*1.1,0.,1.);body+=vec3(.01,.12,.11)*crest*crest*.5*rough*(.35+.65*max(0.,dot(-V.xz,normalize(sunD.xz+1e-4))));
  body*=1.+clamp(dot(s,normalize(sunD.xz+1e-4))*-2.6,-.45,.8);
  vec3 amb=hor*.55+top*.35;vec3 lightIn=amb+sunC*sunUp*(.55+.45*sh)*.95*(1.-cloud*.45);vec3 c=body*lightIn;
@@ -68,9 +68,9 @@ void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;fl
  vec3 Hv=normalize(V+sunD);vec3 Ng=normalize(vec3(-s.x*1.5,1.,-s.y*1.5));float nh=max(dot(Ng,Hv),0.);float far=smoothstep(60.,900.,dist);float gl=pow(nh,mix(900.,170.,far))*mix(7.,1.5,far);float spark=smoothstep(.78,.98,r3.b*.5+r2.b*.55)*(1.-far);gl+=pow(nh,120.)*spark*2.2;c+=sunC*gl*sh*(1.-hit)*(1.-cloud*.75)*mix(1.,1.7,uNight);
  // foam: at the edge of the land, along hulls, on crests out at sea
  vec4 fo=texture2D(tRip,vP/9.+vec2(.004,-.006)*t+rip*.3);vec4 fo2=texture2D(tRip,vP/23.-vec2(.005,.003)*t);float bub=fo.a*.65+fo2.a*.5;
- float lap=.5+.5*sin(t*.9+vP.x*.06+vP.y*.05+fo2.b*5.);float e1=1.-smoothstep(.2,2.2+2.6*lap*(1.-smoothstep(4.,12.,dp))+1.2*fo2.b,bd.x);float e2=(1.-smoothstep(-.5,.35+.35*lap,hull))*.42;float edge=max(e1,e2);float foam=smoothstep(1.05-edge*1.05,1.45-edge*.85,bub+edge*.55);
+ float lap=.5+.5*sin(t*.9+vP.x*.06+vP.y*.05+fo2.b*5.);float e1=1.-smoothstep(.2,2.2+2.6*lap*(1.-smoothstep(4.,12.,dp))+1.2*fo2.b,bd.x);float e2=(1.-smoothstep(-.5,.35+.35*lap,hull))*.42;float flat_=1.-smoothstep(.06,.13,dp/max(bd.x,1.));float ln=pow(.5+.5*sin(bd.x*.40+t*.7+r1.b*5.),12.);float surf=ln*flat_*smoothstep(1.,3.,bd.x)*(1.-smoothstep(12.,34.,bd.x))*(.75+.5*gust);float edge=max(max(e1,e2),surf);float foam=smoothstep(1.05-edge*1.05,1.45-edge*.85,bub+edge*.55);
  float cap=smoothstep(.36,.62,sl.z)*smoothstep(4.5,9.,uWind)*rough;foam=max(foam,cap*smoothstep(.45,.75,bub)*.8);foam*=1.-smoothstep(900.,2200.,dist);
- vec3 fl=(amb*1.1+sunC*sunUp*(.35+.65*sh))*.80;c=mix(c,fl,foam*.85);
+ vec3 fl=(amb*1.1+sunC*sunUp*(.35+.65*sh))*.80;fl=mix(fl,vec3(dot(fl,vec3(.333)))*vec3(.42,.43,.44),uNight);c=mix(c,fl,foam*(.85-.35*uNight));
  c*=1.-.35*(1.-smoothstep(-1.,5.,hull)); // dark under the side of a ship
  c=mix(c,fogC,smoothstep(fogN.x,fogN.y,dist));gl_FragColor=vec4(c,1.);}` });
   const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.renderOrder = 4; mesh.name = 'water';

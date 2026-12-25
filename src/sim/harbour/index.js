@@ -5,7 +5,7 @@ import { amps, wave } from '../../shared/waves.js';
 import { LIE } from '../../shared/termplan.js'; import { Track, spline, headings, relax, place, wrap, lerp, cl, smooth } from './motion.js'; import { lives } from './lives.js';
 const PI = Math.PI, OUTER = [[-2500, 2900], [-1900, 2300], [-1200, 1650], [-620, 1080]], INNER = [[-330, 760], [-150, 520]], HOLD = [-1200, 1650];
 const WORDS = ['Meridian', 'Aurora', 'Harrier', 'Fortuna', 'Solstice', 'Equator', 'Juniper', 'Magnolia', 'Sirocco', 'Tamarind', 'Bellatrix', 'Capricorn', 'Damson', 'Everglade', 'Halcyon', 'Indigo', 'Lodestar', 'Nimbus', 'Ophelia', 'Paragon', 'Quasar', 'Saffron', 'Thistle', 'Umbra', 'Vesper', 'Zephyr'];
-const FIRST = ['Tern', 'Heron', 'Oro', 'Halden', 'Verdant', 'Cormorant', 'Snow', 'Marigold', 'Kittiwake', 'Rosalind', 'Ironbark', 'Plover'], PORTS = ['Valletta', 'Limassol', 'Monrovia', 'Majuro', 'Nassau', 'Singapore', 'Hamburg', 'Panama', 'Bergen', 'Piraeus', 'Lisbon', 'Antwerp'];
+const FIRST = ['Tern', 'Heron', 'Oro', 'Halden', 'Verdant', 'Cormorant', 'Snow', 'Marigold', 'Kittiwake', 'Rosalind', 'Ironbark', 'Plover'], PORTS = ['Saltmere', 'Kestrel Bay', 'Marrowick', 'Vellamar', 'Corvane', 'Santa Oriel', 'Hollowhaven', 'Brinmouth', 'Ardenport', 'Pellagia', 'Eastvoe', 'Lanterna'];
 const o1 = {}, o2 = {};
 // beside the fairway: d metres to starboard of the line when coming in (east), fading out towards the gap
 const beside = d => OUTER.map(([x, z], i) => [x + .73 * d * (1 - i * .16), z + .69 * d * (1 - i * .16)]);
@@ -102,7 +102,7 @@ export class Harbour {
   // tug 3 lies behind tug 1 at the pier: last out, first in
   *behind(b) { const a = this.boat('tug1'), last = b.id == 'tug3'; yield () => !b.atHome || (a.atHome ? !last && !a.task?.st?.length : a.x < 350 || a.z > 150); }
   // a tug that stands with its bow to a ship backs out first
-  *backOff(b) { if (b.kind == 'tug' && !b.atHome && b.z < 110 && Math.sin(b.ry) > .85) yield* this.go(b, [[b.x, b.z + 40]], { rev: true, v: 3, far: true }); }
+  *backOff(b) { if (b.kind != 'tug' || b.atHome || b.z > 150) return; const d = b.id == 'tug1' ? 74 : 40; if (Math.sin(b.ry) > .85) yield* this.go(b, [[b.x, b.z + d]], { rev: true, v: 3, far: true }); else if (Math.sin(b.ry) < -.85) yield* this.go(b, [[b.x, b.z + 45]], { v: 4, far: true }); }
   // sideways off or onto a quay between two others
   *slide(b, x, z, v = .7) { const n = 16, x0 = b.x, z0 = b.z; b.ox = b.oz = 0; b.track = new Track(Array.from({ length: n + 1 }, (_, i) => [lerp(x0, x, i / n), lerp(z0, z, i / n), b.ry, v]), { a: .3 }); b.track.free = b.track.side = true; yield () => b.track?.done ?? true; b.track = null; }
   *turn(b, ry) { b.turnTo = ry; yield () => Math.abs(wrap(b.ry - ry)) < .01; b.turnTo = null; }
