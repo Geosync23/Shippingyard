@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { U } from '../kit.js';
-import { HEAD_Y } from './geo.js'; import { MASTS, OPS } from '../shared/layout.js';
+import { HEAD_Y } from './geo.js'; import { MASTS, OPS } from '../shared/layout.js'; import { GLSL_WORK } from '../shared/worklight.js';
 // iPos xyz,ry | iMisc height scale, girth, suitcase tilt 0..1, suitcase z | J0 hipL hipR kneeL kneeR | J1 shL shR elL elR | J2 lean twist headPitch headYaw | J3 rollL rollR rootPitch drop  (angles /PI)
 // iC1 packed skin,hair,top,bottom | iC2 packed accent, packed under-shirt, accessory bits, style (0..4095)+ .5 if eyes closed; style<0 = lens mode, flat colour taken from iC1.x
 const DECL = `
@@ -33,7 +33,7 @@ void rig(inout vec3 p,inout vec3 n){
 const COL = `
 vec3 up3(float f){vec3 c=vec3(mod(floor(f/65536.),256.),mod(floor(f/256.),256.),mod(f,256.))/255.;return pow(c,vec3(2.2));}
 varying vec3 vR;varying vec3 vC;varying vec3 vC2;varying vec3 vW;flat varying float vSl;flat varying float vStyle;flat varying float vBits;varying float vShade;flat varying float vIn;flat varying float vPart;flat varying float vGear;varying vec3 vC3;varying float vLit;
-void dress(){vPart=aP.x;vGear=iC3.z;vC3=up3(iC3.x);int gr=int(iC3.z+.5);{float a=1e9,b=1e9;for(int i=0;i<NMX;i++)a=min(a,abs(iPos.x-MX[i]));for(int i=0;i<NMZ;i++)b=min(b,abs(iPos.z-MZ[i]));vLit=smoothstep(12.,2.,iPos.z)*smoothstep(-450.,-430.,iPos.x)*(1.-smoothstep(395.,415.,iPos.x))*smoothstep(-300.,-280.,iPos.z)*(.12+.6*exp(-(a*a+b*b)*.0011));}vIn=step(5.,iMisc.y)+step(15.,iMisc.y);vR=position;float s=aP.y;vSl=s;vShade=aP.w;vStyle=iC2.w;vBits=iC2.z;vec3 skin=up3(iC1.x),hair=up3(iC1.y),top=up3(iC1.z),bot=up3(iC1.w),acc=up3(iC2.x),und=up3(iC2.y);
+void dress(){vPart=aP.x;vGear=iC3.z;vC3=up3(iC3.x);int gr=int(iC3.z+.5);{float a=1e9,b=1e9;for(int i=0;i<NMX;i++)a=min(a,abs(iPos.x-MX[i]));for(int i=0;i<NMZ;i++)b=min(b,abs(iPos.z-MZ[i]));vLit=smoothstep(12.,2.,iPos.z)*smoothstep(-450.,-430.,iPos.x)*(1.-smoothstep(395.,415.,iPos.x))*smoothstep(-300.,-280.,iPos.z)*(.12+.6*exp(-(a*a+b*b)*.0011));vLit+=.62*workLight(iPos.xyz);}vIn=step(5.,iMisc.y)+step(15.,iMisc.y);vR=position;float s=aP.y;vSl=s;vShade=aP.w;vStyle=iC2.w;vBits=iC2.z;vec3 skin=up3(iC1.x),hair=up3(iC1.y),top=up3(iC1.z),bot=up3(iC1.w),acc=up3(iC2.x),und=up3(iC2.y);
  vC2=und;float st=floor(iC2.w);
  if(s<.5){vC=skin;if((gr&32)!=0&&(aP.x==4.||aP.x==6.))vC=mod(st,3.)<1.?vec3(.62,.5,.3):mod(st,3.)<2.?vec3(.05,.055,.06):vec3(.75,.22,.03);}else if(s<1.5)vC=hair;else if(s<2.5)vC=top;else if(s<3.5){vC=bot;vC2=skin;}else if(s<4.5){vC=mod(st,3.)<1.?vec3(.025,.022,.022):mod(st,3.)<2.?vec3(.62,.6,.57):vec3(.13,.06,.03);}else if(s<5.5)vC=acc*aP.w;else if(s<6.5)vC=vec3(.018,.02,.024);else if(s<7.5)vC=vec3(.82,.8,.76);else if(s<8.5)vC=vec3(.6,.55,.42);else if(s<9.5)vC=vec3(.8,.9,.05);else if(s<10.5)vC=vec3(.85,.82,.76);else if(s<11.5){vC=skin;vC2=hair;}
  else if(s<12.5){float h=aP.w>=1.?.09:fract(aP.w*2.3+st*.13);vC=aP.w>=1.?vec3(.55,.27,.08):.12+.85*pow(clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.),vec3(1.4));}else if(s<13.5)vC=top;else if(s<14.5){vC=mod(st,8.)<.5?skin:top;}else if(s<15.5)vC=vec3(.05,.03,.02);else if(s<16.5)vC=up3(iC3.y)*aP.w;else if(s<17.5)vC=mod(st,3.)<1.?vec3(.27,.15,.06):mod(st,3.)<2.?vec3(.028,.026,.026):vec3(.12,.07,.035);else if(s<18.5)vC=mod(st,2.)<1.?vec3(.85,.1,.03):vec3(.9,.42,.02);else if(s<19.5)vC=vec3(.46,.29,.15)*aP.w;else if(s<20.5)vC=vec3(.36,.38,.4);else if(s<21.5)vC=vec3(.88,.2,.02);else if(s<22.5)vC=vec3(.55,.8,.95);else if(s<23.5)vC=vec3(.55,.42,.22);else if(s<24.5)vC=vec3(.4,.035,.03);else vC=vec3(.85,.55,.03)*aP.w;
@@ -44,7 +44,7 @@ const vtx = sh => sh.vertexShader.replace('#include <common>', '#include <common
 export function personMaterials() {
   const mat = new THREE.MeshStandardMaterial({ roughness: .8, metalness: 0, envMapIntensity: 1 });
   mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
-    sh.vertexShader = vtx(sh).replace('#include <common>', '#include <common>\n').replace('void main() {', MASTGL + COL + '\nvoid main() {')
+    sh.vertexShader = vtx(sh).replace('#include <common>', '#include <common>\n').replace('void main() {', MASTGL + GLSL_WORK + COL + '\nvoid main() {')
       .replace('#include <beginnormal_vertex>', 'vec3 rp=position,rn=normal;bool hid=pHidden();if(!hid)rig(rp,rn);vec3 objectNormal=normalize(rn);dress();')
       .replace('#include <begin_vertex>', 'vec3 transformed=hid?vec3(0.,-999.,0.):rp;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvW=transformed;if(hid)gl_Position=vec4(2.,2.,2.,1.);');
@@ -111,7 +111,7 @@ if(uStyle>.5&&uStyle<1.5){float lm=dot(c,vec3(.3,.6,.1));diffuseColor.rgb=mix(ve
       .replace('#include <emissivemap_fragment>', `{totalEmissiveRadiance+=diffuseColor.rgb*(uGlow*uNight*max(.16,vLit)+vec3(1.,.8,.6)*.05)+kE*(.05+.85*uNight);if(vSl<.5||(vSl>10.5&&vSl<11.5))totalEmissiveRadiance+=diffuseColor.rgb*(.2-.08*uNight);/* light thrown back by the floor: every face can be read in the shade */if(vSl>5.5&&vSl<6.5&&bit(262144.)&&R.y<.9&&R.z<.056)totalEmissiveRadiance+=vec3(.25,.4,.6);}`); };
   mat.customProgramCacheKey = () => 'person';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  depth.onBeforeCompile = sh => { sh.vertexShader = vtx(sh).replace('#include <begin_vertex>', 'vec3 rp=position,rn=vec3(0.,1.,0.);bool hid=pHidden();if(!hid)rig(rp,rn);vec3 transformed=hid?vec3(0.,-999.,0.):rp;').replace('#include <project_vertex>', '#include <project_vertex>\nif(hid)gl_Position=vec4(2.,2.,2.,1.);'); };
+  depth.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = vtx(sh).replace('void main() {', 'uniform vec4 uCut;\nvoid main() {').replace('#include <begin_vertex>', `vec3 rp=position,rn=vec3(0.,1.,0.);bool hid=pHidden();if(!hid){rig(rp,rn);if(uCut.y>.01&&rp.y>uCut.y&&rp.x>${(OPS.x0 - 3).toFixed(1)}&&rp.x<${(OPS.x1 + 3).toFixed(1)}&&rp.z>${(OPS.z0 - 3).toFixed(1)}&&rp.z<${(OPS.z1 + 3).toFixed(1)})hid=true;}vec3 transformed=hid?vec3(0.,-999.,0.):rp;`).replace('#include <project_vertex>', '#include <project_vertex>\nif(hid)gl_Position=vec4(2.,2.,2.,1.);'); };
   depth.customProgramCacheKey = () => 'personDepth';
   return { mat, depth };
 }
