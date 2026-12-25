@@ -1,11 +1,12 @@
 // THE WATER SIDE: what ships, boats, quay and landscape share. Plain data, no three.js. Metres, axes as in layout.js.
-import { SHIPS, CELL, hatchY } from './shipplans.js'; import { SEA, QUAY, CRUISE } from './layout.js';
+import { SHIPS, CELL, hatchY } from './shipplans.js'; import { SEA, QUAY, CRUISE } from './layout.js'; import { MOLES, MOLE_TOP, MARINA as WM } from './worldplan.js';
 // ---- quay furniture (drawn by portside). Bollards stand on the cope, a mooring eye lies over them at y = .45
 export const BOLLARD = { z: -1.15, y: .45, pitch: 14, x0: -343 };
 export const BOLLARDS = Array.from({ length: 49 }, (_, i) => BOLLARD.x0 + i * BOLLARD.pitch);
 export const FENDER = { face: 1.3, pitch: 14, x0: -336 }; //   fenders stick out to z = 1.3 (a ship's side lies at 1.4), one between every two bollards
 // ---- breakwater: two arms, their heads leave the gap free. Red light on the port (west) head, green on the starboard (east) head: IALA region A, seen when coming in
-export const BREAKWATER = { west: [[-410, 688], [-560, 575], [-700, 330], [-770, 40]], east: [[-250, 832], [0, 975], [450, 1040], [950, 930], [1330, 640], [1450, 60]], w: 16, top: 3.2 };
+// shapes and the rocky islet with the lighthouse: worldplan.js. top = y of the walkway
+export const BREAKWATER = { west: [...MOLES[0].pts].reverse(), east: MOLES[1].pts, w: 16, top: MOLE_TOP };
 // ---- piers on the east side: [x0, z0, x1, z1, height of the deck above y = 0]. Drawn by world, boats lie at them
 export const PIERS = [
   { id: 'A', x0: 382.6, x1: 387.4, z0: -22, z1: 58, y: -1.2 }, //  tugs, pilot boat
@@ -18,11 +19,11 @@ export const TANKHEAD = { x0: -560, x1: -494, z0: 56, z1: 62 };
 const N = Math.PI / 2;
 export const HOMES = {
   tug1: [376.8, 4, N], tug2: [393.2, 4, N], tug3: [376.8, 40, N], pilot: [391.2, 42, N], patrol: [424.4, 2, N], launch: [424.8, 34, N], bunker: [439.4, 28, N],
-  fish1: [502, 4, Math.PI], fish2: [524, 4, Math.PI], fish3: [546, 4, Math.PI], fish4: [568, 4, Math.PI], fish5: [590, 4, Math.PI],
+  fish1: [502, -18.4, Math.PI], fish2: [524, -18.4, Math.PI], fish3: [546, -18.4, Math.PI], fish4: [568, -18.4, Math.PI], fish5: [590, -18.4, Math.PI],
   ferry: [965.6, 22, N], tanker: [-527, 70.6, 0], cruise: [(CRUISE.x0 + CRUISE.x1) / 2, 16.2, 0],
 };
-export const MARINA = { x0: 1010, x1: 1200, z0: 8, z1: 96 }; //  world draws pontoons and lying yachts; the sailing ones come from its mouth
-export const MARINA_MOUTH = [1000, 118];
+export const MARINA = WM; //  world draws pontoons and lying yachts; the sailing ones come from its mouth
+export const MARINA_MOUTH = [1165, 92];
 // ---- buoys. kind: 'port' red can, 'star' green cone, 'north' 'east' 'south' 'west' cardinal, 'safe'. Light rhythm in src/view/sea/marks.js
 export const BUOYS = [['port', -1500, 1870], ['star', -1420, 1960], ['port', -960, 1345], ['star', -870, 1435], ['port', -655, 1010], ['star', -560, 1115], ['port', -330, 560], ['star', -20, 545], ['south', 180, 470], ['north', -1150, 2150], ['safe', -1980, 2400]].map(([kind, x, z], i) => ({ id: i, kind, x, z }));
 // leading lights: in one line when the ship is in the middle of the fairway, coming in. Standing on land or on the breakwater (world draws the towers when it likes; the lamps are drawn with the buoys)
