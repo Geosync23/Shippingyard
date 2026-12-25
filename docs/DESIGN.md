@@ -23,6 +23,7 @@ It should lean towards real enterprise software: real plans, queues, documents, 
 - A lift is one 40 ft box or a pair of 20 ft boxes that stay together.
 - Robots that carry shelves: kept as a later upgrade of the hub, see docs/CITY.md, "Later".
 - **Town**: size, phases and a north-eastern harbour look are agreed, homewares and furniture follow the grocery; building it is paused (docs/CITY.md). The port's surroundings should already belong to that town.
+- **Water**: it has to feel alive: real moving waves on a finely divided surface, beautiful to look at, and vessels that answer to them according to their size. Gentle harbour weather only: **no storms**. One wave function for picture and simulation (`src/shared/waves.js`): small boats bob clearly, big ships breathe slowly and hardly move at the quay.
 - **Documentation is part of the work**: thorough handoff notes and design documents, renewed at milestones rather than constantly.
 
 ## Open points for the owner
