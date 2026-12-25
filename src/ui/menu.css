@@ -28,3 +28,4 @@ body.menu #top,body.menu #dock,body.menu #news,body.menu #hint,body.menu #sheet,
 #menu .wind{position:absolute;left:0;right:0;margin:auto;top:38%;width:max-content;max-width:calc(100vw - 30px);background:var(--ink);color:#fff;padding:14px 20px;text-align:center;border-radius:5px;font-weight:600;font-size:17px}#menu .wind b{display:block;font-size:52px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}#menu .wind button{margin-top:10px;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#menu .land,#menu .hang{animation:none}#menu .hang{transform:translateX(-50%)}}
 @media(orientation:landscape) and (max-height:619px){body.menu.bars #top{left:calc(min(450px,54vw) + 12px + var(--sl))}}
+@media(max-height:480px){.wb .fl2{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;margin-bottom:9px}.wb .fl2 div:nth-child(3),.wb .fl2 div:only-child{grid-column:auto}.wb .fl2 div{font-size:15px;padding:4px 8px 2px}}

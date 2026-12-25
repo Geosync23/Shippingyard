@@ -1,30 +1,50 @@
-# The interface from the inside (`src/main.js`, `index.html`, `src/ui/*`, `src/sound.js`)
-**Identity**: white enamel sign plates with a dark rim, dark blue-black ink, one accent (signal yellow), Overpass. The international signal flags are the pictures of the interface: a place or page has a flag, the loading page hoists L I N N E T. Ship, box and parcel cards wear the thing's own colour with stencilled lettering (`stencil()` in dom.js). No gradients, no glass, nothing under 13 px.
+# The interface from the inside
+Files: `index.html`, `src/main.js`, `src/ui/*`, `src/sound.js`, tests `tools/uitest.cjs`, `tools/menutest.cjs`. For somebody who has never seen the code.
 
+**Look**: white enamel sign plates with a dark rim, blue-black ink, one accent (signal yellow), Overpass. International signal flags stand for places and pages. Ships, boxes and parcels wear their own colour with stencilled lettering (`stencil()`). Main menu: *choosing* on painted containers, *reading* on a waybill (green head for the hub), the name hangs in a spreader. Nothing under 13 px, no glass.
+
+## Who does what
 | File | What |
 |---|---|
-| `dom.js` | `live(fn)` section that rewrites itself only when its HTML changed and never while a finger is down (a tap would be lost); `pic(draw)` sharp canvas; words for times; `data-sel="box:12"` on anything leads to that thing |
-| `shell.js` | `UI` = `E.ui`: clock, speeds, news, places, settings, sheet, marker, follow, standing inside a cabin (`stepIn({name, at, fov, sel})`), `center()` shifts the camera beside open panels |
-| `cards.js` | one function per kind of thing; `any()` shows `facts(sel)` or `title, text` of a view for everything else |
-| `places.js` | viewpoints, `cabin()`, `bridge()` · `flags.js` flags and icons · `booth.js` portraits (small render with readback) |
-| `bayplan.js` | `stow()` reads where boxes stand on a ship from their position, `drawBay`, `drawSide` |
-| `draw.js` | yard map, berth plan, hub map, for pages and big screens (`LIGHT`, `DARK`) · `wall.js`, `screens.js`: `E.ui.screen(name, w, h)` |
-| `control.js`, `pages/*` | the control room; data through `ctl.data('terminal')` = `sim.terminal.ui()`, at most four times a second |
-| `charts.js`, `record.js` | bars and lines with readout and table; a recorder for what parts do not remember |
-| `film.js` | director: `shots()` lists what could be shown now with a score, `pick()` avoids repeats; `lapse(ship)` |
+| `main.js` | opens the engine, hoists L I N N E T while loading, opens the menu (not with `?test=1` unless `&menu=1`) |
+| `dom.js` | `live(fn)`: section that rewrites itself when its HTML changed, never while a finger is down (the tap would be lost); `pic(draw)`: sharp canvas; `data-sel="box:12"` on any element leads to that thing |
+| `shell.js` | `UI` = `E.ui`: clock, speeds, news, dock, panels, sheet, marker, follow, standing inside (`stepIn`), `center()` shifts the camera beside panels |
+| `menu.js`, `menu.css` | the FRAME of the main menu. Knows nothing about ports |
+| `guide.js` | the CONTENT of the menu: `PLACE` = name, live facts, choices, tutorial `how`, `moments`, camera shots. A cafe would bring its own object and call `new Menu(ui, CAFE)` |
+| `pictos.js`, `flags.js` | pictograms of the menu, bar code; signal flags and line icons |
+| `cards.js` | one function per kind of thing in `K`; `any()` shows `facts(sel)` or `title, text` of a view for all others |
+| `places.js` | viewpoints, `cabin()`, `bridge()` |
+| `control.js`, `pages/*` | control room; `ctl.data('gate')` = `sim.gate.ui()`, at most four times a second |
+| `draw.js`, `bayplan.js`, `charts.js`, `record.js` | yard, berth and hub maps; ship sections; charts; a recorder for what parts do not remember |
+| `wall.js`, `screens.js` | `E.ui.screen(name, w, h)` for the big screens in rooms |
+| `film.js` | director (`shots()` with scores) and time-lapse of a ship |
+| `booth.js` | portraits: renders one small object into a canvas (`shoot()` also works for goods) |
 
-**Why so**: on a phone the control room covers everything and `E.noDraw` stops the picture while the simulation goes on. Turning and zooming keep following, moving away stops it (`rig.pan` is wrapped). Series colours are three steps checked for colour blindness; red and yellow are kept for states.
-**A menu for games** can be one more `D(...)` line in the dock and a `...Panel()` method.
-**Mistakes made**: main.js imported files that were not written yet and stopped everybody's build: write first, import last. A panel opened in a `click` must fill itself at once although a finger still counts as "down".
+## How to add
+- **A choice in the menu**: entry in `PLACE.choices`: `{go: page}` or `{act: name}` (then a branch in `Menu.act`), `pic`, `color`, `name`, `line`, `need(ui)` = when it is shown.
+- **A tutorial page**: entry in `PLACE.how`: `t, p, s: [[pictogram, text]]`, `shot(ui)`, `fields(ui)` = up to three true figures of this moment (empty ones vanish), `hub: true` = green head and roof off, `bars: true` = clock and speeds stay visible.
+- **A moment**: entry in `PLACE.moments`: `m` (minute of the day), or `until(ui)`, or neither (now); `shot(ui)`; `need(ui)`. Up to 45 minutes ahead the clock is wound on in view; further away the page opens again at that hour (handed over in `window.name`, read in `main.js`).
+- **A camera shot**: `{at, d, yaw, pitch}`; `track() -> [x, y, z]` stays with something that moves; `sel` gets the marker.
+- **A card**: a function in `K` of `cards.js` returning `{title(), sub(), parts: [live(..)], acts(), gone(), close()}`, colour or flag. New kinds need a distance in `goTo()` and a marker height in `frame()` (both shell.js).
+- **A control page**: object `{id, name, flag, make(ui, C) -> [elements with update()]}` in `pages/`, add it to `pages/index.js`; a tile for it in `overview` (port.js, `T(..)` and `FL`).
+- **A menu for games**: a choice "Play" once a game exists (docs/MENU.md).
 
-## State
-Tested with real taps by `tools/uitest.cjs` in software rendering at 915x412 and 1280x800; at 412x915 only by pictures so far.
-**Not tested**: a real phone, smoothness, sound (built, never run, not even switched on in a browser). Without data so far, because terminal, landside and hub were not registered: berth plan with calls, crane, train, vehicle visit and parcel cards, gate, rail, customs, reefer, alarm and hub pages, charts with hours, cabin view, bridge view, ship time-lapse. The wall screens have never been looked at.
+## Waits for others
+- **Story**: the choice "Follow a package" appears by itself when `sim.story.next` and `.follow` exist; `Menu.act('story')` then goes to `story.now`. Cards have "Follow its story" and use `story.timeline`. Never run, since there is no story yet.
+- **Hub**: page `pages/hub.js`, parcel card and tutorial pages 3 and 4 were written against the agreed shape. Parcel cards look for `sim.hub.parcels.P[id]` or `sim.hub.parcel(id)`: check.
+- **Unboxing**: "Open the doors" and "Look inside" only list the contents and call `opened(sel, on)` of the views. Wanted: `unit.doors`, the goods as models (`booth.js` can show them).
 
-## Next steps, in this order
-1. When `terminal`, `landside`, `hub`, `crew`, `story` are in `src/sim/parts.js`: `node tools/build.mjs --out=dist-ui`, then uitest at all three sizes, look at every page with real data, correct field names against docs/INTERFACES.md.
-2. Cabin: use `cabinView(id) -> {pos, target}` of `src/view/cranes.js` (places.js now guesses, and asks for a `cabin()` that nobody has). Bridge: check the eye point against the ship model.
-3. "Open the doors" and "Look inside": set `unit.doors`, show the goods with `src/goods/unbox.js`; "Follow its story": show the beats of `sim.story.now`.
-4. Sound: switch on in the test and catch errors; water strength from `src/shared/waves.js` (harbour), lapping at the quay and at hulls, louder near the water; no storms (take the word out of `WX` in shell.js).
-5. Opening view upright shows too much sea: aim further north. Film: check every shot for cameras inside things.
-6. Look at each wall screen; measure the cost of cards, portraits and maps with ships in port.
+## Open points, in order
+1. Parcel card, hub page and staffing with real hub data; the story; unboxing.
+2. "A ship on the move" is only offered when one moves within 150 clock minutes. The port always opens with three berthed ships, the first sails about ten hours later. Wanted from terminal: an opening in which a ship is just coming in; then the moment can always be there.
+3. Hour charts are empty in the first hour after opening: parts could start with yesterday's figures.
+4. `crane.queue` and `next` were still empty: the crane card and the vessel page show them when they come.
+5. Lapping water in `sound.js` runs on its own rhythm; take strength from `src/shared/waves.js`.
+6. The wall screens (`wall.js`) have not been looked at in their rooms. Film: only a few shots were seen; check all for cameras inside things.
+7. Cost of maps, portraits and cards on a phone.
+
+## Tested, not tested
+Real taps by `uitest.cjs` (panels, words, overlaps) and the way of a player with winding and reopening by `menutest.cjs`, in software rendering. Sound starts without errors; nobody has heard it. Never on a real phone; whether reopening works inside the frame of a published page is unknown (fallback: it opens the normal menu).
+
+## Mistakes made
+main.js imported files that did not exist and stopped everybody's build: write first, import last. A panel opened by a tap must fill itself although the finger counts as down. Contact sheets of old pictures look like new ones: delete them before a run.
