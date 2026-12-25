@@ -74,6 +74,10 @@ export class Needs {
   owns(H, id) { return H.placed.find(q => q.item == id) || null; }
   // a dish that can be made now for k people at that time of day ('b', 'l', 'd'); not the same as last time
   dish(H, when, k, r) { let best = null, bs = -1; DISHES.forEach((D, n) => { if (!D[1].includes(when)) return; const need = []; for (const a of D[4]) { const id = this.pickOf(H, a, k); if (!id) return; need.push(id); } const nice = D[5].map(a => this.pickOf(H, a, k)).filter(Boolean); const s = D[3] + .12 * nice.length - (H.ate?.includes(n) ? .5 : 0) + .5 * hash01(this.core.day, H.plan.i, n) - (k == 1 ? D[2] * .008 : 0); if (s > bs) { bs = s; best = { n, name: D[0], min: D[2], fill: Math.min(1, D[3] + .06 * nice.length), items: [...need, ...nice] }; } }); return best; }
+  // a dish for which exactly one thing is missing at that time of day: {name, miss: 'a|b'}
+  nearly(H, when) { let b = null, s = -1; for (const D of DISHES) { if (!D[1].includes(when) || D[3] < .5) continue; const M = D[4].filter(a => !this.pickOf(H, a, 1)); if (M.length != 1) continue; const v = D[3] + .4 * hash01(this.core.day, H.plan.i, D[2]); if (v > s) { s = v; b = { name: D[0], miss: M[0] }; } } return b; }
+  // one whole pack out of several, for a neighbour: -> the lot, or null
+  spare(H, alt) { for (const id of alt.split('|')) for (const p in H.store) { const q = H.store[p].find(e => e.item == id && e.n > 1); if (q) return q; } return null; }
   snack(H) { return SNACKS.find((id, i) => this.have(H, id) >= 1 && hash01(this.core.day, H.plan.i, i) < .7) || SNACKS.find(id => this.have(H, id) >= 1) || null; }
   drink(H) { return this.pickOf(H, hash01(H.plan.i, 9) < .6 ? 'coffee|groundtin|instantcoffee|teabags|teatin' : 'teabags|teatin|coffee|groundtin|instantcoffee', 1); }
   // ---- what this household always wants to have in
