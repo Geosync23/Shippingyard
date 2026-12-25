@@ -8,7 +8,7 @@ State: the port's staff is at work. About 370 people on the roster, 125 on shift
 | `src/sim/crew/ways.js` | outdoor grid from `portplan.js` and the lanes; stairs; `street()`: kerb, gaps, blockers, round standing vehicles |
 | `crew/index.js` | `Crew`: roster clock, a person's shift from coach to coach, relief of drivers, what others may call, words for cards |
 | `crew/roster.js` | posts, who works in which shift, titles, homes, habits, talk |
-| `crew/bus.js` | two minibuses and one large bus on a round (halt > quay westwards > yard row 2 > halt), staff coaches, own cars |
+| `crew/bus.js` | two minibuses and one large bus (it waits on the quay and comes to the halt when more than three want to go) on a round (halt > quay westwards > yard row 2 > halt), staff coaches, own cars |
 | `crew/rooms.js` | chairs, coffee, canteen queue and meals, changing, briefing, huts on the quay |
 | `crew/cranes.js` | stairs that move with the crane, taking over in the cabin |
 | `crew/gangs.js` | lashing, twistlocks, mooring |
@@ -24,7 +24,7 @@ Everything outside a person's routine comes as `s.call = {run}` (`gangs.give`): 
 - **Mooring**: gangs fore and aft of three; `ship.near` sends them ahead.
 
 ## Numbers
-26 h, seed 11: 378 people relieved or sent home, 89 cabin changes, 0 forced, no post empty, 231 bus rides, 169 meals, 2 late. A shift change takes until about two hours after the start. Cost: people and crew together about 15 % of a tick.
+18 h with seeds 3 and 7 before the last two changes to the buses and coaches: nobody lost, nobody late, no empty cabin, nothing stood for hours. 4 h over the afternoon change afterwards (seed 7): the same, 0 errors; at 17:10 there were still 50 people on their way home. A shift change takes about three hours. Profile of a tick (10:00 to 10:36): `people.js` 11 %, `crew/*` about 10 %, for everybody including hub and harbour.
 
 ## Weak
 - Buses are slow in the queues on the quay (a round takes 5 to 8 minutes of motion), so many people walk; it looks alive, but it is the limit of the shift change.
@@ -35,6 +35,8 @@ Everything outside a person's routine comes as `s.call = {run}` (`gangs.give`): 
 
 ## Mistakes worth remembering
 - A person who stands still on a road keeps his entry in `traffic.blockers` and closes the road: `offRoad` at the end of every walk, on boarding, riding, dropping.
+- A person between two trucks and a truck that waits for the person: both waited for hours. Now: 14 s without getting on by 3 m = back off the road and find the way again (`retreat`, `refuge`; counted as `backs`). Test: `tools/crew/squeeze.mjs`.
+- Two tasks that move the same person look like warping: cancel the first (`task.cancel()`), `lend` only somebody who stands.
 - Between two standing vehicles nobody could move, because every step was "too near": whoever is near already may slide along, only not deeper in.
 - Parking: a car that has to merge while it stands in the lane waits for the car behind, which waits for it. It joins at once now.
 - `Q3>Q2` lanes 0 and 3 are shut: a bus sent there waits for ever. Goals at the very start of a lane are never reached.
