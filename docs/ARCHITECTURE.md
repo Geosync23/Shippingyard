@@ -11,6 +11,12 @@ Every process is a generator started with `core.run(gen, name)`: `yield 3`, `yie
 `core.say(kind, text, ref)` writes the news log; `core.emit(ev, x)` / `core.on(ev, f)` for modules.
 **Jobs for games:** real work that a player could do is wrapped: `yield* core.job('crane.move', subject, () => normal())`. A game claims it with `core.claim`.
 
+## Speed: what keeps a tick below 1 ms (measured with `tools/bench.mjs`, `tools/prof.sh`, `tools/alloc.mjs`)
+- **Objects of one shape.** What moves (vehicle, boat, ship, crane, person, belt) gets every field at birth, in one literal, and passes through `fractions(o, keys)` (rng.js) for the fields that hold fractions. Add new fields there. Functions that have met many shapes make a new number object for every change: that was 100 KB a tick.
+- **No fractions as arguments** in what runs for every vehicle or parcel every tick: hand over the object, or use a small `Float64Array`. No closures inside such loops, no `let` numbers at module level, no `list.length = 0` on lists that fill again at once.
+- **Who waits, sleeps.** Walking is done by `People.stride()` for everybody together; the task of the walker sleeps on a signal. `yield () => test` only for short waits; long ones `while (!test()) yield .5` or a signal. Things at rest cost nothing (`rest(c)` for cranes, `quiet` belts, standing vehicles).
+- **Big work in pieces**: filling a trailer 24 parcels a tick, path finding shared out by `Grid.work`, maps made while loading.
+
 ## Parts
 `src/sim/parts.js` lists the parts of the simulation, `src/view/parts.js` those of the picture. A sim part is `make(sim) -> object` (becomes `sim.<name>`, optional `start(o)` when all exist). A view part exports `create(E) -> {group, update(dt, alpha), pick(raycaster), pos(sel)}`.
 Set `E.has.<land|roads|hub|buildings|boxes|vehicles> = true` in create() to switch off the grey stand-ins of `view/debug.js` (put your line above it in the list).
