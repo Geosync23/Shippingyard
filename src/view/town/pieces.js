@@ -5,7 +5,7 @@ const { M, m, paint, clap, brick, granite, slate, canvas, lampM, shopM, copper }
 // the far version of a front: the same calls, but nothing smaller than a door handle's friend survives
 export class Plain extends Builder { constructor(min = .34) { super(); this.min = min; }
   box(mt, x, y, z, w, h, d, o = {}) { const s = [w, h, d].sort((a, c) => c - a); return s[0] > this.min * 3 && s[1] > this.min ? super.box(mt, x, y, z, w, h, d, o.b ? { ...o, b: 0 } : o) : this; }
-  cyl(mt, x, y, z, rt, rb, h, seg = 12, o) { return Math.max(rt, rb) > this.min * .5 && h > .3 ? super.cyl(mt, x, y, z, rt, rb, h, Math.min(seg, 7), o) : this; }
+  cyl(mt, x, y, z, rt, rb, h, seg = 12, o) { const r = Math.max(rt, rb); return r > this.min * .5 && h > .3 || r > .15 && h > .3 && h < .5 || r > .05 && h > 2 ? super.cyl(mt, x, y, z, rt, rb, h, Math.min(seg, r < .17 ? 4 : 7), o) : this; }
   sphere(mt, x, y, z, r, seg, o) { return r > .4 ? super.sphere(mt, x, y, z, r, 6, o) : this; } torus() { return this; } tube() { return this; } bar(mt, a, c, w, h = w) { return Math.max(w, h) > this.min * .6 ? super.bar(mt, a, c, w, h) : this; } extrude(mt, p, dp, x, y, z, o) { return this.min < .1 || o?.keep ? super.extrude(mt, p, dp, x, y, z, o ? { ...o, b: 0 } : o) : this; } }
 // the near version: small round things get as many corners as one can see
 const ICO = new THREE.IcosahedronGeometry(1, 0); { const p = ICO.attributes.position, n = ICO.attributes.normal; for (let i = 0; i < p.count; i++) n.setXYZ(i, p.getX(i), p.getY(i), p.getZ(i)); } const IM = new THREE.Matrix4();
