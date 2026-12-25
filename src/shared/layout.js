@@ -78,7 +78,7 @@ J('TOWN', HR, -640, 2, 2); J('MWAY', 1000, -470, 2, 2); J('COAST', 1000, -62, 2,
 R('H4', 'TOWN', { v: 14, kind: 'public' }); R('H4', 'MWAY', { v: 17, kind: 'public', via: [[620, -432], [820, -445]] }); R('H0', 'COAST', { v: 12, kind: 'public', via: [[600, -62]] });
 // staff car park bays: nose at x, zn, pointing to dir (-1 north, 1 south); aisle = z of the lane that serves it. Bus stops: lay-bys at the kerb side of the lane
 export const CARPARK = [-104, -87, -79, -62].flatMap((zn, r) => Array.from({ length: 15 }, (_, i) => ({ id: r * 15 + i, x: 356 + i * 2.6, zn: zn + (r % 2 ? -.4 : .4), dir: r % 2 ? 1 : -1, aisle: r < 2 ? -95.5 : -70.5 })));
-export const STOPS = [{ id: 'Port gate', to: 'COAST', road: 'H3>H2', x: 403.8, z: -232 }, { id: 'Port gate', to: 'TOWN', road: 'H2>H3', x: 416.2, z: -218 }, { id: 'Quay road', to: 'COAST', road: 'H0>COAST', x: 470, z: -56 }, { id: 'Quay road', to: 'TOWN', road: 'COAST>H0', x: 500, z: -68 }];
+export const STOPS = [{ id: 'Port gate', to: 'COAST', road: 'H3>H2', x: 403.8, z: -232 }, { id: 'Port gate', to: 'TOWN', road: 'H2>H3', x: 416.2, z: -218 }, { id: 'Quay road', to: 'COAST', road: 'H0>COAST', x: 470, z: -54.4 }, { id: 'Quay road', to: 'TOWN', road: 'COAST>H0', x: 500, z: -68 }];
 export const PORTALS = ['TOWN', 'MWAY', 'COAST'];
 // hub, trailer side: in from H2, east along the trailer park, back west along the dock apron
 J('S0', 451, GATE.inZ, 9, 9); J('S1', 451, -122, 9, 8); J('S2', 690, -122, 9, 8); J('S3', 690, -176, 9, 8);
