@@ -1,6 +1,6 @@
 // THE BUILDING FROM OUTSIDE: walls, docks, roof with skylights and solar cells, the office front with the bird. Everything here can be cut open (mats.js).
 import * as THREE from 'three';
-import { Builder, Signs, m } from '../../kit.js'; import { HUB } from '../../shared/layout.js'; import { C, EAVE, shellMat, shellGlass, cutSigns } from './mats.js';
+import { Builder, Signs, m } from '../../kit.js'; import { HUB } from '../../shared/layout.js'; import { STAFFDOOR, SHOPDOOR } from '../../shared/hubplan.js'; import { C, EAVE, shellMat, shellGlass, cutSigns } from './mats.js';
 const { x0: X0, x1: X1, z0: Z0, z1: Z1, floor: F } = HUB, PI = Math.PI; export const OFFX = 480; // east of this line the hall with its saw-tooth roof, west of it the office block
 export const TEETH = 9, TD = (Z1 - Z0) / TEETH, LOW = EAVE + .15, HIGH = 13.5;
 // the bird: head and back black, belly white, wing teal, a gold coin in the beak
@@ -15,16 +15,15 @@ const FONT = '"Overpass","Helvetica Neue",Arial,sans-serif';
 export const word = (x, w, h, o = {}) => { x.textBaseline = 'middle'; x.textAlign = 'left'; const b = h * 1.1; x.save(); x.translate(0, h * .04); magpie(x, b, h * .92, o); x.restore(); let fs = h * .66; x.font = `800 ${fs}px ${FONT}`; const tot = () => { x.font = `800 ${fs}px ${FONT}`; const a = x.measureText('Magpie').width; x.font = `500 ${fs}px ${FONT}`; return [a, x.measureText('Parcels').width]; }; let [a, c] = tot(); const room = w - b - h * .3, k = room / (a + c + fs * .28); if (k < 1) { fs *= k; [a, c] = tot(); }
   x.fillStyle = o.fg || '#fff'; x.font = `800 ${fs}px ${FONT}`; x.fillText('Magpie', b + h * .12, h * .54); x.fillStyle = o.fg2 || '#ffc629'; x.font = `500 ${fs}px ${FONT}`; x.fillText('Parcels', b + h * .12 + a + fs * .28, h * .54); };
 // doors: [{side: 'S'|'N', x, no, color}]
-export const DW = 2.7, DH = 3.05;
 export function shell(doors) {
   const b = new Builder(), roof = new Builder(), sg = new Signs(2048), W = m(C.white, { r: .55, p: 16 }), T = m(C.teal, { r: .5, p: 16 }), PL = m('#8f938f', { r: .9, p: 5 }), Y = m(C.yellow, { r: .5 }), G = m('#28475a', { r: .1, m: .2, p: 20 }), ST = m(C.steel, { r: .45, m: .6 }), RB = m(C.rubber, { r: .95 }), HZ = m(C.yellow, { r: .7, p: 18 }), WH = m('#f6f7f4', { r: .5 }), BK = m(C.black, { r: .7 }), LED = m('#fff4dc', { e: 1.6 }), FIN = m(C.teal2, { r: .5 });
   const TH = .28;
   // ---- the two dock faces
   for (const side of ['S', 'N']) {
-    const s = side == 'S' ? 1 : -1, z = side == 'S' ? Z1 - TH / 2 : Z0 + TH / 2, zo = side == 'S' ? Z1 : Z0, D = doors.filter(d => d.side == side).sort((a, c) => a.x - c.x), top = EAVE;
+    const s = side == 'S' ? 1 : -1, z = side == 'S' ? Z1 - TH / 2 : Z0 + TH / 2, zo = side == 'S' ? Z1 : Z0, DW = side == 'S' ? 2.7 : 2.4, DH = side == 'S' ? 3 : 2.6, D = doors.filter(d => d.side == side).sort((a, c) => a.x - c.x), top = EAVE;
     b.slab(PL, (X0 + X1) / 2, 0, zo - s * .3, X1 - X0, F - .01, .72);
-    let x = X0; const pier = (a, c) => { if (c - a > .02) b.slab(T, (a + c) / 2, F, z, c - a, 3.1, TH); }; for (const d of D) { pier(x, d.x - DW / 2); x = d.x + DW / 2; } pier(x, X1);
-    b.slab(W, (X0 + X1) / 2, F + 3.1, z, X1 - X0, top - F - 3.1, TH); b.box(Y, (X0 + X1) / 2, F + 3.2, zo + s * .03, X1 - X0, .16, .1);
+    let x = s < 0 ? D[0].x - DW / 2 : X0; const pier2 = (a, c) => pier(a, c), pier = (a, c) => { if (c - a > .02) b.slab(T, (a + c) / 2, F, z, c - a, 3.1, TH); }; for (const d of D) { if (d.x - DW / 2 < x + .05) { x = d.x + DW / 2; continue; } pier(x, d.x - DW / 2); x = d.x + DW / 2; } if (s < 0) { const q = STAFFDOOR.x; pier2(X0, q - .8, D); pier2(q + .8, D[0].x - DW / 2, D); } pier(x, X1);
+    if (s < 0) for (const d of D) b.slab(T, d.x, F + DH, z, DW, 3.1 - DH, TH); b.slab(W, (X0 + X1) / 2, F + 3.1, z, X1 - X0, top - F - 3.1, TH); b.box(Y, (X0 + X1) / 2, F + 3.2, zo + s * .03, X1 - X0, .16, .1);
     for (let k = 0; k < (X1 - OFFX) / 11 - 1; k++) { const wx = OFFX + 8 + k * 11; if (side == 'S' && wx > 542 && wx < 600) continue; b.box(G, wx, 8.05, z, 9.2, 1.4, TH + .08); b.box(ST, wx, 7.3, zo + s * .08, 9.5, .07, .16); }
     b.box(G, (X0 + OFFX) / 2 + 3, 7.6, z, 17, 2.4, TH + .08); for (let k = 0; k < 12; k++) b.box(FIN, X0 + 7.8 + k * 1.5, 7.6, zo + s * .2, .1, 2.8, .3);
     b.box(ST, (X0 + X1) / 2, top - .1, zo + s * .16, X1 - X0 + .3, .26, .34); for (let k = 0; k <= 10; k++) if (s < 0 || k < 5 || k > 7) b.cyl(ST, X0 + 5.5 + k * (X1 - X0 - 11) / 10, (top + .8) / 2, zo + s * .16, .07, .07, top - .8, 8);
@@ -39,16 +38,19 @@ export function shell(doors) {
       sg.place(String(d.no), d.x, 4.86, zo + s * .02, s > 0 ? 0 : PI, 1.5, .78, { bg: d.color, fg: '#fff', px: 48, k: .85, weight: 800, e: .55 }); sg.place(String(d.no), d.x, cy + .3, zo + s * (cd + .06), s > 0 ? 0 : PI, 1.5, .78, { bg: d.color, fg: '#fff', px: 48, k: .85, weight: 800, e: .55 }, true); }
   }
   // ---- west face: glass front, and the ground floor behind it
-  const cz = -246; b.slab(PL, X0 + .3, 0, (Z0 + Z1) / 2, .7, F - .01, Z1 - Z0 - .8);
-  const wx = X0 + TH / 2, wall = (za, zb, y0, y1, M = W) => b.slab(M, wx, y0, (za + zb) / 2, TH, y1 - y0, zb - za - .001); wall(Z0 + TH, cz - 8, F, EAVE); wall(cz + 8, Z1 - TH, F, EAVE); wall(cz - 8, cz + 8, 8.8, EAVE);
-  for (const [a, c] of [[Z0 + 3, cz - 10], [cz + 10, Z1 - 12]]) { for (const y of [3.1, 7.6]) b.box(G, wx, y, (a + c) / 2, TH + .08, y > 5 ? 2.4 : 1.9, c - a); for (let q = a + 1; q < c; q += 1.5) b.box(FIN, X0 - .18, 7.6, q, .34, 2.9, .09); b.box(Y, X0 - .06, 5.4, (a + c) / 2, .12, .16, c - a + 2); }
+  const cz = SHOPDOOR.z; b.slab(PL, X0 + .3, 0, (Z0 + Z1) / 2, .7, F - .01, Z1 - Z0 - .8);
+  const wx = X0 + TH / 2, wall = (za, zb, y0, y1, M = W) => b.slab(M, wx, y0, (za + zb) / 2, TH, y1 - y0, zb - za - .001); wall(Z0 + TH, cz - 1.4, F, EAVE); wall(cz + 1.4, Z1 - TH, F, EAVE); wall(cz - 1.4, cz + 1.4, F + 2.7, EAVE);
+  for (const [a, c] of [[Z0 + 2, cz - 7], [cz + 7, Z1 - 12]]) { for (const y of [3.1, 7.6]) b.box(G, wx, y, (a + c) / 2, TH + .08, y > 5 ? 2.4 : 1.9, c - a); for (let q = a + 1; q < c; q += 1.5) b.box(FIN, X0 - .18, 7.6, q, .34, 2.9, .09); b.box(Y, X0 - .06, 5.4, (a + c) / 2, .12, .16, c - a + 2); }
   const GL = m('#9fc4c8', { r: .05, g: 1, a: .34 }), fr = m(C.teal, { r: .4, m: .3 }), LC = m('#cfcfca', { r: .85, p: 5 });
-  b.box(GL, X0 - 3, 5, cz, .06, 7.6, 16); for (const k of [-1, 1]) b.box(GL, X0 - 1.5, 5, cz + k * 8, 3, 7.6, .06); b.box(WH, X0 - 1.55, 8.95, cz, 3.7, .3, 17); b.box(Y, X0 - 3.42, 8.95, cz, .06, .42, 17); b.slab(PL, X0 - 1.6, 0, cz, 3.4, F, 16.4);
-  for (let k = 0; k <= 8; k++) b.box(fr, X0 - 3, 5, cz - 8 + k * 2, .1, 7.6, .1); for (const y of [1.3, 3.9, 6.4]) b.box(fr, X0 - 3, y, cz, .1, .1, 16); b.box(LED, X0 - 1.5, 8.78, cz, .1, .03, 14);
-  for (let k = 0; k < 7; k++) b.slab(LC, X0 - 3.6 - k * .34, 0, cz - 2, .36, F - k * .171, 7);
-  // ramp along the front, falling to the south
-  b.box(LC, X0 - 4.25, F / 2 - .03, cz + 9.6, 1.7, .14, 14.05, { rx: Math.atan(F / 14) }); for (const k of [-.8, .8]) { b.bar(ST, [X0 - 4.25 + k, F + .95, cz + 2.7], [X0 - 4.25 + k, .98, cz + 16.5], .06); for (let q = 0; q <= 7; q++) { const h = F * (1 - q / 7), zz = cz + 2.7 + q * 1.97; b.bar(ST, [X0 - 4.25 + k, h, zz], [X0 - 4.25 + k, h + .95, zz], .045); } }
-  sg.place('west', X0 - 3.5, 10.1, cz, -PI / 2, 13, 1.7, { px: 150, draw: (x, w, h) => word(x, w, h, { fg: '#0d5c63', fg2: '#e29a00' }), e: .7 }); sg.place('Parcel counter', X0 - 3.08, 4.35, cz - 2, -PI / 2, 4, .55, { bg: C.yellow, fg: '#0a3439', px: 56, e: .6 }); sg.place('Open 7 to 20', X0 - 3.08, 2.6, cz + 2.4, -PI / 2, 1.3, .3, { bg: null, fg: '#ffffff', px: 36, e: .4 });
+  // a glass porch two floors high at ground level; the steps climb through the wall to the counter
+  { const w = 11, xo = X0 - 4; b.box(GL, xo, 4.4, cz, .06, 8.6, w); for (const k of [-1, 1]) b.box(GL, X0 - 2, 4.4, cz + k * w / 2, 4, 8.6, .06); b.box(WH, X0 - 2.1, 8.85, cz, 4.7, .3, w + 1); b.box(Y, xo - .47, 8.85, cz, .06, .42, w + 1); b.slab(m('#b9b4a8', { r: .7, p: 6 }), X0 - 2, 0, cz, 4, .05, w);
+    for (let k = 0; k <= 6; k++) b.box(fr, xo, 4.4, cz - w / 2 + k * w / 6, .1, 8.6, .1); for (const y of [.15, 2.7, 5.4]) b.box(fr, xo, y, cz, .1, .1, w); for (const y of [2.7, 5.4]) for (const k of [-1, 1]) b.box(fr, X0 - 2, y, cz + k * w / 2, 4, .1, .1); b.box(LED, X0 - 2, 8.68, cz, .1, .03, w - 2); for (const k of [-1, 1]) b.box(fr, xo - .05, 1.4, cz + k * .95, .12, 2.6, .12);
+    for (const k of [-1, 1]) { b.slab(m('#e8e6df', { r: .8 }), X0 - 1.6, .05, cz + k * 3.6, 1.1, .5, 2.2, { b: .05 }); for (let q = 0; q < 5; q++) b.sphere(m(['#3f7d43', '#5a9a4e', '#6fae58'][q % 3], { r: .95, p: 13 }), X0 - 1.6 + (q % 2) * .3 - .15, .9 + (q % 3) * .25, cz + k * 3.6 - .8 + q * .4, .42, 8); b.slab(m(C.yellow, { r: .6 }), X0 - 3, .05, cz + k * 2.9, .55, .42, 2, { b: .06 }); }
+    sg.place('west', xo - .52, 9.95, cz, -PI / 2, 12, 1.6, { px: 150, draw: (x, w, h) => word(x, w, h, { fg: '#0d5c63', fg2: '#e29a00' }), e: .7 }); sg.place('Parcel counter', xo - .07, 3.05, cz, -PI / 2, 3.6, .5, { bg: C.yellow, fg: '#0a3439', px: 56, e: .6 }); sg.place('Open 7 to 20', xo - .07, 1.7, cz + 2.7, -PI / 2, 1.3, .3, { bg: null, fg: '#ffffff', px: 36, e: .4 }); }
+  // staff door on the north side: steps, rail, a light
+  const steps = (x0, z0, x1, z1, w) => { const n = 7, L = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(-(z1 - z0), x1 - x0); for (let k = 0; k < n; k++) { const t = (k + .5) / n; b.slab(LC, x0 + (x1 - x0) * t, -.02, z0 + (z1 - z0) * t, L / n + .02, F * (k + 1) / n - (k == n - 1 ? .005 : 0) + .02, w, { ry }); } for (const k of [-1, 1]) { const ox = Math.sin(ry) * w / 2 * k, oz = Math.cos(ry) * w / 2 * k; b.bar(ST, [x0 + ox, .95, z0 + oz], [x1 + ox, F + .95, z1 + oz], .05); for (let q = 0; q <= 3; q++) { const t = q / 3; b.bar(ST, [x0 + (x1 - x0) * t + ox, F * t, z0 + (z1 - z0) * t + oz], [x0 + (x1 - x0) * t + ox, F * t + .95, z0 + (z1 - z0) * t + oz], .035); } } };
+  steps(SHOPDOOR.out, cz, SHOPDOOR.in, cz, 2.4); steps(STAFFDOOR.x, STAFFDOOR.out, STAFFDOOR.x, STAFFDOOR.in, 1.5);
+  sg.place('Staff', STAFFDOOR.x, F + 2.75, Z0 - .02, PI, 1.6, .42, { bg: C.yellow, fg: '#0a3439', px: 48, e: .6 }); b.box(WH, STAFFDOOR.x, F + 3.3, Z0 - .8, 2.6, .1, 1.6); b.box(LED, STAFFDOOR.x, F + 3.22, Z0 - .8, 1.2, .03, .12);
   // ---- the tower with the sign of the bird
   { const tx = X0 + 4.6, tz = Z1 - 4.8; roof.slab(T, tx, EAVE, tz, 9.4, 8.2, 9.8); b.slab(T, tx - .15, F, Z1 + .03, 9.4, EAVE - F, .1); b.slab(T, X0 - .05, F, tz, .1, EAVE - F, 9.8); roof.box(Y, tx, 18.7, tz, 9.8, .24, 10.2); roof.box(ST, tx, 19.2, tz, 6, .9, 6, { b: .1 }); roof.cyl(ST, tx + 2, 21.5, tz + 2, .05, .07, 5, 6); roof.cyl(ST, tx - 2, 20.8, tz - 2, .05, .07, 3.5, 6); roof.box(m('#ff3020', { e: 2 }), tx + 2, 24.05, tz + 2, .18, .22, .18);
     const br = { px: 420, key: 'bird', e: .55, draw: (x, w, h) => { x.fillStyle = C.yellow; x.beginPath(); x.arc(w / 2, h / 2, h * .49, 0, 7); x.fill(); x.save(); x.translate(w * .1, h * .1); magpie(x, w * .8, h * .8); x.restore(); } };
