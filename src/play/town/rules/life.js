@@ -34,4 +34,4 @@ export class Talk {
 // ---- THE RIGHT PRESENT: out of six real things of the shops. wish > likes > nice > already there
 export const giftScore = (id, o) => o.owns.includes(id) ? .15 : o.wish.includes(id) ? 1 : o.has.includes(id) ? .72 : .4;
 // ---- the end of the day
-export function dayScore({ goals, needs, kind, juggle }) { const g = goals.reduce((s, q) => s + q, 0) / Math.max(1, goals.length); return cl(.56 * g + .24 * cl((needs - .25) / .5) + .12 * cl(kind / 3) + .08 * cl(juggle)); }
+export function dayScore({ goals, needs, kind, juggle, w }) { let a = 0, b = 0; goals.forEach((q, i) => { const k = w?.[i] ?? 1; a += q * k; b += k; }); return cl(.64 * a / (b || 1) + .16 * cl((needs - .42) / .33) + .12 * cl(kind / 3) + .08 * cl(juggle)); }

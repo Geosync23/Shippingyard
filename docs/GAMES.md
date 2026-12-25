@@ -77,5 +77,6 @@ Run it with skill .9 (wins), .4 (gets through, not three stars), `none` (loses o
 | Before dawn | hands | `src/play/town/baker.js` | four levels |
 | A week at the market | run | `src/play/town/week.js` | three levels |
 
+| One ordinary day | live | `src/play/town/life.js`, `life/day.js`, `life/minis.js`, `rules/life.js` (folk) | three real residents a day: supper for three on a small purse, the morning before a late shift, somebody upstairs. `node tools/town/lifetest.mjs old\|shift\|heart skill seed` plays it without a page |
 ## Ideas
 Pilot · yard crane · belt sorter · courier · berth planner · night at the hub before Christmas · one box and everybody who touched it · the box without papers · the last ship of an old captain · detective with the history of a box · something in container 14.
