@@ -2,9 +2,16 @@
 Files `src/goods/*`, `src/story/*`. Contract: INTERFACES.md, "goods" and "story". The interface has its own page: `ui.md`.
 
 ## The catalogue (plain data, runs in node)
-- `list1.js` .. `list4.js`: one line per item, format at the top of list1. `catalog.js` turns lines into objects, works out packed size and carton, `COL` = colour names, `nameOf`, `many` ("Padlocks"). 405 items, 21 categories, 41 makers (`brands.js`), 16 one-of-a-kind items; `places.js` ports, buyers, names.
+- `list1.js` .. `list4.js`: one line per item, format at the top of list1. `catalog.js` turns lines into objects, works out packed size and carton, `COL` = colour names, `nameOf`, `many` ("Padlocks"). 624 items (`list5.js` = what a street eats and runs out of), 21 categories, 41 makers (`brands.js`), 16 one-of-a-kind items; `places.js` ports, buyers, names.
 - `packaging.js`: 39 looks; the index is a parcel's `look`.
 - `index.js`: `fill()` contents and papers of a container, `parcel()`, `reason()`, `why()`. Mean parcel from the mail about .025 m3, from containers about .034; a quarter are mailers.
+
+## Goods in the street
+- `daily()` in `catalog.js` gives every item `dept, how, eat, use, uses, life, open, keep, at, local, made` (meaning: INTERFACES). Older lines get theirs from the table `OLD`.
+- `rack.js` (node) is the only place that knows how many fit and where each stands; trade counts with it, `shelf.js` draws with it. Pieces leave in a fixed order, so the same number always looks the same.
+- `lod.js` makes small versions (levels 0 to 3), `shelf.js` joins them: one buffer for each shelf, a part of it for each slot. Counts of indices must be multiples of three, or everything behind turns into splinters. Models are made one by one within `st.ms` a frame.
+- `m_fresh.js`: fruit, bread, cakes, cheese, meat, fish, flowers, small packs.
+- `athome.js`: the box on a resident's table. `story/lot.js`: a jar from shelf to kitchen, and back to its ship.
 
 ## The models (three.js, only loaded when something is looked at)
 - `mk.js` tools: work in **centimetres** on y = 0, front to +z. `Kit`: `B` box (y = its foot), `L` lathe, `cyl`, `S` soft body, `T` limb, `Y` rod, `E` outline, `R` ring, `puff` bag, `lab` lettering (flat, round a cylinder `r`, or on any surface `f(u, v)`), `C(i)` colour i of the variant, `F(i)` cloth.
@@ -23,8 +30,8 @@ The followed thing is one item in one colour from ship to unpacking: `sim.story.
 ## The story
 - `story/sim.js` (node): what is followed (`now`), stations (`WAYS`), `where()` reads the station off the real place, `facts()` the sentences, `pace()` the speed of time, `next()` chooses a good box about to be lifted. `unit.follow` / `p.follow` = first in every queue. When the container is opened, `hub.unpacked` lets the story choose its parcel (route in the town, near the doors, same goods).
 - `story/view.js`: waybill, camera (`shot()` per station), picture bubble, "meanwhile" views while it waits (`ELSE`), closing card. Turning the camera by hand holds it for 7 s. Opening a card hides the story, closing it goes on. `xray.js`: outline and ghost cartons, ours lit (the cartons are a drawing, not the real stowage).
-- Length: started at 09:20 about four and a half to six minutes to the end (seeds 3, 5, 7, 11, at most 60 times real time), the van leaves the same day (13:15 or 17:30). Started in the late afternoon the night comes in between: seven minutes or more. A slow phone needs longer, because the engine limits the simulation to 14 ms a frame.
-- The end: 'away' begins when the van drives among the houses; the camera goes with it to the tunnel, then shows the street.
+- Length: started at 09:20, six and a half to seven and a half minutes to the kitchen table (seeds 3, 7, 11; at most 60 times real time). When nobody is in, the parcel waits at the post office and it takes longer (seen once). A thing from a shelf: one to three minutes. A slow phone needs longer, because the engine limits the simulation to 14 ms a frame.
+- The end: with the courier up the stairs, the box is opened, the thing has a place. For other routes 'away' begins among the houses and the camera goes with the van to the tunnel.
 - Test without a picture: a loop that calls `story.next()` and advances by `story.pace()` (seeds 3, 5, 7, 11 went as far as the van; in the page, upright and sideways, to the closing card).
 
 ## Weak points
