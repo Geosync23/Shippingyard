@@ -18,7 +18,7 @@ export const PLACE = {
     { go: 'watch', pic: 'look', color: '#17639a', name: 'Watch the port', line: 'No goal and no hurry. Pick a moment, zoom in, tap anything' },
     { go: 'play', pic: 'play', color: '#7b3240', name: 'Play', line: 'Take over a real job, here and now. The port carries on around you', need: () => GAMES.some(g => g.mood != '_') },
     { act: 'story', pic: 'parcel', color: '#a8431a', name: 'Follow a package', line: 'One thing, from the ship to the van. You go with it', need: ui => S(ui).story?.next && S(ui).story?.follow },
-    { go: 'how', pic: 'ask', color: '#1f7450', name: 'How it works', line: 'Five short pages, then you know your way about a port' },
+    { go: 'how', pic: 'ask', color: '#1f7450', name: 'How it works', line: 'Six short pages, then you know your way about a port' },
     { go: 'set', pic: 'set', color: '#43525e', name: 'Settings', line: 'Picture, news line, looking about' }],
   how: [
     { t: 'Every box is real', p: 'Each container has a number, an owner and something inside. It is the same box on the ship, on the truck and in the yard. Nothing here is just for show.', s: [['tap', 'Tap a box: see what is in it and where it goes'], ['look', 'Press Follow and go with it']],
@@ -32,6 +32,8 @@ export const PLACE = {
     { t: 'And then to the door', p: 'Vans leave in the morning, each with its own round of streets. Somewhere between a million things there is one teapot that somebody is waiting for.', s: [['parcel', 'Look inside a parcel: the goods are really there'], ['van', 'Follow a van until it leaves for the town']], hub: true,
       shot(ui) { const L = S(ui).traffic.list, v = L.find(v => ours(v) && v.v > 1) || L.find(ours); this.v = v; return v ? { sel: { kind: 'vehicle', id: v.id }, track: () => v.alive ? [v.x, 1.5, v.z] : null, d: 42, yaw: 300, pitch: 22 } : { at: [545, 1, HUB.z0 - 6], d: 100, yaw: 292, pitch: 24 }; },
       fields(ui) { const h = ui.ctl.data('hub'), W = (h?.waves || []).filter(w => typeof w.at == 'number').sort((a, b) => a.at - b.at), w = W.find(w => w.at % 1440 > S(ui).minute && w.state != 'gone') || W[0]; return h ? [[w?.at % 1440 > S(ui).minute ? 'Next wave' : 'First wave tomorrow', w ? `${w.name || ''} ${typeof w.at == 'number' ? hm(w.at) : ''}`.trim() : ''], ['Vans in the yard', S(ui).traffic.list.filter(ours).length || null]].filter(f => f[1]) : []; } },
+    { t: 'Somebody lives there', p: 'Behind the hub is Main Street. Two hundred people sleep, cook, work and shop there, and what they buy has come over the sea in one of these boxes.', s: [['tap', 'Tap a house and open it, floor by floor'], ['people', 'Ask anybody what they need today']], shot: () => ({ at: [505, 2, -508], d: 92, yaw: 66, pitch: 30 }),
+      fields(ui) { const f = S(ui).town?.folk, r = f?.report?.(), m = S(ui).town?.biz?.grocery; return r ? [['At home', num(r.home + r.asleep)], ['Out and about', num(r.street + r.shop)], ['Marigold Market', m ? m.open ? 'Open' : 'Closed' : null]] : []; } },
     { t: 'Getting about', p: 'The clock runs faster than yours, and you set how fast. Everything goes on whether you look or not.', s: [['turn', 'One finger turns the view'], ['drag', 'Two fingers move it, pinch to zoom'], ['clock', 'Pause, 1, 4, 16 or 40 at the top'], ['places', 'Places, control room and film are at the bottom']], bars: true, shot: () => ({ at: [-30, 0, -60], d: 520, yaw: 118, pitch: 30 }) }],
   // moments. m: minute of the day; until(ui): true when it is there; none of the two: as it is now
   moments: [
@@ -42,5 +44,7 @@ export const PLACE = {
     { id: 'train', name: 'The train is loaded', line: 'A long line of wagons and somebody with a list', pic: 'train', until: ui => S(ui).rail?.trains?.some(t => t.state == 'working'), shot: ui => { const t = S(ui).rail?.trains?.find(t => t.state == 'working'), c = t?.cars?.[t.cars.length >> 1]; return { at: [c?.x ?? -60, 4, -258], d: 125, yaw: 36, pitch: 19 }; }, need: ui => S(ui).rail },
     { id: 'night', name: 'The night sort', line: 'While the town sleeps, its parcels run in circles', m: 125, shot: () => ({ at: [535, 3, -262], d: 118, yaw: 300, pitch: 44 }), need: ui => S(ui).hub },
     { id: 'vans', name: 'The vans leave', line: 'Everybody at once, before the coffee is cold', m: 445, shot: () => ({ at: [540, 1, HUB.z0 - 12], d: 120, yaw: 296, pitch: 26 }), need: ui => S(ui).hub },
+    { id: 'street', name: 'Main Street wakes up', line: 'Bread first, then everybody else', m: 412, shot: () => ({ at: [470, 2, -510], d: 74, yaw: 62, pitch: 19 }), need: ui => S(ui).town },
+    { id: 'market', name: 'After work at the market', line: 'Four tills and one person counting coins', m: 1050, shot: ui => { ui.E.view.town?.open?.('s4', 0); return { at: [539, 1, -487], d: 62, yaw: 78, pitch: 46 }; }, need: ui => S(ui).town?.biz?.grocery },
     { id: 'film', name: 'Show me round', line: 'Sit back. The camera knows the way', pic: 'film', film: true }],
 };
