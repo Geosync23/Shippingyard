@@ -28,7 +28,7 @@ Registered in `src/sim/parts.js`, runs whole days. Every parcel is one record wi
 - **History**: every entry `{clock, code, text, place, who, name}`. `who` is a person index and may be reused later, `name` stays right. Codes in order: OPN or PUP, ARR, UNL, IND, SRT, LOD, OFD, DLV; besides NRD, KEY, BAG, HLD, RWP, LEK, WET, DRM, FND, MIS, ATT, CTR, HND, RTN, CUS, DEP.
 
 ## Numbers (measured, about 14,000 parcels a day)
-Sorter limit about 830 an hour of the clock. Busy: 11:00 to 24:00 (700 to 830 an hour), 03:00 to 05:00 (600 to 720). Quiet: 05:30 to 08:30 and 00:30 to 02:00 (200 to 480). Waves 07:26 to 08:14 and 13:15 to 13:33. 75 to 145 people, 170 at shift changes. Parcels alive up to 10,000 of `MAX` 12,288. Hub, its traffic and people: 0.2 to 0.3 ms a tick on this machine.
+Sorter limit about 900 an hour of the clock. Busy: 11:00 to 24:00 (600 to 900 an hour), 03:00 to 05:00 (600 to 720). Quiet: 05:30 to 08:30 and 00:30 to 02:00 (200 to 480). Waves 07:20 to 08:20 and 13:15 to 13:33. 75 to 145 people, 170 at shift changes. Parcels alive up to 10,000 of `MAX` 12,288. Hub, its traffic and people: 0.2 to 0.3 ms a tick on this machine.
 
 ## Mistakes worth remembering
 - Two people at one chute took the same parcel: claim before the first yield. The same for yard tractors: reserve before driving.
@@ -38,7 +38,7 @@ Sorter limit about 830 an hour of the clock. Busy: 11:00 to 24:00 (700 to 830 an
 - A side belt with strict right of way starves on a full main belt: after 4 s it goes in any gap that fits.
 
 ## Weak points, next steps
-1. The junction H4 is full in the morning: vans, buses and town traffic queue on Harbour Road back to the hub. More room there, or later waves.
+1. The sorter is full from 16:00 to 19:00: more flow then only makes the drivers and packers wait.
 2. Forklifts turn on the spot; staged goods are not obstacles for walkers.
 3. Pick orders come from nowhere: later from the town. The parcel numbers of customers' orders neither.
 4. Robots under the shelves: `rackPos` and `forklift` are the place to start.
