@@ -18,14 +18,16 @@ Interface for others: docs/INTERFACES.md, "landside". This page: how it works an
 ## Numbers (soak, 3000 s of motion, bare roads, random trips; not yet with the real terminal)
 - 45 tractors, 15 trucks, 15 hub, 30 public: 694 yard trips, nobody stuck, 0 helped. 45/30/30/40: 659 trips, 41 helped (nearly all at the exit G4>H1), 0 squeezed, 0 stuck at the end.
 - 0.2 to 0.3 ms a tick with 105 to 145 vehicles, measured while other helpers used the machine. Touching bodies: a few seconds in all, mostly N2>N0 against N0>N1 (tight hub loop) and entries of the test itself.
-## State
-Done: traffic, layout changes (customs loop, trouble loop, staff park loop, bus lay-bys), `railplan.js`, interface section. `src/sim/landside/*` is NOT written yet and nothing of it is in `parts.js`: gate, customs, rail and road exist only as an agreement in INTERFACES.md.
-Not tested: reversing (`follow` with reverse), `merge`, `hitch`/`unhitch`, `load`/`unload`, and nothing looked at in pictures.
-## Next steps, in this order
-1. Test reversing, merge, hitch and box carrying in node (trailer angle, tail position error at the dock), look at a truck in pictures.
-2. `landside/gate.js`: appointments (about 200 visits a day, peaks morning and afternoon, few at night), trucks by `arrive` inside the tunnels TOWN (beyond z -606) and MWAY (beyond x 968), portal, kiosk, barrier (`gate` function or stop at the booth), trouble loop G2>T0>T1>G1 (such trucks take in-lanes 0 or 1), `terminal.ready/unbook/wanted/serve`, out-lanes, receipt. `sim.goods.fill` for every export. Prefer `unit.follow`.
-3. `landside/customs.js`: G3>C0 drives south through the scanner at x 305; at most two trucks in that lane, otherwise wave through. Bad picture: stop on C0>Q4 at about (317, -40), shut that turn with `gate`, reverse north into the bay (x 320, tail z -96), open `unit.doors`, unpack, new seal, back over Q4, Q3, Y13 to the gate. portside draws dog and cartons.
-4. `landside/rail.js`: trains on `PATH` (one 40 ft unit per flat wagon, 12 to 14 wagons, cars as in `shared/vehicles.js` CARS), arrival, run round over the headshunt and a free track, brake test, gantries G1 and G2 (`RMG` in cranegeo, kind 'rmg'), `trainIn`, `serve`, `offs`, `wants`.
-5. Drays with hubsim (agreed: wantContainers, takeContainer, emptyReady, giveEmpty; tractor ends on S3>S0; about 4 a day).
-6. `landside/road.js`: cars, buses at `STOPS`, delivery vans, sweeper; staff cars and staff bus belong to crew. Then troubles, `ui()`, `report()`, 48 h over several seeds.
-People needed from crew (posts): gate.clerk1, gate.clerk2, gate.out, gate.trouble, customs.1, customs.2, customs.dog, rail.foreman, rail.1, rail.2.
+## The parts (`src/sim/landside`), all registered
+- **gate.js**: `planner` makes appointments a quarter of an hour ahead from `RATE` (about 195 a day), `visit()` is the life of one truck from tunnel to tunnel, `passIn`/`passOut` are used by drays too. At most `MAX_IN` = 24 trucks at once, later ones wait outside the map. 5 in 100 go to the trouble parking, the driver walks to the clerk's cabin. Without `sim.terminal` a small `fakeTerminal` stands in.
+- **customs.js**: paper holds on boxes in the yard, `wants(u)` decides on the way out (a yes must be followed by `inspect`), scanner lane holds two trucks, else waved through. `block` shuts C0>Q4 while a truck backs into the shed or comes out.
+- **rail.js**: four trains a day (`TIMES`), `roll()` moves cars along `trackZ`, mutexes `west` and `east` for the two fans, `round()` the locomotive. Gantry G1 west of x = -24, G2 east, `way()` keeps them 21 m apart. A box for the train goes to the nearest empty wagon, else into the buffer rows, from where the gantry loads it later. Trucks cannot stop in the junction at x 62: served at 42 or 78, the gantry carries it over. `room()` tells the terminal when to send another tractor.
+- **road.js**: passers-by by the hour (`FLOW`), town bus with lay-bys, couriers, sweeper at 03:40, drays between port and hub. Staff cars, staff coach and crew buses are crew's (`src/sim/crew/bus.js`).
+- **drivers.js**: names, hauliers, mood.
+## Seen and tested
+- Node: dock, hitching, merging, customs bay (coupling never off, trailer fold under 50 degrees). Gate, customs 48 h with two seeds; roads with gate 24 h: nobody stuck. Trains 24 h with stand-in tractors.
+- Pictures: gate, train, Harbour Road by day.
+## Weak
+- Lanes under cranes are single: who has to go to a later bay waits behind the truck being served. `shy` in `_cost` sends through traffic elsewhere.
+- Exit G4>H1 has room for one truck: with more than 30 road trucks it queues inside the gate.
+- A vehicle that waits 60 s before a parked one off its lane drives past it, possibly through a corner of it (`passed` in the report counts).
