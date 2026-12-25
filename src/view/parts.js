@@ -4,6 +4,8 @@ import * as boxes from './boxes.js';
 import * as cranes from './cranes.js';
 import * as port from './port/index.js';
 import * as world from './world/index.js';
+import * as vehicles from './vehicles.js';
+import * as trains from './trains.js';
 import * as debug from './debug.js';
 export const parts = [
   ['world', 'Raising the hills', world],
@@ -11,5 +13,7 @@ export const parts = [
   ['boxes', 'Stacking the containers', boxes],
   ['cranes', 'Raising the cranes', cranes],
   ['port', 'Paving the quay', port],
+  ['vehicles', 'Warming up the engines', vehicles],
+  ['trains', 'Coupling the wagons', trains],
   ['debug', 'Drawing the plan', debug],
 ];
