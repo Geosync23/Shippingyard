@@ -36,3 +36,20 @@ export const LIVERIES = [
   Y('Port Linnet', '#f4c430', '#23323f', '#23323f', 1, 'linnet', 'Terminal')];
 export const MAGPIE = 0, HAULIERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], PARTNERS = [11, 12, 13, 14], PORT = 15;
 export const TRAILERS = ['bomb', 'chassis', 'semi', 'curtain', 'reefer']; // yard cart with corner guides, road container chassis, box trailer, curtain side, cooled trailer
+// ---- which drawn body a vehicle has: trucks and cars come in several shapes, chosen by v.shape or by the id
+export const vhash = (i, k) => { let s = Math.imul(i ^ (k * 0x9e3779b1), 0x85ebca6b); s = Math.imul(s ^ (s >>> 13), 0xc2b2ae35); return ((s ^ (s >>> 16)) >>> 0) / 4294967296; };
+export const bodyOf = v => { const k = v.model || v.kind; return k == 'truck' ? 'truck' + (v.shape ?? [0, 1, 1, 2, 0, 1, 3, 1][vhash(v.id, 1) * 8 | 0]) % 4 : k == 'car' ? 'car' + (v.shape ?? [0, 1, 2, 3, 0, 3, 5, 2, 4, 1][vhash(v.id, 1) * 10 | 0]) % 6 : k; };
+// ---- seats: [back from the front bumper, floor under a chair of .45 m, right]. SEATS[body]; seatsOf(v) picks the right one. stand: nobody sits, he stands on the machine
+const pair = (b, u, r) => ({ drive: [b, u, -r], ride: [[b, u, r]] });
+const auto = (b, sy, z) => ({ drive: [b, sy - .26, -z], ride: [[b, sy - .26, z], [b + .92, sy - .24, -z], [b + .92, sy - .24, z]] });
+export const SEATS = {
+  tractor: { drive: [1.43, 1.01, -.7] }, jockey: { drive: [1.58, 1.11, 0] }, truck0: pair(1.25, 1.25, .62), truck1: pair(1.25, 1.25, .62), truck2: pair(3.07, 1.25, .62), truck3: pair(1.25, 1.25, .62),
+  van: pair(1.95, .89, .5), vansmall: pair(1.95, .65, .46), customs: pair(1.95, .65, .46), ambulance: pair(1.95, .65, .46), lorry: pair(1.12, .97, .52), service: pair(1.12, .97, .52), bucket: pair(1.12, .97, .52),
+  crew: { drive: [1.95, .65, -.46], ride: [[1.95, .65, .46], [2.95, .65, -.62], [2.95, .65, -.16], ...[1, 2].flatMap(r => [-.62, -.16, .52].map(z => [2.95 + r * .92, .65, z]))] },
+  fire: { drive: [1.12, .97, -.52], ride: [[1.12, .97, .52], [2.3, .97, -.6], [2.3, .97, 0], [2.3, .97, .6]] },
+  bus: { drive: [1.35, .77, -.6], ride: Array.from({ length: 44 }, (_, k) => [2.6 + (k >> 2) * .78, .56, [-.98, -.52, .52, .98][k & 3]]).filter(s => !(s[2] > 0 && Math.abs(s[0] - 6.1) < .7)) },
+  reach: { drive: [6.5, 1.87, 0] }, empty: { drive: [4.5, 1.82, 0] }, forklift: { drive: [2.52, .75, 0] }, sweeper: { drive: [1.6, .73, 0] }, pallet: { drive: [2.1, .17, 0], stand: true }, picker: { drive: [1.7, .19, 0], stand: true },
+  car0: auto(2.14, .3, .4), car1: auto(2.37, .3, .4), car2: auto(2.34, .3, .4), police: auto(2.34, .3, .4), car3: auto(2.17, .39, .41), car4: { drive: [2.37, .16, -.41], ride: [[2.37, .16, .41]] }, car5: auto(1.82, .3, .36),
+  moto: { drive: [1.22, .49, 0] }, bike: { drive: [1.16, .52, 0] } };
+SEATS.truck = SEATS.truck0; SEATS.car = SEATS.car0;
+export const seatsOf = v => SEATS[bodyOf(v)] || SEATS.car0;

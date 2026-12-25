@@ -85,6 +85,7 @@ Draws every entry of `sim.traffic.list`, its `trailer`, loose trailers in `sim.t
 - `pallet`: 0 none, 1..4 = a loaded pallet on the forks (look), `up`: boom of the bucket truck, `sweep`: brushes turn.
 **Trailers** `v.trailer` and `sim.traffic.loose[]`: `{x, z, ry, px, pz, pry, type: 'bomb'|'chassis'|'semi'|'curtain'|'reefer', livery, no, open (rear doors, leaves fold round to the sides), legs (landing legs, 1 = down; undefined = down when loose)}`. Default type: tractor bomb, truck chassis, jockey semi. Unhitching: move the object from `v.trailer` to `loose`, set `v.trailer = null`.
 **Trains** `sim.rail.trains[]`: `{id, name, cars: [{kind: 'loco'|'shunter'|'flat'|'well'|'tail', x, z, ry, px, pz, pry, no}], v, lights}`; x, z is the middle of the car, +x its front, lengths in `CARS`. A container stands with its underside at `RAILTOP + CARS[kind].deck` (flat: `DECK.wagon`), in the middle of the car.
+**Seats**: `SEATS[body]`, `seatsOf(v)`, `bodyOf(v)` in `src/shared/vehicles.js`: `{drive: [back, up, right], ride: [..], stand?}`. With a number >= 0 in `v.driver` I draw no driver (the crowd does).
 **What I offer**: `E.view.vehicles.pick/pos` (`{kind: 'vehicle', id}`, `{kind: 'trailer', id}`), `E.view.trains` (`{kind: 'train', id}`); roofs of vans and trailers in the hub's yards vanish with the roof of the hub (`U.uCut.x > .5`). `vehicleModel(kind, look) -> {group, set(state), size, eye: {driver, passenger}}` from `src/view/vehicles.js` for games, film and town.
 
 ## harbour (ships, boats, water). Shared plan: `src/shared/harbourplan.js`
