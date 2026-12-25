@@ -95,7 +95,7 @@ const FRAG = `
    else if(face!=2&&face!=3&&e2.x<bw){bN=vec2(ln(e2.x-bw,.01)*.6*close*(t.x<dm.x*.5?1.:-1.),0.);}}
   // paint that has seen the world: a repaired patch, faded sun side, letters worn off
   if(face>3&&age>.55&&fract(seed*7.3)>.55){vec2 o=vec2(fract(seed*13.7)*(L-3.)+.8,fract(seed*5.1)*1.+.5);if(t.x>o.x&&t.y>o.y&&t.x<o.x+.6+fract(seed*31.)*1.4&&t.y<o.y+.7){c=mix(c,base*mix(.72,1.35,fract(seed*47.)),.7);A.w*=step(.75,fract(seed*3.1));}}
-  if(A.w>.5){vec4 tx=textureGrad(uArt,A.xy,gx*sc,gy*sc);if(type==2&&face!=0&&!lease&&(style==0.))tx.rgb=INKV[line].rgb*tx.a;float wear=1.-age*.55*smoothstep(.45,.75,vn(t*5.+seed*70.))*(.4+.6*close);c=c*(1.-tx.a*wear)+tx.rgb*wear;}else if(ink>.5)c=mix(c,inkC,.85);
+  if(A.w>.5){vec4 tx=textureGrad(uArt,A.xy,gx*sc,gy*sc);if(type==2&&!lease&&A.y<.493)tx.rgb=INKV[line].rgb*tx.a;float wear=1.-age*.55*smoothstep(.45,.75,vn(t*5.+seed*70.))*(.4+.6*close);c=c*(1.-tx.a*wear)+tx.rgb*wear;}else if(ink>.5)c=mix(c,inkC,.85);
  }
  else if(kind==1){c*=.93;}else if(kind==2){c=mix(base*.6,vec3(.25,.24,.23),.45);}else if(kind==3){c=vec3(.52,.54,.55);r=.38;rustK=.7;}else if(kind==4){c=vec3(.018);r=.8;rustK=0.;}
  else if(kind==5){c=mix(vec3(.55,.56,.54),base,.12)*(.35+.65*smoothstep(L*.5+.3,-L*.5,vL.x));r=.7;rustK=.3;if(face>3)bN.x=relief(t.x-bw,.28,.5);}

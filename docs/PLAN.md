@@ -8,7 +8,7 @@ Status: [ ] open · [~] in work · [x] done and looked at
 | terminal | `src/sim/terminal/*`, `src/sim/boxes.js` | [ ] ship calls, stowage, quay cranes, tractors, yard planning, yard cranes, empties, reefers, performance figures |
 | landside | `src/sim/traffic.js`, `src/sim/landside/*` | [ ] smooth traffic, gate, road trucks, customs, trains and rail gantry, public traffic |
 | harbour | `src/sim/harbour/*`, `src/view/{water,ships,boats}.js` | [ ] pilots, tugs, mooring, other boats; the water; ship and boat models |
-| cranes | `src/view/{cranes,boxes}.js` | [ ] all cranes and containers, close up and by the thousand |
+| cranes | `src/view/{cranes,boxes}.js` | [~] all cranes and containers, close up and by the thousand: both drawn; still to check against real motion |
 | vehicles | `src/view/{vehicles,trains}.js` | [ ] tractors, trucks, vans, handlers, forklifts, cars, trains |
 | crew | `src/sim/{people,nav}.js`, `src/sim/crew/*`, `src/people.js`, `src/people/*` | [ ] shifts, gangs, breaks; work clothes and work movements |
 | portside | `src/view/port/*` | [ ] quay, paving, markings, gate, control building with inside, workshop, customs, masts |
