@@ -2,7 +2,7 @@
 // begin(camera), add(x, y, z, ry, l, w, h, look, seed, band, rx, rz) for each, end(). x y z = middle of the underside, look = row of src/goods/packaging.js, band = colour of the destination on the label.
 import * as THREE from 'three';
 import { U } from '../../kit.js'; import { GLSL_HUB } from '../../shared/hublights.js'; import { PACKAGING } from '../../goods/packaging.js';
-const CAP = { box: 9000, soft: 4000, round: 700 }, NL = PACKAGING.length;
+const CAP = { box: 13000, soft: 6000, round: 700 }, NL = PACKAGING.length;
 const KIND = { box: 0, printed: 1, mailer: 3, padded: 3, bag: 10, tube: 4, tyre: 5, wrap: 6, cooler: 7, crate: 8, tote: 9, pallet: 11 }, MK = { up: 1, fragile: 2, heavy: 4, battery: 8, cold: 16 };
 export const SHAPE = PACKAGING.map(l => /mailer|padded|bag|wrap/.test(l.kind) ? 1 : /tube|tyre/.test(l.kind) ? 2 : 0);
 // ---- shapes in the unit box: x, z -.5...5, y 0..1. The near box has bevelled edges; how wide they are in metres is decided in the shader
@@ -53,7 +53,7 @@ ${k == 0 ? `
  if(sh>7.5&&sh<8.5){float s=abs(fract(q.y/.11)-.5);c*=1.-.45*smoothstep(.42,.47,s);c*=.85+.3*h1(floor(q.y/.11)+sd*9.);}
  else if(sh>6.5&&sh<7.5){c=mix(c,LC.rgb,smoothstep(.72,.73,vL.y/vD.z));pRo=.45;}
  else if(sh>8.5&&sh<9.5){pRo=.5;c*=1.-.2*step(.44,abs(fract(q.x/.1)-.5));if(top)c=ed<.03?c*1.15:c*.35;}
- else if(sh>10.5){if(vL.y<.14){c=vec3(.42,.28,.15)*(.8+.3*h1(floor(q.x/.2)));if(!top)c*=(vL.y>.03&&vL.y<.11&&abs(abs(q.x)-hs.x*.5)<hs.x*.32)?.12:1.;}else{vec2 g=vec2(q.x/.4,(top?q.y:vL.y-.14)/.3);vec2 id=floor(g);c=mix(LA.rgb,vec3(.75,.66,.5),h1(id.x+id.y*7.+sd*9.))*(.75+.4*h1(id.x*3.+id.y+sd));vec2 a=abs(fract(g)-.5);c*=1.-.4*smoothstep(.46,.49,max(a.x,a.y))*(1.-smoothstep(.02,.1,fw));float sheen=sin(q.x*30.+q.y*47.+sd*20.)*.5+.5;c=mix(c,vec3(.75,.82,.85),.16+.14*sheen*nr);pRo=.25;}}
+ else if(sh>10.5){if(vL.y<.14){c=vec3(.42,.28,.15)*(.8+.3*h1(floor(q.x/.2)));if(!top)c*=(vL.y>.03&&vL.y<.11&&abs(abs(q.x)-hs.x*.5)<hs.x*.32)?.12:1.;}else{vec2 g=vec2(q.x/.4,(top?q.y:vL.y-.14)/.3);vec2 id=floor(g);c=mix(LA.rgb,vec3(.55,.4,.24),h1(id.x+id.y*7.+sd*9.))*(.75+.4*h1(id.x*3.+id.y+sd));vec2 a=abs(fract(g)-.5);c*=1.-.4*smoothstep(.46,.49,max(a.x,a.y))*(1.-smoothstep(.02,.1,fw));float sheen=sin(q.x*30.+q.y*47.+sd*20.)*.5+.5;c=mix(c,vec3(.75,.82,.85),.08+.14*sheen*nr);pRo=.25;}}
  if(sh<1.5&&hasT>.5){float tw=.026,t=0.;if(top){c*=1.-.4*(1.-smoothstep(.0008,.0012+fw,abs(q.y)))*nr;t=1.-smoothstep(tw,tw+fw+.001,abs(q.y));}else if(an.x>.55)t=(1.-smoothstep(tw,tw+fw+.001,abs(q.x)))*smoothstep(hs.y-.09,hs.y-.088,q.y);c=mix(c,LB.rgb*(.94+.1*hh(floor(q*60.))),t*.82);pRo=mix(pRo,.3,t);}
  if(LC.a>=0.&&sh<10.&&!top){float bw=min(hs.x*1.6,hs.y*5.);c=mix(c,LC.rgb,name(LC.a,(q-vec2(0.,hs.y*.1))/vec2(bw,bw*.25)+.5));if(sh<1.5&&sh>.5){float b=hs.y*.14;c=mix(c,LC.rgb,smoothstep(-hs.y+b+fw,-hs.y+b-fw,q.y)*step(.35,h1(vI.x)));}}
  if(!top&&an.z>.55&&mk>0){float z=min(.055,hs.y*.55);vec2 o=vec2(hs.x-z*1.3,-hs.y+z*1.35);for(int i=0;i<5;i++){if((mk&(1<<i))==0)continue;vec2 u=(q-o)/(z*2.)+.5;if(i==0&&h1(sd*5.)>.7)u.y=1.-u.y;c=mix(c,LC.a<0.?LC.rgb:vec3(.06),mark(float(i),u)*.9);o.x-=z*2.1;}}

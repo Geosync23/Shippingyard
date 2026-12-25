@@ -1,6 +1,6 @@
 // MATERIALS OF THE HUB. The shell can be cut open: the roof fades away in a fine pattern, walls sink down to uWall (south, north, west, east; metres above ground).
 import * as THREE from 'three';
-import { makeOpaque, makeGlass, U } from '../../kit.js'; import { HUB } from '../../shared/layout.js';
+import { makeOpaque, makeGlass, U } from '../../kit.js'; import { HUB } from '../../shared/layout.js'; import { WEAR, WEAR_W, WEAR_H } from './wear.js';
 export const uWall = { value: new THREE.Vector4(30, 30, 30, 30) };
 export const EAVE = 10.4; // everything of the shell above this height is roof
 const f = v => v.toFixed(2);
@@ -19,7 +19,10 @@ else if(hp==21){vec2 z=vWP.xz;diffuseColor.rgb*=.93+.09*vn(z*.35)+.05*vn(z*2.1);
 export const shellMat = () => makeOpaque({ key: 'hubshell', outdoor: true, uniforms: { uWall }, fdecl: CUT_GLSL, params: { side: THREE.DoubleSide },
   frag: `${DIS}${PATS}`, emis: `if(!gl_FrontFacing&&uCut.x>.01){diffuseColor.rgb=vec3(.012,.05,.055);totalEmissiveRadiance=vec3(.006,.03,.034);}` });
 export const shellGlass = () => makeGlass({ key: 'hubshellg', uniforms: { uWall }, fdecl: CUT_GLSL, frag: DIS });
-export const plainMat = (o = {}) => makeOpaque({ key: 'hubplain' + (o.outdoor ? 'o' : ''), outdoor: o.outdoor, frag: PATS, params: o.params });
+// the floor wears where people and trucks really went (wear.js)
+const wear = (() => { let t = null; return () => { if (t) return t; const d = new Uint8Array(WEAR_W * WEAR_H); for (let i = 0; i < d.length; i++) d[i] = +WEAR[i] * 28; t = new THREE.DataTexture(d, WEAR_W, WEAR_H, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }; })();
+const WORN = `if(vPbr.w>20.5&&vPbr.w<21.5&&vWP.y<1.5){vec2 z=vWP.xz;float w=texture2D(tWear,(z-vec2(${f(HUB.x0)},${f(HUB.z0)}))/vec2(${f(HUB.x1 - HUB.x0)},${f(HUB.z1 - HUB.z0)})).r;float n=vn(z*vec2(.9,5.))*.5+vn(z*vec2(5.,1.1)+7.)*.5;float g=w*(.45+.75*smoothstep(.3,.75,n));diffuseColor.rgb*=1.-.3*g;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.2,.19),.16*g);kR=mix(kR,.55,g*.6);float t=smoothstep(.62,.7,w)*smoothstep(.56,.72,vn(vec2(z.x*.22,z.y*6.)));diffuseColor.rgb*=1.-.22*t;float s=vn(z*.9+31.);diffuseColor.rgb*=1.-.13*smoothstep(.78,.86,s)*(.3+w);}`;
+export const plainMat = (o = {}) => makeOpaque({ key: 'hubplain' + (o.outdoor ? 'o' : ''), outdoor: o.outdoor, uniforms: { tWear: { value: wear() } }, fdecl: 'uniform sampler2D tWear;', frag: PATS + WORN, params: o.params });
 export const insideGlass = () => makeGlass({ key: 'hubin', frag: `if(vPbr.w>21.5){vec2 q=abs(vON.x)>abs(vON.z)?vWP.zy:vWP.xy;vec2 g=abs(fract(q/.1)-.5);float fw=fwidth(q.x+q.y)/.1;float l=smoothstep(.42-fw,.46,max(g.x,g.y));diffuseColor.a=mix(l*.9,.3,smoothstep(.25,.9,fw));}` });
 export function cutSigns(signs, params) { const m = signs.material(params), old = m.onBeforeCompile; m.onBeforeCompile = sh => { old(sh); sh.uniforms.uWall = uWall; sh.uniforms.uCut = U.uCut; sh.fragmentShader = sh.fragmentShader.replace('varying float vGlow;', `varying float vGlow;uniform vec4 uCut;${CUT_GLSL}`).replace('#include <map_fragment>', `if(vWP.y>hubCut(vWP)||(uCut.x>.5&&vWP.y>${f(EAVE)}))discard;\n#include <map_fragment>`); }; m.customProgramCacheKey = () => 'hubsign'; return m; }
 export const C = { teal: '#0d5c63', teal2: '#127a80', dark: '#0a3439', yellow: '#ffc629', white: '#f3f5f2', steel: '#9aa5ab', dsteel: '#4a545b', black: '#1c2125', rubber: '#23272a', concrete: '#c4c5c0', wood: '#c89a63', red: '#d8402f', green: '#39a85a', orange: '#f08a24', blue: '#2f7fd0', violet: '#8a62c9' };
