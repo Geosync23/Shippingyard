@@ -35,7 +35,8 @@ function limbGeo(pts, r, o) {
 const E1 = new THREE.Euler(), MM = new THREE.Matrix4(), TV = new V3(), QQ = new THREE.Quaternion(), ONE = new V3(1, 1, 1), chc = new Map();
 function chamferBox(w, h, d, b) { b = Math.min(b, w * .49, h * .49, d * .49); const k = [w, h, d, b].map(v => v.toFixed(3)).join(); let g = chc.get(k); if (g) return g; const t = new Builder(); t.box(m('#fff'), 0, 0, 0, w, h, d, { b }); g = raw(t.o.p, t.o.n, t.o.i); if (chc.size < 400) chc.set(k, g); return g; }
 export class Kit {
-  constructor(it, v, art, br, o = {}) { this.b = new Builder(); this.art = art; this.it = it; this.vi = v; this.o = o; this.c = it.v[v].c; [this.W, this.H, this.D] = it.size; this.p = it.m; this.br = br || BRANDS[it.brand]; this.px = o.px || 14; this.no = 0; }
+  constructor(it, v, art, br, o = {}) { this.b = new Builder(); this.art = art; this.it = it; this.vi = v; this.o = o; this.c = it.v[v].c; [this.W, this.H, this.D] = it.size; this.p = it.m; this.br = br || BRANDS[it.brand]; this.px = o.px || 14; this.no = 0; this.q = o.detail || 1; }
+  _o(o, d) { return this.q == 1 ? o : { ...o, seg: Math.max(5, Math.round((o.seg || d) * this.q)), rad: Math.max(4, Math.round((o.rad || 8) * this.q)), ring: o.ring && Math.max(4, Math.round(o.ring * this.q)), bs: 1 }; } // detail .5 for shelves full of things
   // material from colour i of the variant. Metal colours shine by themselves
   C(i, o) { const c = this.c[i % this.c.length]; return m(c, { ...(metal[c] ? { r: .3, m: .8 } : { r: .5 }), ...o }); }
   X(c, o) { return m(COL[c] || c, { r: .55, ...o }); }
@@ -44,11 +45,11 @@ export class Kit {
   g(mt, geo, x, y, z, o = {}) { this.b.geo(mt, geo, this.b._at(x, y, z, o)); return this; }
   // box standing on y, b = edge
   B(mt, x, y, z, w, h, d, b = 0, o = {}) { return this.g(mt, b > .001 ? chamferBox(w, h, d, b) : new THREE.BoxGeometry(w, h, d), x, y + h / 2, z, o); }
-  L(mt, pr, o = {}) { return this.g(mt, latheGeo(pr, o), o.x || 0, o.y || 0, o.z || 0, o); }
+  L(mt, pr, o = {}) { return this.g(mt, latheGeo(pr, this._o(o, 24)), o.x || 0, o.y || 0, o.z || 0, o); }
   cyl(mt, x, y, z, r0, r1, h, seg = 20, o = {}) { const e = o.b ?? Math.min(r0, r1, h) * .12; return this.L(mt, e > 0 ? [[0, 0], [r0 - e, 0], [r0, e], [r1, h - e], [r1 - e, h], [0, h]] : [[0, 0], [r0, 0], [r1, h], [0, h]], { ...o, x, y, z, seg }); }
-  S(mt, x, y, z, w, h, d, o = {}) { const g = softGeo(o), n = g.attributes.normal; if (!(w == h && h == d)) for (let i = 0; i < n.count; i++) { TV.set(n.getX(i) / w, n.getY(i) / h, n.getZ(i) / d).normalize(); n.setXYZ(i, TV.x, TV.y, TV.z); } const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * w / 2, p.getY(i) * h / 2, p.getZ(i) * d / 2); return this.g(mt, g, x, y, z, o); }
+  S(mt, x, y, z, w, h, d, o = {}) { const g = softGeo(this._o(o, 16)), n = g.attributes.normal; if (!(w == h && h == d)) for (let i = 0; i < n.count; i++) { TV.set(n.getX(i) / w, n.getY(i) / h, n.getZ(i) / d).normalize(); n.setXYZ(i, TV.x, TV.y, TV.z); } const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * w / 2, p.getY(i) * h / 2, p.getZ(i) * d / 2); return this.g(mt, g, x, y, z, o); }
   ball(mt, x, y, z, r, seg = 14) { return this.S(mt, x, y, z, r * 2, r * 2, r * 2, { seg }); }
-  T(mt, pts, r, o = {}) { this.b.geo(mt, limbGeo(pts, r, o)); return this; }
+  T(mt, pts, r, o = {}) { this.b.geo(mt, limbGeo(pts, r, this._o(o, Math.max(3, (pts.length - 1) * 4)))); return this; }
   Y(mt, a, b, r, r1 = r, seg = 10) { const p = new V3(...a), q = new V3(...b), L = p.distanceTo(q), rot = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), q.sub(p).normalize()), e = Math.min(r, r1) * .15; this.b.geo(mt, latheGeo([[0, 0], [r - e, 0], [r, e], [r1, L - e], [r1 - e, L], [0, L]], { seg }), new THREE.Matrix4().compose(p, rot, new V3(1, 1, 1))); return this; }
   R(mt, x, y, z, R, r, o = {}) { return this.g(mt, new THREE.TorusGeometry(R, r, o.rad || 7, o.seg || 28, o.arc || Math.PI * 2), x, y, z, o); }
   // outline in x, y with thickness along z (centred). b = bevel
