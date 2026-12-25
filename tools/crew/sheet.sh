@@ -1,0 +1,7 @@
+#!/bin/bash
+# roles sheet: name t
+cd /home/user/Shippingyard; DIST=dist-crew tools/slot.sh node tools/shots.cjs shots/crew/$1_ ${2:-1300x760} "t=${3:-660}" "
+const P=G.sim.people,X=-45,Z=-46;const roles='crane lasher pinman checker driver trucker foreman mooring mechanic reefer customs doghandler guard seafarer officer pilot rail canteen cleaner unloader sorter loader courier forklift supervisor clerk fisher office control'.split(' ');
+window.pp=roles.map((r,k)=>P.make({role:r,x:X+(k%10)*1.1,z:Z+Math.floor(k/10)*1.6,ry:.15}));G.hudOff=1;G.paused=true;pose(X+5,1.1,Z+1,11,92,14)" "pose(X=-45+2,1.2,-46,4.2,75,6)" "pose(-45+7,1.2,-44.4,4.2,75,6)" "pose(-45+5,1.2,-46,6,270,8)" "
+const P=G.sim.people;for(const p of pp)P.drop(p);const L=[['carry','box'],['push'],['pull'],['lift','box'],['scan','scanner'],['wave'],['reach'],['twist','rod'],['drive'],['crouch','twistlock'],['point','radio'],['climb'],['sweep','broom'],['signal'],['heave','line'],['hook'],['kneel','spanner'],['drink','coffee'],['stand','clipboard'],['stand','radio'],['stand','rod'],['stand','tray'],['stand','cone'],['stand','bar'],['stand','tablet'],['stand','flag'],['stand','rope'],['stand','bag']];
+window.pp=L.map(([a,h],k)=>{const r=['lasher','loader','pinman','mooring','checker','mechanic'][k%6],p=P.make({role:r,x:-46+(k%7)*2,z:-49+Math.floor(k/7)*2.4,ry:.5});P.pose(p,a);if(h)P.take(p,h);P.A.size[p.i]=.5;return p});pose(-40,1,-46,13,80,16)" "pose(-43,1.1,-48,6.5,70,10)" "pose(-37,1.1,-44,6.5,75,10)"
