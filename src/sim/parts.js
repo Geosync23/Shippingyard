@@ -7,6 +7,7 @@ import { terminal } from './terminal/index.js';
 import { goods } from '../goods/index.js';
 import { gate, customs, rail, road } from './landside/index.js';
 import { hub } from './hub/index.js';
+import { promenade } from './promenade.js';
 export const parts = [
   ['goods', goods], // what is in every box and parcel
   ['weather', weather],
@@ -18,5 +19,6 @@ export const parts = [
   ['rail', rail], // trains and the two rail gantries
   ['road', road], // public traffic, buses, drays to the hub
   ['hub', hub], // Magpie Parcels: parcels, belts, vans, trailers, shifts
+  ['promenade', promenade], // townspeople along the waterfront
   ['stub', stub], // boxes, trucks and people standing in for the parts that are still being built
 ];
