@@ -43,3 +43,5 @@ export class Plain extends Tagged { geo(mt, g, m4) { return mt.g ? this : super.
   bar(mt, a, b, w, h = w) { return Math.max(w, h) < .013 ? this : super.bar(mt, a, b, w, h); }
   tube(mt, pts, r) { if (r < .0075) return this; const k = pts.length > 5 ? 2 : 1; for (let i = k; i < pts.length; i += k) super.bar(mt, pts[i - k], pts[i], r * 2); return this; }
   surf(mt, f, nu, nv) { return super.surf(mt, f, Math.min(nu, 5), Math.min(nv, 5)); } }
+// E.steps = []: every portion of building is timed
+export const step = (E, gen, id) => { if (!E.steps) return gen.next().done; const t = performance.now(), q = gen.next(); E.steps.push([id, q.value || '', performance.now() - t]); return q.done; };
