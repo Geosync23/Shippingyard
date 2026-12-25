@@ -20,7 +20,7 @@ function moves(k, v, A) { let x = 0, y = 0, z = 0, w = 0; switch (k) {
     case 'reach': { x = v.out ?? 2; z = v.h ?? 3.4; const dx = x - REACH.x, dy = z + Y.REACH_TIP - REACH.y; y = Math.atan2(dy, dx); w = Math.max(0, Math.hypot(dx, dy) - 8.6); break; }
     case 'empty': z = v.h ?? 2.8; break;
     case 'forklift': case 'pallet': case 'picker': z = v.h ?? .06; w = v.pallet || 0; break;
-    case 'bucket': { const u = v.up || 0, l = 5.1 + u * 3.6; y = -.02 + u * 1.05; x = -6.2 + Math.cos(y) * l; z = 2.05 + Math.sin(y) * l; w = l - 5.1; break; }
+    case 'bucket': { const u = v.up || 0, l = 5.1 + u * 3.6; y = PI - .02 - u * 1.15; x = -2.75 + Math.cos(y) * l; z = 1.95 + Math.sin(y) * l; w = l - 5.1; break; }
     case 'sweeper': x = v.sweep ?? (v.v > .3 ? 1 : 0); break;
     default: x = v.open || 0; y = k == 'lorry' ? v.tail || 0 : k == 'tractor' || k == 'jockey' ? v.fifth ?? .35 : k == 'truck' ? 0 : v.side || 0; } A[12] = x; A[13] = y; A[14] = z; A[15] = w; }
 const pose = (A, x, y, z, ry, steer, s) => { A[0] = x; A[1] = y; A[2] = z; A[3] = ry; A[4] = steer; A[5] = s.roll % 1000; A[6] = s.pitch; A[7] = s.lean; A[18] = s.heave; };

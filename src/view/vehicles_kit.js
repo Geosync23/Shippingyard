@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, U, m, patch } from '../kit.js';
 // parts. pivot = three numbers whose meaning depends on the part
-export const PART = { body: 0, wheel: 1, steer: 2, rear: 3, still: 4, slide: 5, hinge: 6, roll: 7, lift: 8, boom: 9, tele: 10, tip: 11, ram: 12, driver: 13, legs: 14, fifth: 15, roof: 16, pallet: 17, tail: 18, brush: 19, level: 20, bars: 21 };
+export const PART = { body: 0, wheel: 1, steer: 2, rear: 3, still: 4, slide: 5, hinge: 6, roll: 7, lift: 8, boom: 9, tele: 10, tip: 11, ram: 12, driver: 13, legs: 14, fifth: 15, roof: 16, pallet: 17, tail: 18, brush: 19, level: 20, bars: 21, riser: 22 };
 export const LAMP = { head: 1, tail: 2, left: 3, right: 4, beacon: 5, back: 6, cabin: 7, mark: 8, work: 9, blueA: 10, blueB: 11, sign: 12 };
 export const BIT = { on: 1, brake: 2, left: 4, right: 8, beacon: 16, back: 32, siren: 64, cut: 128, man: 256, inside: 512 };
 export const STRIDE = 20; // floats per instance: A pose, B steer roll pitch lean, C paint paint livery bits, D four moving numbers, E number seed heave pivot-x
@@ -36,6 +36,7 @@ void vpose(inout vec3 p,inout vec3 n){int id=int(aPart.w+.5);vec3 v=aPart.xyz;bo
  else if(id==19){p-=v;vrY(p,n,uTime*7.*iD.x);p+=v;}
  else if(id==20){p.xy+=vec2(iD.x,iD.z);}
  else if(id==21){p-=v;vrY(p,n,iB.x);p+=v;}
+ else if(id==22){if(vbit(256.)<.5)p=v;else p.y+=max(0.,iD.z);}
  if(sprung)p.y+=(p.x-iE.w)*iB.z+p.z*iB.w+iE.z;
  vrY(p,n,iA.w);p+=iA.xyz;}
 `;
@@ -129,6 +130,7 @@ export class VB extends Builder {
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < .02, out = [...low, ...line.filter(p => !near(p, low[0]) && !near(p, low[low.length - 1])).map(p => [p[0], p[1]])], wins = o.wins || [];
     const cut = L == 0 ? o.cutR || [] : [], side = (poly, holes, mat, pk, dz, inn) => { if (holes && cut.length) { for (const sg of [1, -1]) half(poly, sg > 0 ? [...holes, ...cut] : holes, mat, pk, dz, inn, sg); return; } half(poly, holes, mat, pk, dz, inn, 0); }, half = (poly, holes, mat, pk, dz, inn, only) => { const s = new THREE.Shape(poly.map(p => new THREE.Vector2(p[0], p[1]))); if (holes) for (const h of holes) s.holes.push(new THREE.Path(h.map(p => new THREE.Vector2(p[0], p[1])))); const f = new THREE.ShapeGeometry(s, 1), p = f.attributes.position, ix = f.index.array; for (const sg of only ? [only] : [1, -1]) { const P = [], I = []; for (let i = 0; i < p.count; i++) { const q = W(p.getX(i), p.getY(i), hw * sg); P.push(q[0], q[1], q[2] + dz * sg); } const fl = (sg > 0) != !!inn; for (let i = 0; i < ix.length; i += 3) fl ? I.push(ix[i], ix[i + 1], ix[i + 2]) : I.push(ix[i], ix[i + 2], ix[i + 1]); this.paint(pk, () => this.mesh(mat, P, I, .5)); } };
     side(out, L == 0 ? wins : null, K.P, o.ps ?? o.pa ?? 1, 0); if (!L && o.inner !== false && wins.length) side(out, wins, K.trim, 0, -.035, true); for (const h of wins) side(h, null, L ? K.pane : K.glass, 0, L == 0 ? -.012 : L == 1 ? .012 : .03);
+    if (!L) for (const [ax, ar, ay = .5] of o.arch || []) this.both(s => { const P = [], I = [], z1 = hw - .015, z0 = Math.max(.1, hw - .42); for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; for (const z of [z0, z1]) P.push(ax + Math.cos(a) * ar, ay + Math.sin(a) * ar, z * s); } for (let i = 0; i < 12; i++) { const a = i * 2, q = [a, a + 1, a + 2, a + 1, a + 3, a + 2]; if (s < 0) q.reverse(); I.push(...q); } this.mesh(K.blk, P, I, 1); const D = [ax, ay, z0 * s], J = []; for (let i = 0; i <= 12; i++) D.push(ax + Math.cos(Math.PI * i / 12) * ar, ay + Math.sin(Math.PI * i / 12) * ar, z0 * s); for (let i = 1; i <= 12; i++) s > 0 ? J.push(0, i, i + 1) : J.push(0, i + 1, i); this.mesh(K.blk, D, J, 1); });
     if (!L) for (const h of wins) for (const s of [1, -1]) for (let i = 0; i < h.length; i++) this.bar(K.blk, W(...h[i], hw * s), W(...h[(i + 1) % h.length], hw * s), .022, .03);
     return this; }
   // thin dark joint line on both sides
