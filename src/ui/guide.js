@@ -1,6 +1,6 @@
 // WHAT THE MAIN MENU SAYS about this place. Only content: name, choices, tutorial, moments, and where the camera goes. The frame is menu.js; another place (a cafe, a shop) brings its own file like this one.
 // shot(ui) -> {at, d, yaw, pitch, sel?, track?() -> [x, y, z]}: sel gets the marker, track keeps the camera on something that moves
-import { hm, num, DAYS, plural } from './dom.js'; import { HUB } from '../shared/layout.js'; import { LINES } from '../sim/boxes.js';
+import { hm, num, DAYS, plural } from './dom.js'; import { HUB } from '../shared/layout.js'; import { LINES } from '../sim/boxes.js'; import { GAMES } from '../play/reg.js';
 const ours = v => v.kind == 'van' && v.z < HUB.z0 + 5 && v.z > HUB.z0 - 60 && v.x > HUB.x0 - 30 && v.x < HUB.x1 + 40; // a van in the yard of the hub
 const S = ui => ui.sim, hubMid = [(HUB.x0 + HUB.x1) / 2, 2, (HUB.z0 + HUB.z1) / 2];
 const boxAt = (ui, id) => () => { const p = ui.E.posOf({ kind: 'box', id }); return p && [p.x, p.y + 1, p.z]; };
@@ -16,6 +16,7 @@ export const PLACE = {
   // the choices on the first page. color: the paint of that container
   choices: [
     { go: 'watch', pic: 'look', color: '#17639a', name: 'Watch the port', line: 'No goal and no hurry. Pick a moment, zoom in, tap anything' },
+    { go: 'play', pic: 'play', color: '#7b3240', name: 'Play', line: 'Take over a real job, here and now. The port carries on around you', need: () => GAMES.some(g => g.mood != '_') },
     { act: 'story', pic: 'parcel', color: '#a8431a', name: 'Follow a package', line: 'One thing, from the ship to the van. You go with it', need: ui => S(ui).story?.next && S(ui).story?.follow },
     { go: 'how', pic: 'ask', color: '#1f7450', name: 'How it works', line: 'Five short pages, then you know your way about a port' },
     { go: 'set', pic: 'set', color: '#43525e', name: 'Settings', line: 'Picture, news line, looking about' }],

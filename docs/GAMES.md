@@ -1,31 +1,74 @@
 # Games on top of the simulation
-**No game exists yet.** This is the design that the simulation is being built for, so that games need no changes to its core.
-
-## How a game plugs in
-The simulation does its real work through `yield* core.job(kind, subject, () => normalWork())`. A game takes the next fitting piece of work:
-```
-const back = core.claim({ kind: 'crane.move', test: s => s.crane.id == 'Q2', once: false,
-  work: function* (s, normal) { /* the player does it; must leave the same end state */ } });
-back(); // gives the job back
-```
-`once` is true unless set to false: the claim then serves one job only. Calling `normal()` inside `work` lets the simulation finish it: use that when the player quits half way.
-Announced kinds: `crane.move`, `rtg.move`, `empty.move` (terminal); `hub.unload`, `hub.load`, `hub.shelve`, `hub.code`, `hub.jam`, `hub.jockey`, `hub.pick`, `hub.pack`, `hub.rewrap` (hub). Exact subjects are in INTERFACES.md; `grep -rn "core.job(" src/sim` shows which are really in the code.
+A game takes over real work of the port and hands it back. The stage for all of them is `src/play/kit.js`: scripts, figure, camera, thumbs, signs, stars. What makes a game good comes first.
 
 ## Rules
-1. One simulation. A game never makes its own ship, truck or parcel; it takes over a real job and hands it back, also when the player leaves half way.
+1. One simulation. A game never makes its own ship, truck or parcel; it takes a real job and gives it back, also when the player leaves half way.
 2. The port goes on around the player. Being slow has real consequences (a truck waits, a ship leaves late), being gone has none.
-3. Scores come from what happened in the simulation, never from a separate count.
-4. Playable with one thumb, upright and sideways; keyboard and mouse as well. Explained in one sentence, then by doing.
+3. Scores come from what happened in the simulation.
+4. One thumb, upright (412x915) and sideways (915x412); keys and mouse as well. Explained in one sentence, then by doing; further rules at the first mistake (`K.teach`).
 5. Every game feels different: change what the hands do, not only the scenery.
-6. A game must be interesting without its theme: a decision or a skill, a risk, a reason to try again.
+6. **It must be interesting without its theme**: a decision or a skill, a risk, a reason to try again, rules that grow with the levels. Something to do within five seconds of starting. Never ten seconds of waiting (`H.idle`).
+7. Nothing appears or vanishes in sight. Leave everything as the staff would have left it.
+8. Short, plain, warm, dry humour. Invented names.
 
-## Ideas by family (none decided)
-| Family | Ideas |
+## Files
+`src/play/reg.js` register and moods · `kit.js` the stage · `hud.js`, `play.css` signs and buttons · `walk.js` the figure · `all.js` one import per group (**write the files first, import last**) · `test.js` hidden game `_kit`, uses every part · `src/play/<group>/*.js` the games · `tools/play.cjs` the autopilot run. The menu builds itself from the register.
+
+## A game
+```js
+import { game, scene } from '../reg.js';
+game({ id: 'vanload', mood: 'hands', group: 'hub', order: 20, pic: 'van', name: 'Last in, first out', line: 'One sentence that makes curious',
+  pitch: 'Two sentences more.', mins: 4, go: 'Start', steps: [['drag', 'First'], ['think', 'Second'], ['clock', 'Third']],
+  options: [{ id: 'a', name: 'Quiet street', text: 'Ten parcels' }, { id: 'b', name: 'Old town', text: 'Twenty, two of them awkward' }],
+  time: { from: 300, to: 450, m: 400 },     // minutes of the day in which this work exists. Else the game begins at m: clock wound on, or page opened again
+  shot: { at: [540, 1, -300], d: 80, yaw: 296, pitch: 26 },   // what the menu looks at
+  *script(H, c, K) { /* c.option = chosen level */ const r = yield* H.play('load_one', { n: 10 }); return { score: r.score, title: 'All in', text: '..', rows: [['Parcels', 10]] }; } });
+```
+- `mood`: `steel, hands, think, people, live, run` (question of the menu; `_` = hidden). `group: 'hub'` = green papers and roof off. `pic`: a pictogram of `src/ui/pictos.js`.
+- `options` as a list: the next one opens with one star. As a function `K => [..]`: your own `stars`, `locked`, `lockText`. `extra(K)` returns HTML or an element for the page.
+- End: `score` 0..1 (stars from .32, .6, .84) or `stars` 0..3; `next: {id?, option, label}`; `quiet: true` leaves out the card.
+- A **scene** is a piece others can use too: `scene({id, name, role, line, *play(c, K, H) -> {score, note}})`, played with `H.play(id, ctx)`; it is cleaned up after itself, and an error in it does not stop the game.
+
+**Scripts** are generators: `yield 2` waits seconds of play, `yield () => test` waits until true, bare `yield` one frame and gives back dt, `yield* other()`. Leaving calls `return()`: **clean-up belongs into `finally`**. Hooks, controls, spots, tables, cameras and open work are taken away by the kit.
+
+## Real work
+```js
+const j = yield* K.take('hub.shelve', { test: s => s.van == V, wait: 30 });  // null when none came
+j.s            // the subject: { parcel, van, place }, see INTERFACES.md
+j.done()       // I have done it and left the same end state
+j.hand()       // the staff does it after all (its normal() runs)
+```
+While it is `mine`, the worker of the simulation stands there and waits. Whatever is open at the end goes to the staff by itself. `K.want(kind, o)` is the same without waiting (`j.state`: wanted, mine, done, back). Kinds: `grep -rn "core.job(" src/sim`.
+
+## The kit `K`
+| | |
 |---|---|
-| Jobs, third person or in the cabin | quay crane (sway, wind, twin lifts) · tug (push without bumping) · pilot · yard crane · tractor · customs officer (look at papers and scans, choose what to open) · belt sorter · van loader (packing by the order of the stops) · courier |
-| Management | berth planner · stowage planner (weight, order of ports, reefers) · shift leader · night at the hub before Christmas · whole port |
-| Stories | one box and everybody who touched it · the box without papers · storm night · strike or no strike · the last ship of an old captain |
-| Other moods | detective with the history of a box · quiet night watch · smuggling, seen from both sides · something in container 14 |
+| `E, sim, ui, THREE, t` (seconds of play), `port` (upright?), `rng, hm, esc` | |
+| `on({update(dt), camera(dt) -> true, tap(sel, x, y), down, move, up (.., id), drag(dx, dy), zoom(f), key(code, down), clock: () => [big, small, 0..1, urgent], bot(dt, skill), all})` | hooks, newest first; returns off(). `all: true`: every finger goes to you. update gets 0 while paused |
+| `goal(title, line, place, label)` | sign and pin. A place: `[x, y, z]`, a person's index, `{kind, id}`, a function |
+| `spot({at, r, label, go, when})` | something near the figure for the big button · `button(label, go)`: the big button without a figure |
+| `lever({label, axis: 'y'\|'x', side: 'l'\|'r', spring, min, max, v, keys: [less, more]})` -> `{v, down, off()}` · `key(label, {side, key, go, up, main})` -> `{down}` | several fingers at once |
+| `layer(cls)` | empty full-size element for your own controls (`pointer-events: auto` on what can be touched) · `safe` = pixels taken by the kit's signs |
+| `say, talk*, ask*, phone*, toast(text, 'good'\|'bad'), flash, teach*(key, title, text, steps), fade*(fn, text)` | words. `*` = `yield*` |
+| `w.choose*, w.hold*, w.needle*` | small tests of the hand, 0..1 |
+| `cam({at, yaw, pitch, d, fov, k, shift: [x, y]})`, `eye({pos, look, fov, roll})` or functions; `orbit(true)` | cameras. `d` is widened upright, `exact: true` keeps it. Orbit gives the port's camera to the fingers |
+| `figure({role})` -> `K.me`: `put(x, z, ry, grid)`, `go*(x, z, {grid})`, `take('scanner')`, `pose`, `frozen`, `fence(x, z)`, `x y z ry grid v` | a real person on the grids of `sim.nav`, through real doors and stairs; from above on request |
+| `table({bg, eye, look, fov, size})` -> `{scene, camera, grab({objs, plane, onGrab, onMove, onDrop}), ray, on(x, y, h), screen(v), keep, close()}` | close-up stage in three.js for things in the hand |
+| `speed(n), sfx(name), buzz(ms), save, load, set {invert, look, buzz, above}, fork(gen)` | |
+| `bot {skill}`, `hand.tap*(x, y)`, `hand.press*(element)`, `hand.drag*(x0, y0, x1, y1)` | the autopilot touches the real controls, with reaction time, limited speed and, with little skill, a shaky aim |
+`H`: `play*, card*(role, name, line), idle*(until, text, cap), results, total()`.
 
 ## What proves a game
-It starts, plays and leaves cleanly in both shapes of the screen; an automatic player with human limits can win and lose; the simulation afterwards runs a whole day without errors.
+```
+DIST=dist-you tools/slot.sh node tools/play.cjs <game:option> 412x915 shots/you/x_ "t=600&run=60" skill=.9
+```
+Run it with skill .9 (wins), .4 (gets through, not three stars), `none` (loses or waits, never breaks), `quit=9` (leaves half way: `claimsLeft 0`), in both shapes; look at the pictures. Then one day of `simtest` with nothing changed.
+
+## What exists
+| Game | Mood | Files | State |
+|---|---|---|---|
+| (port) quay crane, tug, stowage, yard tractor, customs, shift leader | | `src/play/port/` (terminal) | in work |
+| (hub) labels, van, jam | | `src/play/hub/` (ui) | in work |
+
+## Ideas
+Pilot · yard crane · belt sorter · courier · berth planner · night at the hub before Christmas · one box and everybody who touched it · the box without papers · the last ship of an old captain · detective with the history of a box · something in container 14.

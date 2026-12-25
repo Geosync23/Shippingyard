@@ -7,7 +7,7 @@ export class Walker {
     this.block = { x: 0, z: 0, r: .5, on: true, walk: true }; S.traffic.blockers.push(this.block); }
   get nav() { return this.sim.nav; }
   world() { return { x: this.x, y: this.y, z: this.z }; }
-  put(x, z, ry = 0, grid = this.grid) { this.grid = grid; this.x = x; this.z = z; this.ry = ry; this.y = this.nav.grids[grid].y || 0; this.v = 0; this.way = []; this.yaw = Math.atan2(-Math.cos(ry), -Math.sin(ry)); this.cam = null; this.sim.people.put(this.p, x, z, ry, this.y, grid); this.sync(); return this; }
+  put(x, z, ry = 0, grid = this.grid) { this.grid = grid; this.x = x; this.z = z; this.ry = ry; this.y = this.nav.grids[grid].y || 0; this.v = 0; this.way = []; this.yaw = Math.atan2(-Math.cos(ry), -Math.sin(ry)); this.cam = null; if (grid != 'out') this.pitch = Math.max(this.pitch, 27 * DEG); this.sim.people.put(this.p, x, z, ry, this.y, grid); this.sync(); return this; }
   sync() { const A = this.sim.agents, i = this.i, P = this.sim.POSE; A.x[i] = A.px[i] = this.x; A.y[i] = A.py[i] = this.y; A.z[i] = A.pz[i] = this.z; A.ry[i] = A.pry[i] = this.ry; A.speed[i] = this.v; A.pose[i] = this.v > .15 ? P[this.walkPose || 'walk'] : P[this.pose] ?? 0; this.p.grid = this.grid; this.block.x = this.x; this.block.z = this.z; this.block.on = this.grid == 'out'; }
   take(thing) { this.sim.people.take(this.p, thing); }
   free(x, z) { const g = this.nav.grids[this.grid], i = g.idx(x, z); return i >= 0 && g.cost[i] > 0 && (!this.fence || this.fence(x, z)); }
