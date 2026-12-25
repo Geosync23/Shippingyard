@@ -19,11 +19,11 @@ Files `src/goods/*`, `src/story/*`. Contract: INTERFACES.md, "goods" and "story"
 - `story/sim.js` (node): what is followed (`now`), stations (`WAYS`), `where()` reads the station off the real place, `facts()` the sentences, `pace()` the speed of time, `next()` chooses a good box about to be lifted. `unit.follow` / `p.follow` = first in every queue. When the container is opened, `hub.unpacked` lets the story choose its parcel (route in the town, near the doors, same goods).
 - `story/view.js`: waybill, camera (`shot()` per station), picture bubble, "meanwhile" views while it waits (`ELSE`), closing card. Turning the camera by hand holds it for 7 s. Opening a card hides the story, closing it goes on. `xray.js`: outline and ghost cartons, ours lit (the cartons are a drawing, not the real stowage).
 - Length: about 6 minutes from the ship to the cage, 2 to 3 for the night, 3 for the morning. A box followed in the afternoon waits in the yard until 07:00.
-- Test without a picture: a loop that calls `story.next()` and advances by `story.pace()` (seeds 7, 11, 5 went as far as the van; seed 7 in the page to the closing card).
+- Test without a picture: a loop that calls `story.next()` and advances by `story.pace()` (seeds 3, 5, 7, 11 went as far as the van; in the page, upright and sideways, to the closing card).
 
 ## Weak points
 - X-ray cartons are invented; the hub's parcels and the thing in the X-ray carton need not be the same variant.
-- Several items deserve a second look: dungarees, wrist watch, bananas. Retail boxes (`box: true`) were never looked at.
+- Several items deserve a second look: dungarees, wrist watch, bananas. 
 - The bundle carries all models (about 0.9 MB before minifying).
 
 ## Mistakes worth remembering
