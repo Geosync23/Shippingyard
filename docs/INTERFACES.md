@@ -203,3 +203,17 @@ Lorries: `const d = yield* dock(v, bizId)` from any road backwards to the goods 
 - Walking: `paintFloor(grid, bId, f)` marks floor f on a grid that is solid there (cell .3 or .25; doors are too narrow for .5), `stairDoors(bId)` = the stairs as doors for `nav.door`, `gridOf(homeId, f)`. `node tools/homestest.mjs [home id]` walks to every place from the house door and draws a home in letters.
 **Picture (to come):** `make(E, plan, state) -> {group, update(dt, near), dispose()}`.
 
+## town, goods on shelves and in homes (`src/goods/{catalog,rack,shelf,lod}.js`; owner: goods)
+**Every item** (`sim.goods.item(id)`): `dept` (department of a shop), `how` ('stand'|'lie'|'heap'|'hang' on the shelf), `eat {k: 'meal'|'part'|'bread'|'snack'|'drink', n, keep, frozen}` or null, `use []` (wash, order, fun, pet, health, write, mend, dress), `uses` (portions or times in one piece, 0 = does not run out), `life` days, `open` days once begun, `keep` (store of a home: fridge, pantry, bath, wardrobe, shelf), `at` (finer: fruitbowl, breadbox, freezer, counter, windowsill, vase, desk, toolbox, cupboard), `local` (comes by land, never in a container), `made` (in the shop).
+**How many fit, and where each one stands**: `rack.js`, runs in node. A slot is `{w, d, h}` in metres, its place is the middle of its foot, front to +z. `capOf(item, slot)`, `standing(id, slot) -> {P: [{x, y, z, ry, rx}], seq}`: n pieces = the first n of `seq`. `arrange(goods, boards)` puts different things side by side.
+**Picture**: `import { Stock } from '../../goods/shelf.js'`. One `Stock` for each open building:
+```
+const st = new Stock(E, {emis, uniforms, fdecl, key});   options go to makeOpaque: give the same as for your walls, then the light agrees
+group.add(st.group);  st.update(dt, eye);                eye = camera position in the coordinates of that group, every frame
+const s = st.shelf({x, y, z, ry, w, d, slots: [{x, y, z, w, d, h}]});  s.set(i, item, v, n);  s.free();     v may be a list: one colour for each facing
+const p = st.place({x, y, z, ry, w, d, boards: [{x, y, z, w, d, h}]});  p.fill([{item, v, n}]);             fridge, pantry, bathroom, trolley, table
+const h = st.loose(item, v);  h.at(x, y, z, ry, rx, rz, size) | h.matrix(m) | h.show(on) | h.free();        in a hand, on the belt of a till: all of them one call
+st.dispose();
+```
+One drawing call for each shelf (and its shadow). Near 2.3 m: about 420 triangles a piece, to 8.5 m about 100, beyond plain shapes. `st.ms` (5) = time it may take per frame. Look at it alone: `tools/goodsshelf.cjs`.
+
