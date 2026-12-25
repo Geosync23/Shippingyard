@@ -16,6 +16,7 @@ Contract and exact shapes: docs/INTERFACES.md, "town, streets". This page: how i
 - Whoever gets out of a car stands on the road beside it: first round the back of the car (`round`), with `p.mine` = the car, only then an ordinary walk.
 - A row of bays shorter than 6.4 m leaves no room to steer out.
 ## Numbers
-40 parcels: 6 clock hours, 29 walks, 22 delivered, 18 cards (tested alone, one seed, before the courier walked faster). By car or on foot into the town 14 to 16 clock minutes, by bus up to 30.
+Two whole days with all parts (seeds 5 and 61, 05:00 to 05:00): no errors, nobody driven through, 300 trucks a day in the port as before; 113 parcels delivered on Main Street a day, 47 to 59 of them by way of the post office after a card. Longest waits 500 and 400 s, at the quay cranes, not in the town. A round takes 5 to 6 clock hours. Into the town by car or on foot 14 to 16 clock minutes, by bus up to 30. Cost of roads.js and courier.js together under .01 ms a tick; what the additional vehicles cost in traffic.js is not measured apart.
+At an artificial overload (tools/trafficsoak.mjs with 60 public cars) the old bottleneck H0, P0, H1 on Harbour Road jams somewhat more easily than before (up to 10 stuck at the end, before 1).
 ## Open
-Street sweeper and refuse lorry in the town, bicycles, benches (`roads.bench()` is asked for by folk), tail lift and rolling pallets with trade, drivers giving way at zebras, whole days on several seeds.
+Bicycles; tail lift and rolling pallets at the dock with trade; real stairs for couriers once homes has them; nothing here has been looked at in the picture yet, because the new fronts were not in the page; vans on Main Street when the page opens in the middle of a round (asked of hubsim; `round` can do it).
