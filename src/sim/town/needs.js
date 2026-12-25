@@ -2,7 +2,7 @@
 // Nothing is made up: a portion eaten comes out of a real pack, an empty pack goes into the bin, a full bin has to be carried down.
 import { hash, hash01, clamp } from '../rng.js';
 // need per clock minute, awake. Sleep and doing things fill them again (gain)
-const FALL = { food: .0021, rest: .00078, wash: .0006, fun: .0016, company: .0013 }, ASLEEP = { food: .0007, rest: 0, wash: .0004, fun: 0, company: 0 };
+const FALL = { food: .0021, rest: .00078, wash: .0006, fun: .0021, company: .0015 }, ASLEEP = { food: .0007, rest: 0, wash: .0004, fun: 0, company: 0 };
 export const NEEDS = ['food', 'rest', 'wash', 'fun', 'company', 'order'];
 // how much of it one person uses in a day, in portions (portions in a pack, and where it is kept, come from the catalogue: item.eat, item.uses, item.keep). Not named here: .3
 export const RATE = { coffee: 1.2, groundtin: 1.2, teatin: 1.2, teabags: 1.2, instantcoffee: 1.2, milk: .8, cowmilk: .9, butter: .8, cereal: .5, oats: .5, muesli: .5, cornflakes: .5, loaf: 1.6, sourdough: 1.6, rye: 1.4, eggs: .7, pasta: .3, penne: .3, ricebag: .4, rice: .4, potatoes: .5, onion: .3, salt: .8, sugar: .8, oliveoil: .5, sunoil: .5, soup: .2, beans: .2, choppedtoms: .3, wedge: .5, gouda: .5, apple: .4, bananas: .5, yoghurt: .3, spices: .4, carrots: .3,
@@ -47,7 +47,7 @@ export class Needs {
     for (const id in this.town.home) { const H = this.town.home[id]; if (!H.people.length) continue; H.dirt = { dishes: Math.floor(4 * hash01(S, H.plan.i, 61)), laundry: .7 * hash01(S, H.plan.i, 62), dust: .6 * hash01(S, H.plan.i, 63), bin: Math.floor(6 * hash01(S, H.plan.i, 64)) }; H.dt = core.clock; H.tastes = this.tastes(H); H.wish = null; this.furnish(H); }
     this.town.trade?.holder?.(cb => { for (const id in this.town.home) this.each(this.town.home[id], cb); }); }
   // everything a home holds, for the count of all goods
-  each(H, cb) { for (const s in H.store) for (const q of H.store[s]) cb(q.lot, q.n); for (const q of H.placed) cb(q.lot, q.n ?? 1); for (const r of H.people) for (const q of r.bag || []) cb(q.lot, q.n); }
+  each(H, cb) { for (const s in H.store) for (const q of H.store[s]) cb(q.lot, q.n); for (const q of H.placed) cb(q.lot, q.n ?? 1); for (const p of H.post) for (const q of p.lots || []) cb(q.lot, q.n); for (const p of H.coming || []) for (const q of p.lots || []) cb(q.lot, q.n); for (const r of H.people) { for (const q of r.bag || []) cb(q.lot, q.n); for (const q of r.unpacking || []) cb(q.lot, q.n); for (const p of r.parcels || []) for (const q of p.lots || []) cb(q.lot, q.n); } }
   // ---- needs
   settle(r) { const c = this.core.clock, d = c - r.vt, F = r.asleep ? ASLEEP : FALL, v = r.v; if (d <= 0) return v; r.vt = c; for (const k in FALL) v[k] = Math.max(0, v[k] - F[k] * d * (k == 'company' ? .5 + r.warm : k == 'rest' && r.old ? 1.15 : 1)); if (r.asleep) v.rest = Math.min(1, v.rest + d / r.sleepFor * .95); return v; }
   now(r) { const v = this.settle(r), o = {}; for (const k in FALL) o[k] = clamp(v[k]); o.order = this.order(r.H); return o; }
