@@ -1,2 +1,50 @@
-// RESIDENTS OF THE FIRST STREET: households, days, needs. First line of it: the list.
-export const folk = (sim, town) => { const F = { list: [], start() {}, report: () => ({ residents: F.list.length }), ui: () => ({ sentence: '' }) }; return F; };
+// RESIDENTS OF THE FIRST STREET: who lives behind which door, with whom, how old, what they do, like, own and earn. What they need: needs.js. How a day goes: days.js. Notes: docs/parts/folk.md
+import { hash, hash01 } from '../rng.js'; import { nameOf, MAX } from '../people.js'; import { HOMES, SHOPS, KERB } from '../../shared/townplan.js'; import { household } from '../../shared/town/homes.js';
+import { SHIFTS as HUBSHIFTS } from '../hub/staff.js'; import { posts as portPosts, staff as portStaff, SHIFTS as PORTSHIFTS } from '../crew/roster.js';
+import { LIKES, KIDS, AWAY, HOMEWORK, RETIRED, SHOPJOBS } from './names.js'; import { Needs } from './needs.js'; import { Days } from './days.js';
+// the same numbers as `rnd` in src/people/clothes.js: they decide size and grey hair there, so that age and looks fit together
+const rnd = (s, k) => { s = Math.imul(s ^ (k * 0x9e3779b1), 0x85ebca6b); s = Math.imul(s ^ (s >>> 13), 0xc2b2ae35); return ((s ^ (s >>> 16)) >>> 0) / 4294967296; };
+const looksOld = seed => rnd(seed & 0xffffff, 3) < .16, sizeOf = seed => rnd(seed & 0xffffff, 15);
+const seedFor = (key, test) => { let s = 0; for (let i = 0; i < 400; i++) { s = hash(key, i, 613); if (test(s)) return s; } return s; };
+const CHILD = 1024;
+export class Folk {
+  constructor(sim, town) { this.sim = sim; this.town = town; this.core = sim.core; this.list = []; this.byBody = new Map(); this.jobs = {}; this.visits = 0; this.bought = 0; this.lost = 0; this.needs = new Needs(this); this.days = new Days(this); }
+  start() { this.needs.start(); this.days.start(); }
+  // ---- households: made once, always the same for the same seed
+  settle() { const S = this.core.seed, home = this.town.home, all = this.list; let k = 0;
+    // how many, of what kind: household() of src/shared/town/homes.js, because beds and rooms are made for them
+    for (const h of HOMES) { const H = home[h.id], r = q => hash01(S, h.i, q, 5), M = H.m = household(h.id), kind = H.kind = M.kind, last = nameOf(hash(S, h.i, 99, 1)).split(' ').slice(1).join(' '), n = M.n - (M.kids || 0); H.name = last; const add = (age, o) => all.push(this.person(k++, H, age, o)); const a = kind == 'old' || kind == 'oldpair' ? 65 + Math.floor(r(2) * 17) : kind == 'family' ? 30 + Math.floor(r(1) * 15) : kind == 'sharers' ? 0 : 24 + Math.floor(r(1) * 37);
+      for (let i = 0; i < n; i++) add(kind == 'sharers' ? 20 + Math.floor(r(5 + i) * 11) : i ? Math.max(kind == 'oldpair' ? 64 : 22, a + Math.floor(r(9) * 9) - 4) : a, kind == 'sharers' || kind != 'family' && i && r(10) > .7 ? {} : { last }); for (let i = 0; i < (M.kids || 0); i++) add(Math.max(4, Math.min(17, a - 24 - Math.floor(r(12 + i) * 8) - i * 2)), { last });
+      if (H.people.length == 1 || kind == 'sharers') H.name = H.people.map(p => p.last).join(' and '); }
+    this.employ(); for (const r of all) this.finish(r); }
+  person(k, H, age, o) { const S = this.core.seed, key = hash(S, H.plan.i, H.people.length, 7001), child = age < 18, old = age > 62, r = { k, i: -1, p: null, seed: 0, name: '', first: '', last: o.last || '', age, child, old, home: H.id, H, household: null, job: null, purse: 0, doing: '', next: '', why: '', diary: [], likes: [], own: [], need: null, key };
+    r.seed = seedFor(key, s => child ? Math.abs(sizeOf(s) - (age - 4) / 13) < .09 : looksOld(s) == old); H.people.push(r); return r; }
+  // the jobs: first the ten businesses, then the port and the hub, then the world outside
+  employ() { const S = this.core.seed, L = this.list, adults = L.filter(r => !r.child && !r.old), pool = adults.map(r => [hash01(r.key, 8), r]).sort((a, b) => a[0] - b[0]).map(q => q[1]); let n = 0; const take = () => pool[n++];
+    const POSTS = this.town.trade?.POSTS || SHOPJOBS; for (const s of SHOPS) { const P = POSTS[s.id] || SHOPJOBS[s.id]; this.jobs[s.id] = []; for (let j = 0; j < s.staff; j++) { const r = take(), q = P[j % P.length], [title, from, to] = Array.isArray(q) ? q : [q.title, q.from, q.to]; if (!r) break; const off = q.days ? null : [(j * 3 + hash(S, j) % 2) % 7, (j * 3 + 1 + hash(S, j) % 2) % 7]; r.job = { biz: s.id, title, hours: [from, to], days: q.days || [0, 1, 2, 3, 4, 5, 6].filter(d => !off.includes(d)), post: q.post || title }; this.jobs[s.id].push(r); } }
+    // port: they are the very people of the roster, with the same face and shift
+    if (this.sim.crew) { let F = []; try { F = portStaff(this.sim, portPosts(this.sim)); } catch (e) { this.core.fail(e, { name: 'town: port jobs' }); } const Q = F.filter(s => !looksOld(s.key) && hash01(s.key, 31) < .3); for (let j = 0; j < 14 && Q.length; j++) { const r = take(); if (!r) break; const s = Q.splice(hash(S, j, 3) % Q.length, 1)[0]; r.seed = s.key; r.last = ''; r.portN = s.n; r.job = { biz: 'port', title: s.title, hours: [PORTSHIFTS[s.shift].from, PORTSHIFTS[s.shift].to], days: [0, 1, 2, 3, 4, 5, 6] }; } }
+    if (this.sim.hub?.staff) { const E = this.sim.hub.staff.E.filter(e => e.s >= 0 && !e.name && !e.p); for (let j = 0; j < 12 && E.length; j++) { const r = take(); if (!r) break; const e = E.splice(hash(S, j, 4) % E.length, 1)[0]; r.hubE = e; r.job = { biz: 'hub', title: 'Magpie Parcels, ' + (e.J.area || 'sorting').toLowerCase(), hours: [HUBSHIFTS[e.s].from, HUBSHIFTS[e.s].to], days: [0, 1, 2, 3, 4, 5, 6] }; } }
+    while (n < pool.length) { const r = take(), h = hash01(r.key, 9); if (h < .1) r.job = { biz: 'home', title: HOMEWORK[hash(r.key, 2) % HOMEWORK.length], hours: [560, 960], days: [0, 1, 2, 3, 4] }; else { const [title, from, to] = AWAY[hash(r.key, 3) % AWAY.length]; r.job = { biz: 'away', title, hours: [from, to], days: hash01(r.key, 4) < .8 ? [0, 1, 2, 3, 4] : [1, 2, 3, 4, 5] }; } }
+    for (const r of L) if (r.child) r.job = r.age < 7 ? { biz: 'school', title: 'Goes to kindergarten', hours: [500, 900], days: [0, 1, 2, 3, 4] } : { biz: 'school', title: 'Goes to school', hours: [490, r.age > 12 ? 930 : 870], days: [0, 1, 2, 3, 4] }; else if (r.old) r.job = { biz: null, title: RETIRED[hash(r.key, 6) % RETIRED.length], hours: null, days: [] }; }
+  finish(r) { const q = k => hash01(r.key, k), H = r.H, all = r.child ? KIDS : LIKES, n = nameOf(r.seed); r.first = n.split(' ')[0]; for (let t = 0; H.people.some(o => o != r && o.name && o.first == r.first) && t < 9 && r.portN == null; t++) { r.seed = seedFor(hash(r.key, 40, t), s => r.child ? Math.abs(sizeOf(s) - (r.age - 4) / 13) < .09 : looksOld(s) == r.old); r.first = nameOf(r.seed).split(' ')[0]; }
+    r.name = r.last ? `${r.first} ${r.last}` : nameOf(r.seed); r.last = r.name.slice(r.first.length + 1); r.household = H; r.tidy = q(11); r.warm = q(12); r.pace = r.old ? .95 + .2 * q(13) : 1.2 + .3 * q(13);
+    const HOB = { music: 'music', plants: 'plants', books: 'read', clocks: 'fix', sea: 'photo', cycling: 'sport', painting: 'paint', baking: 'bake', sewing: 'knit', games: 'games', models: 'fix', yoga: 'sport' }[H.m?.hobby], first = !r.child && H.people[0] == r && LIKES.find(l => l.k == HOB); if (first) r.likes.push(first); const pickN = r.child ? 1 : 2, P = all.filter(l => !(l.max < r.age)); for (let j = 0; r.likes.length < pickN && j < 12; j++) { const l = P[hash(r.key, 50 + j) % P.length]; if (!r.likes.includes(l)) r.likes.push(l); }
+    // when they get up and go to bed: by work, age and character
+    const J = r.job, f = J.hours && J.biz != 'home' ? J.hours[0] : null, trip = J.biz == 'away' || J.biz == 'school' ? 35 : J.biz == 'port' || J.biz == 'hub' ? 62 : 14; r.trip = trip; const own = r.old ? 375 + q(14) * 90 : r.child ? 430 : 420 + q(14) * 110; r.lark = own; r.wakeDay = f != null && f > 240 ? Math.min(own, f - trip - 55 - q(15) * 20) : own; r.sleepFor = r.child ? 600 - (r.age - 4) * 7 : r.old ? 440 : 450 + q(16) * 40;
+    r.purse = r.child ? 5 + Math.floor(q(17) * 20) : 120 + Math.floor(q(17) * 380); r.wage = r.child ? 0 : r.old ? 62 : 84 + Math.floor(q(18) * 44); }
+  // ---- bodies: made when somebody is seen for the first time, kept from then on
+  body(r) { if (r.p) return r.p; const P = this.sim.people, p = P.make({ role: 'visitor', seed: r.seed, x: 0, z: -600, y: KERB, grid: 'town', hidden: true, folk: r, log: r.diary, job: r.job.title }); if (!p) return null; p.name = r.name; p.pace = r.pace; const A = P.A, i = p.i; A.acc[i] &= ~(1 | CHILD); if (r.child) A.acc[i] = A.acc[i] & ~(8192 | 128) | CHILD; A.bare[i] = 1; r.p = p; r.i = i; this.byBody.set(i, r); return p; }
+  dropBody(r) { if (!r.p) return; this.byBody.delete(r.i); this.sim.people.drop(r.p); r.p = null; r.i = -1; }
+  of(i) { return this.byBody.get(i) || null; }
+  need(r) { return this.needs.now(r); }
+  staff(biz) { return (this.jobs[biz] || []).map(r => ({ r, title: r.job.title, from: r.job.hours[0], to: r.job.hours[1], days: r.job.days, post: r.job.post })); }
+  // for the windows: 0 dark, .3 night lamp or television, 1 somebody is up
+  light(id) { let v = 0; for (const r of this.town.home[id].people) if (r.at == 'home') v = Math.max(v, r.asleep ? (r.child && r.age < 8 ? .3 : 0) : r.dim ? .3 : 1); return v; }
+  // who opens when the courier rings: somebody at home, awake and dressed
+  atDoor(id) { return this.town.home[id].people.find(r => r.at == 'home' && !r.asleep && !r.bath && r.age > 9) || null; }
+  about(r) { const N = this.need(r), H = r.H, others = H.people.filter(o => o != r); return { name: r.name, age: r.age, job: r.job.title, home: this.town.address(r.home), with: others.length ? 'Lives with ' + others.map(o => o.first).join(' and ') : 'Lives alone', doing: r.doing, why: r.why, next: this.days.soon(r), needs: N, mood: this.needs.mood(r, N), purse: Math.round(r.purse), likes: r.likes.map(l => l.text), diary: r.diary, own: r.own, list: this.needs.words(H) }; }
+  report() { const L = this.list, n = { home: 0, asleep: 0, street: 0, shop: 0, work: 0, away: 0 }; for (const r of L) { if (r.asleep) n.asleep++; else n[r.at] = (n[r.at] || 0) + 1; } return { residents: L.length, ...n, bodies: this.byBody.size, ...this.needs.report(), ...this.days.report(), lost: this.lost }; }
+  ui() { const n = this.report(); return { sentence: `${n.residents} people live here. ${n.asleep > n.residents / 2 ? 'Most of them are asleep.' : `${n.home} are at home, ${n.street + n.shop} out and about.`}`, ...n }; }
+}
+export const folk = (sim, town) => new Folk(sim, town);

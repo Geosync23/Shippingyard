@@ -18,7 +18,7 @@ export const town = sim => {
   T.address = id => { const h = T.home[id]?.plan; return h ? `${h.house} ${h.street}${h.flat ? ', flat ' + h.flat : ''}` : ''; };
   T.homelog = (id, text, o) => { const L = T.home[id].log; L.push({ clock: core.clock, text, ...o }); if (L.length > 40) L.shift(); };
   for (const [name, make] of TOWN) { const p = make(sim, T); if (p) T[name] = p; }
-  T.start = o => { for (const [name] of TOWN) T[name]?.start?.(o); };
+  T.start = o => { T.folk?.settle?.(); /* households first: the others count on them */ for (const [name] of TOWN) T[name]?.start?.(o); };
   T.report = () => { const r = {}; for (const [name] of TOWN) { const q = T[name]?.report?.(); if (q) r[name] = q; } return r; };
   T.ui = () => ({ sentence: T.folk?.ui?.()?.sentence || '', shops: SHOPS.map(s => ({ id: s.id, name: s.name, open: T.isOpen(s.id) })) });
   return T; };
