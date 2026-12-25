@@ -27,11 +27,11 @@ void groundAt(vec2 p,inout vec3 c,inout float r){vec4 d=(texture2D(tG,(p-vec2(${
  float big=vn(p*.035),med=vn(p*.31+7.),fine=vn(p*4.1);
  // concrete blocks laid in a herringbone; the tone changes per laid strip of 6 m
  vec2 t=p/.4;float s=mod(floor(t.x)+floor(t.y),2.);vec2 u=s>.5?t.xy:t.yx;float blk=h21(floor(u*vec2(1.,2.))+s*9.);
- vec3 pav=mix(vec3(.42,.395,.37),vec3(.50,.475,.44),big*.6+med*.4);pav*=1.+(blk-.5)*.16*near;pav*=1.-.24*gridL(u*vec2(1.,2.),.03)*near;pav*=.965+.07*h21(floor(p/vec2(6.,40.)));
+ vec3 pav=mix(vec3(.375,.37,.365),vec3(.45,.44,.425),big*.6+med*.4);pav*=1.+(blk-.5)*.16*near;pav*=1.-.24*gridL(u*vec2(1.,2.),.03)*near;pav*=.965+.07*h21(floor(p/vec2(6.,40.)));
  // concrete slabs 6 by 5 m with tarred joints
  vec2 q=p/vec2(6.,5.);float sl=h21(floor(q));vec3 con=mix(vec3(.52,.51,.48),vec3(.62,.61,.575),sl*.55+med*.45);con*=.95+.08*fine*near+.05*big;float jo=gridL(q,.006);con=mix(con,vec3(.2,.195,.19),jo*.75*mid);
  // asphalt with patches of newer, darker surface
- vec3 asp=mix(vec3(.135,.145,.16),vec3(.185,.193,.205),med*.5+big*.5);asp*=.93+.14*h21(floor(p*16.))*near+.05*fine;vec2 pc=floor(p/vec2(17.,9.)),pf=fract(p/vec2(17.,9.));float ph=h21(pc+3.);if(ph>.8){vec2 e=abs(pf-.5)-vec2(.12+.2*fract(ph*7.),.16+.12*fract(ph*13.));float in1=max(e.x*17.,e.y*9.);asp=mix(asp,asp*.74,1.-smoothstep(-aa,aa,in1));asp=mix(asp,vec3(.05),(1.-smoothstep(.04,.05+aa,abs(in1)))*.7*mid);}
+ vec3 asp=mix(vec3(.135,.145,.16),vec3(.185,.193,.205),med*.5+big*.5);asp*=.93+.14*h21(floor(p*16.))*near+.05*fine;vec2 pc=floor(p/vec2(17.,9.)),pf=fract(p/vec2(17.,9.));float ph=h21(pc+3.);if(ph>.88){vec2 e=abs(pf-.5)-vec2(.12+.2*fract(ph*7.),.16+.12*fract(ph*13.));float in1=max(e.x*17.,e.y*9.);asp=mix(asp,asp*.74,1.-smoothstep(-aa,aa,in1));asp=mix(asp,vec3(.05),(1.-smoothstep(.04,.05+aa,abs(in1)))*.7*mid);}
  vec3 gra=mix(vec3(.13,.25,.065),vec3(.25,.37,.11),med*.6+fine*.4);gra*=.8+.35*vn(p*9.)*near+.2*(1.-near);gra=mix(gra,vec3(.36,.35,.16),smoothstep(.62,.9,big)*.45);
  vec3 bal=mix(vec3(.27,.245,.22),vec3(.42,.39,.35),h21(floor(p*8.))*near+.5*(1.-near));bal*=.85+.3*med;
  float ka=1.-smoothstep(-aa,aa,d.x),kc=1.-smoothstep(-aa,aa,d.y),kg=1.-smoothstep(-aa,aa,d.z),kb=1.-smoothstep(-aa,aa,d.w);
@@ -39,7 +39,7 @@ void groundAt(vec2 p,inout vec3 c,inout float r){vec4 d=(texture2D(tG,(p-vec2(${
  c=mix(c,bal,kb);r=mix(r,.97,kb);float kerb=(1.-smoothstep(.14,.14+aa,abs(d.w+.1)))*mid;c=mix(c,vec3(.55,.54,.51),kerb*.8);
  float kk=(1.-smoothstep(.16,.16+aa,abs(d.z-.16)));c=mix(c,gra,kg);r=mix(r,.98,kg);c=mix(c,vec3(.64,.63,.6)*(1.-.4*gridL(p,.02)*near),kk);
  // dirt: oil under the lanes, dust
- float hard=(1.-kg)*(1.-kb);float oil=smoothstep(.80,.93,vn(p*.55+31.))*smoothstep(.35,.6,vn(p*3.1))*hard;c=mix(c,c*.52,oil*.75);r=mix(r,.42,oil*.7);c*=1.-.1*smoothstep(.55,.85,vn(p*vec2(.09,.5)+11.))*hard;
+ float hard=(1.-kg)*(1.-kb);float oil=smoothstep(.70,.98,vn(p*.33+31.))*smoothstep(.1,.9,vn(p*1.9)*.6+vn(p*.9)*.4)*hard;c=mix(c,c*.55,oil*.6);r=mix(r,.42,oil*.7);c*=1.-.1*smoothstep(.55,.85,vn(p*vec2(.09,.5)+11.))*hard;
  // rain: darker and glossy, puddles in the hollows
  if(uWet>.01){float hol=vn(p*.16+5.)*.65+vn(p*.6)*.35;float pud=smoothstep(.60,.655,hol+.05*uWet)*hard*uWet;float w=uWet*(1.-kg*.8);c*=1.-.38*w;r=mix(r,.38,w*.8);c=mix(c,c*.5+vec3(.02,.025,.03),pud);r=mix(r,.035,pud);}
  if(uSnow>.01){float sn=smoothstep(1.02-uSnow,1.25-uSnow,.35+vn(p*.12)*.5+vn(p*1.3)*.25)*(1.-.75*ka);c=mix(c,vec3(.86,.9,.96),sn);r=mix(r,.8,sn);}
