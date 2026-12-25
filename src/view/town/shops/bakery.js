@@ -1,5 +1,6 @@
 // THREE LOAVES: flour, copper and duck-egg tiles. Warm light, a wall of bread, the oven behind the counter. Frame: u from the west, v from the street (K.put)
 import { P, T, m, PI, H2, rnd, write, framed, ceiling, backroom, rug, hang, deskTill, smallShelves, plant, pot, pill, at, HAND } from './small.js';
+import { sparrow } from './scenes.js';
 export const atlas = 1024, cut = 2.6, till = deskTill, shelves = smallShelves;
 export const look = { side: m('#7b4b2b', { r: .5, t: T.cab }), board: P.oak, counter: m('#6fa3a0', { r: .5 }), panel: m('#5b8f8d', { r: .5 }), top: m('#ece6d8', { r: .2 }), base: P.oakD, back: P.pine, accent: P.copper, rack: m('#8d5a34', { r: .5, t: T.cab }), till: P.copper, door: m('#5b8f8d', { r: .5 }), tile: P.teal, lip: P.cream };
 export const rooms = { hall: [m('#b98d6b', { t: T.herring }), m('#7fb0ab', { t: T.zelli }), 1.5, m('#f4e7cc', { r: .95 })] };
@@ -17,4 +18,4 @@ export function* dress(K) { ceiling(K, m('#f1e4c8', { r: .9, t: T.slat }), 5, m(
   // things on the counter and by the window
   K.put(6.6, 6.0, 'st', b => { for (let i = 0; i < 2; i++) { b.cyl(P.glass, -1.9 + i * 3.9, 1.5, -.1, .13, .13, .24, 18); b.cyl(P.brass, -1.9 + i * 3.9, 1.63, -.1, .135, .135, .025, 18); b.sphere(P.brass, -1.9 + i * 3.9, 1.67, -.1, .025, 8); for (let j = 0; j < 10; j++) b.cyl(m('#c98a4a', { r: .8 }), -1.9 + i * 3.9 + Math.cos(j * 2.4) * .06, 1.4 + (j % 5) * .03, -.1 + Math.sin(j * 2.4) * .06, .045, .045, .014, 10); } });
   K.put(8, .25, 'in', b => { for (let i = 0; i < 5; i++) { pot(b, -2.4 + i * .5, .56, 0, .07, [P.terra, P.cream, P.teal][i % 3]); plant(b, -2.4 + i * .5, .67, 0, .5, i * 2); } }); rug(K, 7, 3.6, 2.4, 1.3, m('#5b8f8d', { r: 1, t: T.burlap }), { k2: m('#ecd9ae', { r: 1, t: T.burlap }) });
-  backroom(K, 'Feed the sourdough. Its name is Dorothy.', 1); }
+  sparrow(K, [[8.2, 1.9], [9.6, 2.2], [11.2, 2.1], [10.4, 2.9], [11.6, 4.1], [9.2, 4.3], [7.6, 2.6]], [6.3, .3, .62]); backroom(K, 'Feed the sourdough. Its name is Dorothy.', 1); }

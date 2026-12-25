@@ -1,5 +1,6 @@
 // BELL LANE PHARMACY: mahogany drawers, white marble, sea-green tiles, coloured waters in the window. Clean, quiet, a little proud.
 import { P, T, m, PI, H2, rnd, write, framed, ceiling, backroom, hang, deskTill, smallShelves, plant, pot, HAND } from './small.js';
+import { mouse } from './scenes.js';
 export const atlas = 1024, cut = 2.6, till = deskTill, shelves = smallShelves;
 const MA = m('#6b3a26', { r: .35, t: T.cab }), MB = m('#8a4e33', { r: .35, t: T.cab });
 export const look = { side: MA, board: MB, back: m('#d8e8de', { r: .7 }), frame: P.brass, counter: MA, panel: MB, top: m('#f2f0ea', { r: .12 }), base: P.ironD, accent: P.mint, table: MA, till: P.brass, door: m('#3f7466', { r: .45 }), lip: P.brass, cloth: m('#d8e8de', { r: 1, t: T.burlap }) };
@@ -11,6 +12,6 @@ export function* dress(K) { ceiling(K, m('#eef0e6', { r: .6, t: T.tin })); for (
   K.put(5.8, .95, 'in', b => { for (let i = 0; i < 4; i++) { const c = ['#2f9a7a', '#c23a4a', '#3a62b8', '#e09a2e'][i], x = -.2 + i * .42; b.cyl(P.brass, x, .3, 0, .1, .13, .6, 14); b.geo(m(c, { g: 1, a: .75, r: .03, e: .5 }), new Ball(), new Mat(x, .82, 0, .17, .22, .17)); b.cyl(P.glass, x, 1.08, 0, .04, .06, .14, 10); b.sphere(P.brass, x, 1.18, 0, .035, 8); } }); yield;
   // glass screens at the counters, floor bell, scales for people, plants, the skeleton of advice
   K.put(12.8, 9.0, 'w', b => { b.cyl(P.ironD, 0, .03, 0, .24, .26, .06, 20); b.cyl(P.white, 0, .75, -.12, .05, .07, 1.4, 14); b.cyl(P.brass, 0, 1.55, -.1, .2, .2, .08, 24, { rx: H2 }); b.cyl(P.cream, 0, 1.55, -.055, .17, .17, .01, 24, { rx: H2 }); b.box(P.red, .03, 1.6, -.045, .01, .13, .006, { rz: -.5 }); K.text('Honest scales', 0, 1.3, -.04, 0, .3, .06, { fg: '#3f7466', px: 40 }); }); K.put(13.9, 8.6, 'w', b => framed(b, K, 0, 1.75, 0, 1.1, .8, 'care', K.shopArt.care, { px: 180, frame: P.brass })); K.put(13.6, .8, 0, b => { pot(b, 0, 0, 0, .2, P.white); for (let i = 0; i < 3; i++) plant(b, 0, .34 + i * .28, 0, 1.4 - i * .2, i * 2); b.cyl(P.oakD, 0, .6, 0, .014, .02, .7, 6); });
-  backroom(K, 'Label first. Then coffee.', 2); void PI; void rnd; }
+  mouse(K, 2.2, 11, 11.02, 2.98); backroom(K, 'Label first. Then coffee.', 2); void PI; void rnd; }
 import { SphereGeometry, Matrix4 } from 'three';
 class Ball extends SphereGeometry { constructor() { super(1, 16, 10); } } class Mat extends Matrix4 { constructor(x, y, z, a, b, c) { super(); this.makeScale(a, b, c).setPosition(x, y, z); } }
