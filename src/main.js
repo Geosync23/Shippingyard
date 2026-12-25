@@ -4,8 +4,9 @@ const st = document.createElement('style'); st.textContent = css; document.head.
 $('lh').innerHTML = stencil('Port') + '<br>' + stencil('Linnet');
 const hoist = $('hoist'), word = 'LINNET', H = () => innerHeight < 480 ? 42 : 58; hoist.innerHTML = [...word].map(c => flag(c)).join('');
 const raise = p => [...hoist.children].forEach((f, i) => { if (p >= (i + .5) * 15) f.style.top = 24 + i * H() + 'px'; });
+let go = null; try { const w = JSON.parse(window.name || '{}').port; if (w) { window.name = ''; Q.set('t', w.t); Q.set('day', w.day); go = w.go; } } catch { }
 (async () => {
   const E = await createEngine({ canvas: $('c'), onProgress: (p, t) => { $('lt').textContent = t; raise(p); } });
-  raise(100); const ui = E.ui = new UI(E); ui.home(true); if (!TEST || Q.has('menu')) ui.menu.open(); E.frame(0); const L = $('load');
+  raise(100); const ui = E.ui = new UI(E); ui.home(true); if (go) ui.menu.resume(go); else if (!TEST || Q.has('menu')) ui.menu.open(); E.frame(0); const L = $('load');
   if (TEST) L.remove(); else { E.start(); L.classList.add('off'); setTimeout(() => L.remove(), 900); } window.ready = true;
 })().catch(e => { window.fail = e.stack; console.error(e); $('lt').textContent = 'The port could not open: ' + e.message; });

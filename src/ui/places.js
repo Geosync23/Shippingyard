@@ -1,9 +1,10 @@
 // PLACES: good spots to stand. Positions come from the shared layout. A place may be a view, a thing, or the inside of a cabin.
-import * as L from '../shared/layout.js';
+import { Vector3 } from 'three'; import { bridge as eye } from '../shared/hull.js'; import * as L from '../shared/layout.js';
 const mid = o => [(o.x0 + o.x1) / 2, 0, (o.z0 + o.z1) / 2], reef = L.BLOCKS.find(b => b.use == 'reefer');
 const busy = ui => { const a = (ui.sim.cranes || []).filter(c => c && c.kind == 'sts'); return a.find(c => c.state && !/idle|park|wait/.test(c.state)) || a[0]; };
-export const cabin = (ui, c) => ({ name: `Crane ${c.id}, cabin`, sel: { kind: 'crane', id: c.id }, fov: 66, at: () => { const v = ui.E.view.cranes?.cabin?.(c.id); if (v) return { yaw: -Math.PI / 2, pitch: -1.05, ...v }; const a = ui.sim.alpha, x = (c.px ?? c.x) + (c.x - (c.px ?? c.x)) * a; return { x: x + 1.6, y: 33, z: (c.z || 0) + (c.trolley || 0) - 5.5, yaw: -Math.PI / 2, pitch: -1.05 }; } });
-export const bridge = (ui, s) => ({ name: `${s.name || 'Ship'}, bridge`, sel: { kind: 'ship', id: s.slot }, fov: 58, at: () => { const q = ui.sim.ships[s.slot]; if (q != s) return null; const v = ui.E.view.ships?.bridge?.(s.slot); if (v) return { yaw: s.ry, pitch: -.16, ...v }; const H = s.plan.house, x = H.x + H.len / 2 - 1.2, y = s.plan.freeboard + 2.1 + 17.6, c = Math.cos(s.ry), n = Math.sin(s.ry); return { x: s.x + x * c, y: s.y + y, z: s.z - x * n, yaw: s.ry, pitch: -.16 }; } });
+const V = { pos: new Vector3(), target: new Vector3() };
+export const cabin = (ui, c) => ({ name: `Crane ${c.id}, cabin`, sel: { kind: 'crane', id: c.id }, fov: 66, at: () => { const v = ui.E.view.cranes?.cabinView?.(c.id, V); if (!v) return null; const p = v.pos, dx = v.target.x - p.x, dy = v.target.y - p.y, dz = v.target.z - p.z; return { x: p.x, y: p.y, z: p.z, yaw: Math.atan2(-dz, dx), pitch: Math.max(-1.25, Math.atan2(dy, Math.hypot(dx, dz))) }; } });
+export const bridge = (ui, s) => ({ name: `${s.name || 'Ship'}, bridge`, sel: { kind: 'ship', id: s.slot }, fov: 58, at: () => { const q = ui.sim.ships[s.slot]; if (q != s) return null; const b = eye(s.kind), x = b.x + 1.1, y = b.y + 1.68, c = Math.cos(s.ry), n = Math.sin(s.ry); return { x: s.x + x * c, y: s.y + y + x * (s.pitch || 0), z: s.z - x * n, yaw: s.ry, pitch: -.16 }; } });
 export const PLACES = [
   { id: 'port', flag: 'A', name: 'The whole port', look: { at: [-30, 0, -40], d: 620, yaw: 118, pitch: 32 } },
   { id: 'quay', flag: 'Q', name: 'Quay', look: { at: [-150, 8, -16], d: 170, yaw: 152, pitch: 17 } },
