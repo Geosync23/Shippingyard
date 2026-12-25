@@ -47,7 +47,7 @@ export class Needs {
     for (const id in this.town.home) { const H = this.town.home[id]; if (!H.people.length) continue; H.dirt = { dishes: Math.floor(4 * hash01(S, H.plan.i, 61)), laundry: .7 * hash01(S, H.plan.i, 62), dust: .6 * hash01(S, H.plan.i, 63), bin: Math.floor(6 * hash01(S, H.plan.i, 64)) }; H.dt = core.clock; H.tastes = this.tastes(H); H.wish = null; this.furnish(H); }
     this.town.trade?.holder?.(cb => { for (const id in this.town.home) this.each(this.town.home[id], cb); }); }
   // everything a home holds, for the count of all goods
-  each(H, cb) { for (const s in H.store) for (const q of H.store[s]) cb(q.lot, q.n); for (const q of H.placed) cb(q.lot, q.n ?? 1); for (const p of H.post) for (const q of p.lots || []) cb(q.lot, q.n); for (const p of H.coming || []) for (const q of p.lots || []) cb(q.lot, q.n); for (const r of H.people) { for (const q of r.bag || []) cb(q.lot, q.n); for (const q of r.unpacking || []) cb(q.lot, q.n); for (const p of r.parcels || []) for (const q of p.lots || []) cb(q.lot, q.n); } }
+  each(H, cb) { for (const s in H.store) for (const q of H.store[s]) cb(q.lot, q.n); for (const q of H.placed) cb(q.lot, q.n ?? 1); for (const p of H.post) for (const q of p.lots || []) cb(q.lot, q.n); for (const p of H.coming || []) for (const q of p.lots || []) cb(q.lot, q.n); for (const r of H.people) { for (const q of r.bag || []) cb(q.lot, q.n); for (const q of r.unpacking || []) cb(q.lot, q.n); for (const q of r.carry || []) cb(q.lot, q.n); for (const p of r.parcels || []) for (const q of p.lots || []) cb(q.lot, q.n); } }
   // ---- needs
   settle(r) { const c = this.core.clock, d = c - r.vt, F = r.asleep ? ASLEEP : FALL, v = r.v; if (d <= 0) return v; r.vt = c; for (const k in FALL) v[k] = Math.max(0, v[k] - F[k] * d * (k == 'company' ? .5 + r.warm : k == 'rest' && r.old ? 1.15 : 1)); if (r.asleep) v.rest = Math.min(1, v.rest + d / r.sleepFor * .95); return v; }
   now(r) { const v = this.settle(r), o = {}; for (const k in FALL) o[k] = clamp(v[k]); o.order = this.order(r.H); return o; }
@@ -62,6 +62,8 @@ export class Needs {
   used(lot, n, how) { this.town.trade?.used?.(lot, n, how); }
   // puts goods where they belong; returns 'store' or 'placed'
   add(H, lot, n) { const L = this.lot(lot), u = this.use(L.item); if (u) { const S = H.store[u[0]] ||= [], q = S.find(e => e.lot === lot); if (q) q.n += n; else S.push({ lot, n, item: L.item, left: u[1], clock: this.core.clock, opened: 0 }); return 'store'; } for (let i = 0; i < n; i++) H.placed.push({ lot, n: 1, item: L.item, v: L.v, thing: null, spot: null, clock: this.core.clock }); H.fresh = this.core.clock; return 'placed'; }
+  // gives a whole lot away again: -> how many there were
+  takeOut(H, lot) { lot = this.lot(lot); let n = 0; for (const p in H.store) { const S = H.store[p]; for (let i = S.length - 1; i >= 0; i--) if (this.lot(S[i].lot) === lot) { n += S[i].n; S.splice(i, 1); } } for (let i = H.placed.length - 1; i >= 0; i--) if (this.lot(H.placed[i].lot) === lot) { n += H.placed[i].n ?? 1; H.placed.splice(i, 1); } return n; }
   stacks(H, id) { const u = this.use(id); return u ? (H.store[u[0]] || []).filter(q => q.item == id) : []; }
   have(H, id) { const u = this.use(id); if (!u) return 0; let s = 0; for (const q of H.store[u[0]] || []) if (q.item == id) s += (q.n - 1) * u[1] + q.left; return s; }
   // takes portions out; -> how many there really were
