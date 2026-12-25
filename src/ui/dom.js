@@ -18,7 +18,7 @@ export const inMin = m => m < 1 ? 'now' : m < 90 ? `in ${Math.round(m)} min` : `
 export const num = v => Math.round(v || 0).toLocaleString('en-GB'); export const cap = s => { s = String(s ?? ''); return s.charAt(0).toUpperCase() + s.slice(1); };
 export const plural = (n, a, b = a + 's') => `${num(n)} ${n == 1 ? a : b}`;
 // stencilled lettering: letters with closed shapes get the bridge that keeps a real stencil in one piece
-const CUT = new Set('ABDOPQRCGS0689234&'); export const stencil = s => `<span class="st" aria-label="${esc(s)}">${[...String(s)].map(c => CUT.has(c) ? `<i aria-hidden="true">${esc(c)}</i>` : `<u aria-hidden="true">${c == ' ' ? '&nbsp;' : esc(c)}</u>`).join('')}</span>`;
+const CUT = new Set('ABDOPQRCGS0689234&'), LOW = new Set('abdegopq'); export const stencil = (s, low) => `<span class="st" aria-label="${esc(s)}">${[...String(s)].map(c => CUT.has(c) || low && LOW.has(c) ? `<i aria-hidden="true">${esc(c)}</i>` : `<u aria-hidden="true">${c == ' ' ? '&nbsp;' : esc(c)}</u>`).join('')}</span>`;
 export const lum = h => { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
 export const inkOn = h => lum(h) > .3 ? '#14212c' : '#ffffff';
 export const kv = rows => { const r = rows.filter(x => x && x[1] != null && x[1] !== '' && x[1] !== false); return r.length ? `<dl class="kv">${r.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${b}</dd>`).join('')}</dl>` : ''; };

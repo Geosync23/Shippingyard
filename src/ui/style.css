@@ -45,3 +45,4 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cu
 .mut{color:var(--mut)}.none{padding:14px;background:var(--well);border-radius:5px;color:var(--mut);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .gap{height:16px}.wag{display:flex;gap:3px;overflow-x:auto;touch-action:pan-x}.wag button{flex:1 0 44px;height:44px;border-bottom:5px solid var(--ink);padding:0}.wag i{display:block;height:26px;line-height:28px;margin:13px 2px 0;font-style:normal;font-size:13px;font-weight:800;overflow:hidden}
+@media(max-width:460px){#dock button{width:63px}}
