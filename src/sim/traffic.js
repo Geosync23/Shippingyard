@@ -121,7 +121,7 @@ export class Traffic {
     // --- acceleration: free road, limits ahead, a point to stop at, the one in front
     const o = v.v, over = o - vmax; a = Math.min(a, over > 0 ? -Math.min(b, over * 1.5) : K.acc * (1 - Math.pow(o / Math.max(.5, vmax), 4)));
     if (stop < 1e8) { if (stop < .05) a = Math.min(a, o > .8 ? -K.dec : -9); else { const n = this._need(v, stop, 0, b); a = Math.min(a, n, stop < 1 && n > 0 ? Math.max(0, .3 + stop * .4 - o) * 2 : 9); } }
-    if (gap < 1e8) { const want = (stop < 4 ? 1.1 : GAP) + Math.max(0, o * HEAD + o * (o - lead) / (2 * Math.sqrt(K.acc * b))), g = Math.max(.1, gap); const ai = K.acc * (1 - Math.pow(want / g, 2)); if (ai < a) { a = ai; if (o < .1 && (stop > gap || why == '' || gap < GAP)) why = 'lead'; } if (gap < .9) a = Math.min(a, -K.dec); }
+    if (gap < 1e8) { const want = (stop < 4 ? 1.1 : GAP) + Math.max(0, o * HEAD + o * (o - lead) / (2 * Math.sqrt(K.acc * b))), g = Math.max(.1, gap); const ai = K.acc * (1 - Math.pow(want / g, 2)); if (ai < a) { a = ai; if (o < .1 && (stop > gap || why == '' || gap < GAP)) why = 'lead'; } if (gap < .9) a = Math.min(a, -K.dec); if (o < .1 && gap < GAP + .6 && (why == 'walk' || why == 'obstacle')) why = 'lead'; }
     v.ta = a; v.calm = o > 1 && stop > 9 && gap > 9 && !v.hold; /* nothing near: every second look is enough */ this._roll(v, dt, a, stop, gap, R); if (!v.lane) return;
     v.brake = v.a < -.35 || v.v < .05 ? 1 : v.a > -.15 ? 0 : v.brake; v.blink = blink || (L0.junction && Math.abs(L0.turn) > .4 ? (L0.turn > 0 ? 1 : -1) : 0);
     v.why = why; v.by = why == 'lead' ? by : why == 'full' || why == 'junction' ? v.w?.by || null : null;

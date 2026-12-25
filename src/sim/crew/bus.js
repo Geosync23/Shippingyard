@@ -3,7 +3,8 @@ import { slow } from './slow.js'; import { AISLES, YARD_ROADS, CARPARK } from '.
 const hyp = Math.hypot, E = Math.PI / 2;
 export const STOPS = [{ id: 'halt', kind: 'halt', x: HALT.x, z: HALT.z, wx: 325.2, wz: -38.6, name: 'the operations building', ring: -1 }];
 // (between x 75 and 252 the mobile crane has closed the lanes that a bus needs: from there people walk or use the yard road)
-[...QUAY_CROSS].filter(x => x < 71 || x > 250).sort((a, b) => b - a).forEach((x, i) => STOPS.push({ id: 'q' + i, kind: 'quay', x: x + 4, z: -31, wx: x + 7, wz: -32.9, name: 'the quay', ring: i }));
+// a stop needs 32 m of open lane 3 before it (the long bus has to come in with its tail as well) and no junction in between; the crossing at x 290 is a short walk from the halt
+[...QUAY_CROSS].filter(x => x < 71 && x != -165).map(x => x == 30 ? 12 : x).sort((a, b) => b - a).forEach((x, i) => STOPS.push({ id: 'q' + i, kind: 'quay', x: x + 4, z: -31, wx: x + 7, wz: -32.9, name: 'the quay', ring: i }));
 // in the yard the buses stop in one row only, near the north-south roads: everybody can use every bus, and nobody waits for a certain one
 for (const r of [1]) for (let c = 0; c < 3; c++) STOPS.push({ id: `y${r}${c}`, kind: 'row', row: r, col: c, x: AISLES[c] + 42, z: YARD_ROADS[r] + 4.6, wx: AISLES[c] + 39, wz: YARD_WALKS[r], name: r < 4 ? 'yard row ' + (r + 1) : 'the rail yard', ring: 100 + c });
 // lanes of the quay run between the junctions: a place on them near x
