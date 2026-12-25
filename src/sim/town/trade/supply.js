@@ -1,0 +1,16 @@
+// WHERE THE GOODS COME FROM. Orders of the shops -> pallets at Magpie Parcels (from its racks and the containers opened there) -> lorry -> dock. Fresh things come by land, from farms and the fish market.
+import { CLOCK } from '../../core.js';
+const FARMS = { fruit: 'Hollow Farm', veg: 'Hollow Farm', dairy: 'Brook Dairy', deli: 'Brook Dairy', cheese: 'Brook Dairy', fish: 'the fish quay', flowers: 'Glasshouse Lane' };
+export function supply(T) { const { core, sim } = T, S = { trips: [] };
+  // an order was written: the goods are ready when the lorry leaves
+  S.placed = (biz, due) => { const at = Math.floor(core.clock / 1440) * 1440 + due; if (!S.trips.some(t => t.biz == biz && t.at == at)) { const t = { biz, at, state: 'picking', pallets: null }; S.trips.push(t); core.run(S.trip(t), 'lorry to ' + biz.name); } };
+  S.unloaded = biz => { for (const t of S.trips) if (t.biz == biz && t.state == 'at the dock') t.state = 'empty'; };
+  // cartons of an order come from pallets in the hub's racks when it has the thing; the rest out of containers opened there today
+  S.pick = o => { const L = [], it = sim.goods.item(o.item); let need = o.n; const K = sim.hub?.racks; if (o.local) return [{ lot: T.lots.make(o.item, o.v, { kind: 'farm', name: FARMS[it.dept] || 'the market hall', clock: core.clock }, need), n: need, k: o.k, per: o.per, order: o.id }];
+    if (K) for (const row of K) for (const col of row) for (const g of col) if (need > 0 && g?.alive && g.role == 'rack' && !g.who && g.item?.id == o.item && g.units >= o.per) { const n = Math.min(need, Math.floor(g.units / o.per) * o.per); g.units -= n; g.n = Math.ceil(g.units / (g.per || 1)); g.ver++; need -= n; L.push({ lot: T.lots.make(o.item, o.v, { kind: 'hub', unit: g.unit || null, hist: g.from, pallet: g.id, clock: core.clock }, n), n, k: n / o.per, per: o.per, order: o.id }); }
+    if (need > 0) L.push({ lot: T.lots.make(o.item, o.v, { kind: 'hub', unit: S.boxFor(o.item), clock: core.clock }, need), n: need, k: Math.ceil(need / o.per), per: o.per, order: o.id }); return L; };
+  // a container that carried such goods
+  S.boxFor = item => { const u = sim.boxes?.U?.find?.(q => q?.cargo?.lines?.some(l => l.id == item)); return u?.no?.[0] || null; };
+  S.load = biz => { const P = [], O = biz.orders.filter(o => o.state == 'sent').sort((a, b) => (a.local ? 1 : 0) - (b.local ? 1 : 0) || (a.item < b.item ? -1 : 1)); let p = null, vol = 0, loc = null; for (const o of O) { const it = sim.goods.item(o.item), v = it.pack.m3 * o.k; if (!p || vol + v > 1.5 || loc != o.local) { P.push(p = { load: [], text: o.local ? `Fresh from ${FARMS[it.dept] || 'the market hall'}` : 'Magpie Parcels' }); vol = 0; loc = o.local; } p.load.push(...S.pick(o)); vol += v; o.state = 'on the way'; } return P; };
+  S.trip = function* (t) { const { biz } = t; yield Math.max(1, (t.at - 14 - core.clock) / CLOCK); const P = S.load(biz); if (P.length) { t.pallets = P; t.state = 'on the road'; const hold = cb => { if (t.pallets) for (const p of t.pallets) for (const q of p.load) cb(q.lot, q.n); }; T.lots.holder(hold); yield 14 / CLOCK; t.pallets = null; t.state = 'at the dock'; biz.arrive(P, 'Lorry from the parcel hub'); T.lots.holders.splice(T.lots.holders.indexOf(hold), 1); while (t.state == 'at the dock') yield 2; } t.state = 'gone'; S.trips.splice(S.trips.indexOf(t), 1); };
+  return S; }

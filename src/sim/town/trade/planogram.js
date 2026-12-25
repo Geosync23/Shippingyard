@@ -1,0 +1,18 @@
+// WHAT STANDS WHERE: gives every slot of a shop a kind of goods and says how many fit. Same plan and same list of goods, same result.
+import { hash } from '../../rng.js'; import { capOf } from '../../../goods/rack.js';
+export const deptOf = it => it.dept || it.cat;
+// a department without goods of its own borrows from these
+const ELSE = { homeware: ['cleaning', 'paper'], tasting: ['cheese'], cafe: ['pastry'] };
+const DRY = new Set(['breakfast', 'coffee', 'spread', 'baking', 'pasta', 'tins', 'sauce', 'snacks', 'sweets', 'drinks', 'wine', 'pets', 'cleaning', 'paper', 'bath', 'homeware']);
+export function planogram(plan, items, seed = 7) {
+  const depts = {}; for (const it of items) (depts[deptOf(it)] ||= []).push(it); const by = {}; for (const s of plan.shelves) (by[s.dept] ||= []).push(s); const dry = items.filter(i => !i.cold && DRY.has(deptOf(i)) && i.size[1] < 40), memo = new Map();
+  const cap = (it, s) => { const k = `${it.n}|${s.w}|${s.d}|${s.h}`; let c = memo.get(k); if (c == null) memo.set(k, c = capOf(it, s) || 0); return c; };
+  for (const dept in by) { let L = depts[dept]; if (!L?.length) for (const e of ELSE[dept] || []) if (depts[e]?.length) { L = depts[e]; break; } if (dept == 'offer' || dept == 'season') L = dry.filter(i => hash(seed, i.n, dept.length) % 4 == 0); if (!L?.length) continue;
+    const slots = []; for (const sh of by[dept]) { const q = sh.slots.map(s => ({ sh, s })); q.sort((a, b) => a.s.x - b.s.x || b.s.y - a.s.y); slots.push(...q); }
+    const sku = []; for (const it of [...L].sort((a, b) => (a.cat > b.cat ? 1 : a.cat < b.cat ? -1 : a.n - b.n))) for (let v = 0; v < it.v.length; v++) sku.push({ it, v });
+    const give = (f, q) => { const c = cap(q.it, f.s); if (!c) return false; f.s.item = q.it.id; f.s.v = q.v; f.s.cap = c; return true; };
+    // things too tall for the upper boards take the roomy places first
+    const tall = sku.filter(q => !slots.some(f => f.s.l > 0 && cap(q.it, f.s))), rest = sku.filter(q => !tall.includes(q)), low = slots.filter(f => tall.some(q => cap(q.it, f.s))), n = !tall.length ? 0 : Math.min(low.length, Math.max(tall.length, rest.length ? Math.round(slots.length * tall.length / sku.length) : low.length));
+    const lay = (F, L) => F.forEach((f, i) => { const st = F.length >= L.length ? Math.floor(i * L.length / F.length) : i; for (let t = 0; t < L.length; t++) if (give(f, L[(st + t) % L.length])) break; });
+    lay(low.slice(0, n), tall); if (rest.length) lay(slots.filter(f => !f.s.item), rest); for (const f of slots) if (!f.s.item) for (const q of sku) if (give(f, q)) break; }
+  return plan; }

@@ -21,10 +21,10 @@ export class Plan {
   // where somebody stands in front of a shelf
   front(s, off = .5, lx = 0) { return { ...out(s, lx, s.d / 2 + off), ry: turn(s.ry + PI) }; }
 }
-// one double gondola along z: bays on both sides, an end display at each end
+// one double gondola along z: bays on both sides, an end display at each end. west, east: departments bay by bay from the north, the last one for all that follow
 export function gondola(P, x, z1, bays, west, east, north, south, no) {
   const bw = 1.2, d = .52, L = [.12, .5, .86, 1.2, 1.54], o = { gaps: [.35, .33, .31, .31, .3], parts: 2, depths: [.5, .46, .42, .38, .34] }, z0 = z1 - bw * bays;
-  for (let i = 0; i < bays; i++) { const z = r3(z0 + bw * (i + .5)); P.shelf('gondola', west, x - .27, z, W, bw, d, 1.86, L, { id: `g${no}w${i}`, aisle: no, ...o }); P.shelf('gondola', east, x + .27, z, E, bw, d, 1.86, L, { id: `g${no}e${i}`, aisle: no + 1, ...o }); }
+  for (let i = 0; i < bays; i++) { const z = r3(z0 + bw * (i + .5)); P.shelf('gondola', west[Math.min(i, west.length - 1)], x - .27, z, W, bw, d, 1.86, L, { id: `g${no}w${i}`, aisle: no, ...o }); P.shelf('gondola', east[Math.min(i, east.length - 1)], x + .27, z, E, bw, d, 1.86, L, { id: `g${no}e${i}`, aisle: no + 1, ...o }); }
   const e = { gaps: [.42, .42, .5], parts: 1, depths: [.44, .4, .36] }; P.shelf('end', north, x, r3(z0 - .25), N, 1, .46, 1.6, [.12, .56, 1], { id: `e${no}n`, ...e }); P.shelf('end', south, x, r3(z1 + .25), S, 1, .46, 1.6, [.12, .56, 1], { id: `e${no}s`, ...e });
 }
 // upright fridge
