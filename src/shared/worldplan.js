@@ -1,6 +1,6 @@
 // THE LAND ROUND THE PORT. Plain data and functions, no three.js: coast, heights, sea bed, places. The simulation, the water and the picture all read it.
 // Same axes as layout.js. height(x, z) is the walkable ground (0 in the port, on its roads and on quays), depth(x, z) metres of water at normal tide (0 on land).
-import { WATER, ROADS, JUNCTIONS, CRUISE, BASIN2, SEA } from './layout.js'; import { hash01 } from '../sim/rng.js';
+import { WATER, ROADS, JUNCTIONS, WHOLE, CRUISE, BASIN2, SEA } from './layout.js'; import { hash01 } from '../sim/rng.js';
 const hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v; export const sm = (a, b, v) => { v = cl((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 // ---- who draws which ground. Everything else is the world's
 export const SITES = { port: { x0: -450, x1: 398, z0: -300, z1: 0 }, hub: { x0: 424, x1: 706, z0: -350, z1: -106 } };
@@ -36,7 +36,8 @@ for (let i = 0; i < 6; i++) { const f = RISE[i]; RISE[i] = d => { const s = sm(5
 const mixK = (F, d) => { let a = 0, w = 0; for (let i = 0; i < 6; i++) { if (D[i] > 400) continue; const q = 1 / (D[i] * D[i] * D[i] + .05); a += F[i](D[i]) * q; w += q; } return w ? a / w : F[0](d); };
 export function depth(x, z) { if (isLand(x, z)) return 0; const d = dists(x, z); let v = mixK(DEEP, d); v = Math.max(v, 11 * (1 - sm(150, 260, hyp(x - SEA.basin.x, z - SEA.basin.z)))); return d > 400 ? Math.min(26, 13 + (d - 400) * .02) : v; }
 // ---- roads outside the fence as polylines [x, z] (the network of layout.js, public part)
-export const PUBLIC = ROADS.filter(r => r.kind == 'public').map(r => ({ id: r.id, pts: [[JUNCTIONS[r.a].x, JUNCTIONS[r.a].z], ...(r.via || []), [JUNCTIONS[r.b].x, JUNCTIONS[r.b].z]], w: 4.7 }));
+const parts = new Set(Object.values(WHOLE).flatMap(w => w.slice(1).map((b, i) => w[i] + '>' + b))), whole = Object.entries(WHOLE).map(([id, w]) => ({ id, a: w[0], b: w[w.length - 1], via: w.slice(1).flatMap((b, i) => ROADS.find(r => r.a == w[i] && r.b == b).via || []) }));
+export const PUBLIC = ROADS.filter(r => r.kind == 'public' && !parts.has(r.id)).concat(whole).map(r => ({ id: r.id, pts: [[JUNCTIONS[r.a].x, JUNCTIONS[r.a].z], ...(r.via || []), [JUNCTIONS[r.b].x, JUNCTIONS[r.b].z]], w: 4.7 }));
 // where traffic comes and goes: tunnels, the dark begins at the face so that nobody sees anything appear. ry: direction one looks when leaving the tunnel (heading like a vehicle)
 export const TUNNELS = [{ id: 'TOWN', x: 410, z: -606, ry: -Math.PI / 2, w: 13.5, h: 7, len: 48, name: 'Kiln Hill' }, { id: 'MWAY', x: 968, z: -467, ry: Math.PI + .138, w: 13.5, h: 7, len: 46, name: 'Larkfield' }, { id: 'COAST', x: 968, z: -62, ry: Math.PI, w: 13.5, h: 6.6, len: 46, name: 'St Brae' }, { id: 'RAIL', x: -876, z: -257.5, ry: 0, w: 7.4, h: 7.6, len: 60, name: 'West Down' }];
 // ---- heights: hills times a mask that keeps the flat places flat. flat: [x0, z0, x1, z1, metres until the hills have their full height]
