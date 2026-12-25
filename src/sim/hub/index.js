@@ -1,7 +1,7 @@
 // MAGPIE PARCELS. Puts the hub together: parcels, belts, doors, bags, cages; what the software decides (sort plan, exceptions, figures).
 // Trailers, doors and vans: yard.js. What people do: work.js. Shifts, breaks, bus: staff.js. Notes: docs/parts/hubsim.md.
 import { HUB } from '../../shared/layout.js'; import { F, MEZZ, LINES, LOOP, SMALL, DOORS_S, DOORS_N, ROOMS, THINGS, RACKS, MEZZANINE, CAGE, STAFFDOOR, SHOPDOOR, AISLES } from '../../shared/hubplan.js';
-import { ADDRESS, REGIONS, ROUTES, STOPS } from '../../shared/addressbook.js'; import { LOOK } from '../../goods/packaging.js'; import { Parcels, Heap, shape, address } from './parcels.js'; import { Belts } from './belts.js'; import { Yard } from './yard.js'; import { Work } from './work.js'; import { Staff } from './staff.js';
+import { Stock } from './stock.js'; import { ADDRESS, REGIONS, ROUTES, STOPS } from '../../shared/addressbook.js'; import { LOOK } from '../../goods/packaging.js'; import { Parcels, Heap, shape, address } from './parcels.js'; import { Belts } from './belts.js'; import { Yard } from './yard.js'; import { Work } from './work.js'; import { Staff } from './staff.js';
 const two = n => String(n).padStart(2, '0'), W = {};
 export function hub(sim) { return new Hub(sim); }
 const USUAL = [430, 490, 545, 610, 600, 650, 410, 390, 450, 700, 640, 640, 830, 810, 700, 780, 840, 800, 730, 800, 850, 840, 880, 680]; // sorted an hour, from whole days in the test
@@ -11,7 +11,7 @@ class Hub {
     this.doors = [...this.doorsS, ...this.doorsN]; for (const d of this.doorsS) if (d.BO) d.BO.end = 6.7;
     // small sort: 34 routes, 10 long roads, 8 spare
     this.bags = SMALL.bags.map((b, i) => ({ ...b, dest: i < ROUTES ? 'van:' + i : i < ROUTES + 10 ? 'line:' + (i - ROUTES) : null, name: i < ROUTES ? 'Route ' + two(i + 1) : i < ROUTES + 10 ? REGIONS[i - ROUTES].name : 'Spare', n: 0, vol: 0, fill: 0, in: [], state: i < ROUTES + 10 ? 'open' : 'none' })); this.bagOf = {}; for (const b of this.bags) if (b.dest) this.bagOf[b.dest] = b;
-    this.racks = RACKS.rows.map(() => Array.from({ length: RACKS.bays * 2 }, () => Array(RACKS.levels).fill(null))); this.unread = []; this.irr = []; this.jams = []; this.leaks = []; this.shelf = []; this.custom = []; this.ex = []; this.orders = []; this.groups = {}; for (const l of this.belts.L) (this.groups[l.d.group] ||= { on: 0, L: [] }).L.push(l);
+    this.stock = new Stock(this); this.racks = RACKS.rows.map(() => Array.from({ length: RACKS.bays * 2 }, () => Array(RACKS.levels).fill(null))); this.unread = []; this.irr = []; this.jams = []; this.leaks = []; this.shelf = []; this.custom = []; this.ex = []; this.orders = []; this.groups = {}; for (const l of this.belts.L) (this.groups[l.d.group] ||= { on: 0, L: [] }).L.push(l);
     this.kpi = { in: 0, scans: 0, noread: 0, missort: 0, damaged: 0, delivered: 0, failed: 0, orders: 0, vansOut: 0, vansOnTime: 0, trailersOut: 0, trailersOnTime: 0 }; this.hours = []; this.hour = null; this.sortCount = {};
     this.grids(); this.yard = new Yard(this); this.work = new Work(this); this.staff = new Staff(this); core.add(dt => this.step(dt)); }
   start() { this.yard.start(); this.work.start(); this.staff.start(); this.fillBelts(); this.core.run(this.slow(), 'hub slow'); }

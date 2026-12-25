@@ -27,9 +27,11 @@ export function fill(rng, type = 'dry', o = {}) {
   let port = null, brand = null;
   const add = (it, share, v = rng.int(it.v.length)) => { const k = Math.max(1, Math.round(Math.min(m3 * share / it.pack.m3, maxKg * share / it.pack.kg) * (.88 + rng.next() * .12))); c.lines.push({ id: it.id, v, cartons: k, units: k * it.pack.units }); c.cartons += k; c.units += k * it.pack.units; c.kg += k * it.pack.kg; c.value += k * it.pack.units * it.price * .42; if (DANGER[it.id]) c.danger = DANGER[it.id]; };
   const bulk = k => { const q = rng.pick(out ? HERE[k].out : HERE[k].in); const [text, shape, col, hs, t, per, who, x, dg] = q, w = t * (.85 + rng.next() * .15); Object.assign(c, { kind: 'bulk', text, bulk: { shape, c: col }, hs, kg: w * 1000, value: w * per, shipper: who, consignee: rng.pick(WANTS.find(w => w[0].test(text))[1]), danger: dg || null, temp: type == 'reefer' ? x : null }); port = SEAT[who] == 'lin' ? null : SEAT[who]; };
+  if (o.want?.length) { for (const w of o.want) { const it = BY_ID[w.id], k = it.v.length, n = Math.max(1, Math.ceil(w.cartons / k)); for (let v = 0; v < k; v++) { c.lines.push({ id: it.id, v, cartons: n, units: n * it.pack.units }); c.cartons += n; c.units += n * it.pack.units; c.kg += n * it.pack.kg; c.value += n * it.pack.units * it.price * .42; if (DANGER[it.id]) c.danger = DANGER[it.id]; } } c.town = true; } /* ordered by the parcel hub for the shops of the town */
   const r = rng.next(); let odd = null;
   if (o.item) { const it = BY_ID[o.item]; add(it, it.odd ? .01 : .9, o.v ?? 0); if (it.odd) odd = it; brand = it.brand; }
   else if (type == 'tank' || type == 'flat') bulk(type);
+  else if (c.town) brand = null;
   else if (type == 'reefer') { if (r < .45 && !o.hub) bulk('reefer'); else { const a = pick(rng, COLD); add(a, r < .8 ? .95 : .6); if (r >= .8) { const b = pick(rng, COLD); if (b != a) add(b, .35); } c.temp = /ice|prawn/.test(a.id) ? -20 : a.cat == 'grocery' && /banana|pine/.test(a.id) ? 13 : 4; brand = a.brand; } }
   else if (type == 'opentop' && r < .8 && !o.hub) bulk('opentop');
   else if (!o.hub && r < (type == 'pair' ? .5 : .16)) bulk('dry');
