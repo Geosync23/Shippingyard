@@ -28,10 +28,9 @@ All plain data, runs in node. Sizes in cm (width, height, depth), weight in kg, 
 ## hubview (`src/view/hub/*`): `E.view.hub`
 Draws the parcel hub from `src/shared/hubplan.js` and `sim.hub`. Sets `E.has.hub`. Ground of the site: x 424..706, z -350..-106 (y 0).
 - `cut` 0..1 roof off (also written to `U.uCut.value.x`): follows the camera by itself; `force = 0 | 1 | null` overrides it for games, film and ui.
-- `pick(ray)`: `{kind: 'parcel', id}` (index in `sim.hub.parcels`), `{kind: 'hubmachine', id}` (`'loop'`, `'belt:<id>'`, `'chute:<k>'`, `'door:<no>'`, `'tunnel:<k>'`, `'room:<id>'` ..), `{kind: 'building', id: 'hub'}` with the roof on. `pos(sel)` for all of them.
+- `pick(ray)`: `{kind: 'parcel', id}` (index in `sim.hub.parcels`), `{kind: 'machine', id, title, text}` (`'sorter'`, `'belt:<id>'`, `'chute:<k>'`, `'door:S12'`, `'tunnel:<k>'`, `'room:<id>'` ..), `{kind: 'building', id: 'hub'}` with the roof on. `pos(sel)` for all of them; `opened(sel, on)` takes the roof off.
 - `facts(sel) -> {title, sub, rows: [[label, value]]}` for cards.
-- `screens`: `[{id, mesh, w, h, set(texture)}]` for ui: wall of the control room and boards in the hall.
-- `places`: `[{name, at, d, yaw, pitch}]` good viewpoints.
+- Screens in control room and hall come from `E.ui.screen`. `places` as agreed with ui.
 
 ## ui (interface, cards, control room, film, sound)
 **What I offer**
@@ -57,3 +56,15 @@ What the picture reads from `sim.cranes[]` (anything missing is guessed kindly; 
 - A hanging box: `boxes.lift(u, {k:'crane', c})`, then each tick `boxes.move(u, x, hoist - boxH(u.type), trolley + sway, 0, tilt)`, tilt about `sway * .02` (turning about the box's long axis). The spreader is drawn from the box, so it always fits.
 Boxes: `sim.boxes` as it is. Extra fields the picture knows on a unit: `doors` 0 shut .. 1 open (customs, hub; the door end is local -x), `plugged` (reefer: fan and lamp run; default: runs unless cargo is empty), `temp`, `load` 'machine'|'boat'|'coil' on a flat rack.
 View: `E.view.boxes.pick/pos`, `E.view.cranes.pick/pos` give `{kind:'box', id: i}` and `{kind:'crane', id}`. `cabinView(id)` from `src/view/cranes.js` -> `{pos, target}` of the operator's eyes (three.js vectors). `boxInside(i)` of `src/view/boxes.js`: matrix of the inside floor of an open box, for goods.
+
+## vehicles (`src/view/vehicles*.js`, `src/view/trains*.js`, numbers in `src/shared/vehicles.js`)
+Draws every entry of `sim.traffic.list`, its `trailer`, loose trailers in `sim.traffic.loose` and trains. Containers and parcels are drawn by others at the agreed places. Sizes, inside measures, shelves, wagons, liveries: `src/shared/vehicles.js`. Containers on a chassis: `DECK` of `cranegeo.js` (underside 1.2, **centre `DECK.back` = 5.5 m behind the coupling**). All trailers end 11.9 m behind the coupling (`KINDS.tl`).
+**What I read from a vehicle** (only `kind, x, z, ry, px, pz, pry, v, steer, brake, blink` are needed; all the rest is optional, 0..1 unless said otherwise; change it gradually, the picture shows it as it is):
+- `model`: a name of `MODELS` when it differs from `kind` (`kind: 'service', model: 'fire'`). `livery`: index in `LIVERIES` (else by id). `no`: fleet number 0..9999 on doors and roof. `shape`: car or cab shape (else by id). `y`: height of the floor it stands on (forklift in the hub: 1.2).
+- `driver`: person index or true = somebody in the seat; -1 or false = empty seat, lights off; undefined counts as driven.
+- `open` rear doors (van, lorry), `side` sliding door of a van, `tail` tail lift 0 up .. 1 on the ground, `hazard`, `beacon` (undefined = on for yard machines while driven), `siren` (blue lights), `fifth` lifting fifth wheel of tractor and jockey.
+- `h`: metres. Reach stacker and empty handler: height of the underside of the spreader above the ground (= top of the box it holds; box bottom = h - boxH). Forklift and picker: height of the forks. `out`: metres from v.x, z forward to the centre line of the held box; the box lies ACROSS. Reach: 1.6 to 6, undefined = 2. Empty handler: always 1.4. The held box is at `x + cos(ry) * out, z - sin(ry) * out`, turned `ry + PI / 2`.
+- `pallet`: 0 none, 1..4 = a loaded pallet on the forks (look), `up`: boom of the bucket truck, `sweep`: brushes turn.
+**Trailers** `v.trailer` and `sim.traffic.loose[]`: `{x, z, ry, px, pz, pry, type: 'bomb'|'chassis'|'semi'|'curtain'|'reefer', livery, no, open (rear doors, leaves fold round to the sides), legs (landing legs, 1 = down; undefined = down when loose)}`. Default type: tractor bomb, truck chassis, jockey semi. Unhitching: move the object from `v.trailer` to `loose`, set `v.trailer = null`.
+**Trains** `sim.rail.trains[]`: `{id, name, cars: [{kind: 'loco'|'shunter'|'flat'|'well'|'tail', x, z, ry, px, pz, pry, no}], v, lights}`; x, z is the middle of the car, +x its front, lengths in `CARS`. A container stands with its underside at `RAILTOP + CARS[kind].deck` (flat: `DECK.wagon`), in the middle of the car.
+**What I offer**: `E.view.vehicles.pick/pos` (`{kind: 'vehicle', id}`, `{kind: 'trailer', id}`), `E.view.trains` (`{kind: 'train', id}`); roofs of vans and trailers in the hub's yards vanish with the roof of the hub (`U.uCut.x > .5`). `vehicleModel(kind, look) -> {group, set(state), size, eye: {driver, passenger}}` from `src/view/vehicles.js` for games, film and town.

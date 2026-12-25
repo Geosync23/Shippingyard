@@ -3,11 +3,11 @@
 import { JUNCTIONS, ROADS } from '../shared/layout.js';
 // len: front bumper to rear of the towing vehicle, wb: wheelbase, hitch: distance of the coupling behind the front, tl: trailer from coupling to tail, w: width, acc, dec
 export const KINDS = {
-  tractor: { len: 5.6, w: 2.6, wb: 3, hitch: 4.6, tl: 13.4, acc: 1.3, dec: 2.6, v: 9 }, //   yard tractor, usually with a bomb cart / chassis
-  truck: { len: 6.4, w: 2.55, wb: 3.7, hitch: 5.3, tl: 13.6, acc: 1.1, dec: 2.6, v: 19 }, //  road tractor with container chassis or box trailer
+  tractor: { len: 5.6, w: 2.6, wb: 3, hitch: 4.6, tl: 11.9, acc: 1.3, dec: 2.6, v: 9 }, //   yard tractor, usually with a bomb cart / chassis
+  truck: { len: 6.4, w: 2.55, wb: 3.7, hitch: 5.3, tl: 11.9, acc: 1.1, dec: 2.6, v: 19 }, //  road tractor with container chassis or box trailer
   van: { len: 6.6, w: 2.2, wb: 3.9, acc: 1.9, dec: 3.2, v: 17 }, car: { len: 4.4, w: 1.85, wb: 2.6, acc: 2.4, dec: 3.6, v: 17 }, bus: { len: 11.5, w: 2.5, wb: 6, acc: 1.2, dec: 2.4, v: 14 },
   crew: { len: 5.6, w: 2, wb: 3.3, acc: 1.8, dec: 3.2, v: 11 }, service: { len: 7.5, w: 2.4, wb: 4.2, acc: 1.4, dec: 2.8, v: 12 }, //   crew bus, workshop truck
-  reach: { len: 11.6, w: 4.2, wb: 6, acc: .8, dec: 1.8, v: 6 }, empty: { len: 7.6, w: 4, wb: 4.5, acc: .9, dec: 2, v: 6 }, forklift: { len: 3.6, w: 1.3, wb: 1.7, acc: 1.4, dec: 2.6, v: 3.6 }, jockey: { len: 5.2, w: 2.5, wb: 2.9, hitch: 4.2, tl: 13.6, acc: 1.3, dec: 2.6, v: 8 } };
+  reach: { len: 11.6, w: 4.2, wb: 6, acc: .8, dec: 1.8, v: 6 }, empty: { len: 7.6, w: 4, wb: 4.5, acc: .9, dec: 2, v: 6 }, forklift: { len: 3.6, w: 1.3, wb: 1.7, acc: 1.4, dec: 2.6, v: 3.6 }, jockey: { len: 5.2, w: 2.5, wb: 2.9, hitch: 4.2, tl: 11.9, acc: 1.3, dec: 2.6, v: 8 } };
 const hyp = Math.hypot;
 class Lane { constructor(id, pts, v, o = {}) { this.id = id; this.v = v; Object.assign(this, o); this.p = pts; this.s = [0]; for (let i = 1; i < pts.length; i++) this.s.push(this.s[i - 1] + hyp(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); this.len = this.s[this.s.length - 1]; this.cars = []; this.out = []; }
   at(s, o) { const S = this.s, P = this.p; let i = 1; if (s >= this.len) i = S.length - 1; else while (i < S.length - 1 && S[i] < s) i++; const l = S[i] - S[i - 1] || 1e-6, k = (s - S[i - 1]) / l, a = P[i - 1], b = P[i]; o.x = a[0] + (b[0] - a[0]) * k; o.z = a[1] + (b[1] - a[1]) * k; o.dx = (b[0] - a[0]) / l; o.dz = (b[1] - a[1]) / l; return o; }

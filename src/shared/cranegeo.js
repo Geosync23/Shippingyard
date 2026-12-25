@@ -4,7 +4,7 @@ import { QUAY, YARD, RAIL } from './layout.js';
 // drawn and stacked height of a box. High cubes and reefers are taller; a ship's cell (2.72) takes both
 export const boxH = type => type == 'hc' || type == 'reefer' ? 2.7 : 2.59;
 // height of the bottom of a box above the ground on what carries it, and the box centre behind the trailer's coupling point
-export const DECK = { yard: 1.2, road: 1.2, wagon: 1.15, ground: .02, back: 6.4 };
+export const DECK = { yard: 1.2, road: 1.2, wagon: 1.15, ground: .02, back: 5.5 };
 export const STS = {
   half: 12.5, legX: 9.2, clear: 16.8, apart: 27.5, //   half width over the buffers, leg centre lines, free width between the legs (box and hatch cover pass through), smallest distance between two crane centres
   zSea: QUAY.railSea, zLand: QUAY.railLand, //          wheel lines
