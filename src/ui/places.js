@@ -13,7 +13,7 @@ export const PLACES = [
   { id: 'yard', flag: 'Y', name: 'Container yard', look: { at: [-40, 0, -150], d: 230, yaw: 60, pitch: 36 } },
   { id: 'reefers', flag: 'F', name: 'Reefers', look: { at: [(reef.x0 + reef.x1) / 2, 4, reef.zs - 14], d: 100, yaw: 48, pitch: 28 } },
   { id: 'gate', flag: 'G', name: 'Gate', look: { at: [340, 2, -142], d: 120, yaw: 40, pitch: 30 } },
-  { id: 'rail', flag: 'R', name: 'Rail terminal', look: { at: [-60, 3, -258], d: 170, yaw: 24, pitch: 24 } },
+  { id: 'rail', flag: 'R', name: 'Rail terminal', look: { at: [62, 3, -254], d: 170, yaw: 24, pitch: 24 } },
   { id: 'ops', flag: 'O', name: 'Control building', sel: () => ({ kind: 'building', id: 'ops' }), look: { at: [...mid(L.OPS).slice(0, 1), 10, mid(L.OPS)[2]], d: 90, yaw: 62, pitch: 26 } },
   { id: 'customs', flag: 'X', name: 'Customs', look: { at: mid(L.CUSTOMS), d: 76, yaw: 118, pitch: 38 } },
   { id: 'workshop', flag: 'W', name: 'Workshop', look: { at: mid(L.WORKSHOP), d: 110, yaw: 52, pitch: 30 } },
