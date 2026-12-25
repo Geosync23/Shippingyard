@@ -1,6 +1,11 @@
 # History: what happened, and mistakes worth remembering
 Newest first. Not a commit log: only what somebody should know before touching the same thing.
 
+## 25 December, second round: everything runs together
+- **Traffic stood still for good in whole-day runs.** Causes, one by one: trains stood so that both gantries shared one lane; the terminal sent tractors to the train without asking for room; a bend passed too close to parking bays; two manoeuvring vehicles waited for each other; staff coaches all arrived at once. Lesson: only 24 h runs with all parts show this, each part alone was clean.
+- **A handsome hall can still be empty**: the hub was finished in structure, but wide floors and few parcels made it dull. Judge density at a quiet hour too, not only at the peak.
+- **Speed**: with all parts a tick cost 3 ms on the busy machine; people, traffic and the garbage collector were the largest shares. Standing people and vehicles must cost nothing.
+
 ## 25 December: foundation and start of the parts
 - **Light masts stood in the way** of the eastbound rail road lane and of the hatch covers that cranes swing ashore. Now z = -231.3 and -60. Lesson: a fixed thing must be checked against what moves over it, not only against roads.
 - **The shared page did not build**: the start page imported files that did not exist yet. Lesson: write new files first, import them last.
