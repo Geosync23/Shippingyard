@@ -45,6 +45,8 @@ export const HUB = { x0: 455, x1: 645, z0: -290, z1: -200, floor: 1.2, high: 13,
 export const HARBOUR_ROAD = 410; //           x of the public road, north to the town
 // ---- road network. Junctions are boxes (half sizes hx, hz). Roads run between them; lanes keep right.
 // road: {a, b, lanes: [offsets to the right of the travel direction a->b], back: [offsets for b->a], v: m/s, via: [[x,z]..], kind}
+// corners of a road's via points as arcs (radius up to r)
+export const rounded = (P, r = 16) => { if (P.length < 3) return P; const out = [P[0]]; for (let i = 1; i < P.length - 1; i++) { const [a, b, c] = [P[i - 1], P[i], P[i + 1]], u = [a[0] - b[0], a[1] - b[1]], w = [c[0] - b[0], c[1] - b[1]], lu = Math.hypot(...u), lw = Math.hypot(...w), t = Math.min(r, lu * .49, lw * .49), A = [b[0] + u[0] / lu * t, b[1] + u[1] / lu * t], B = [b[0] + w[0] / lw * t, b[1] + w[1] / lw * t]; for (let k = 0; k <= 8; k++) { const q = k / 8, p = 1 - q; out.push([p * p * A[0] + 2 * p * q * b[0] + q * q * B[0], p * p * A[1] + 2 * p * q * b[1] + q * q * B[1]]); } } out.push(P[P.length - 1]); return out; };
 export const JUNCTIONS = {}; export const ROADS = [];
 const J = (id, x, z, hx = 10, hz = 10) => JUNCTIONS[id] = { id, x, z, hx, hz };
 const R = (a, b, o = {}) => ROADS.push({ id: a + '>' + b, a, b, lanes: [2.6], back: [2.6], v: 8.5, kind: 'port', ...o });
@@ -86,7 +88,7 @@ R('S3', 'S0', { kind: 'hub', back: [], lanes: [0], v: 6, via: [[660, -176], [484
 J('N0', 450, -330, 8, 8); J('N1', 672, -330, 8, 8); J('N2', 672, -308, 8, 7);
 R('H3', 'N0', { kind: 'hub', v: 7 }); R('N0', 'N1', { kind: 'hub', back: [], lanes: [0], v: 7 }); R('N1', 'N2', { kind: 'hub', back: [], lanes: [0], v: 5 }); R('N2', 'N0', { kind: 'hub', back: [], lanes: [0], v: 5, via: [[650, -308], [470, -308], [464, -320]] });
 // ---- light masts: 30 m high, their pools of light are drawn in the shader (kit.js) from the same grid
-export const MASTS = { xs: [-348, -270, -205, -131, -70, -5, 70, 130, 195, 271, 333, 390], zs: [-36.5, -74, -115, -155, -195, -231.3], h: 30 };
+export const MASTS = { xs: [-348, -270, -205, -131, -70, -5, 70, 130, 195, 271, 333, 390], zs: [-60, -74, -115, -155, -195, -231.3], h: 30 };
 // ---- water: ships come in from the south west through the gap in the breakwater, swing in the basin and are pushed alongside
 export const SEA = { fairway: [[-1900, 2300], [-1200, 1650], [-620, 1080], [-330, 760], [-150, 520]], basin: { x: -60, z: 260, r: 190 }, gap: { x: -330, z: 760, w: 210 } };
 export const BASIN2 = { x0: 345, x1: 470, z: -22 }; // tugs, pilot boat, launches. East of it: fishing harbour, marina, cruise quay
