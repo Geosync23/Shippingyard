@@ -3,3 +3,4 @@ import './till.js';
 import './shelf.js';
 import './baker.js';
 import './week.js';
+import './courier.js';

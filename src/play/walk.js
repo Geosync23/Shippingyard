@@ -1,5 +1,5 @@
 // THE FIGURE: the player as one more person of the simulation. Walks on the same grids as everybody (sim.nav), through the same doors and stairs; vehicles brake for it. Camera behind the shoulder or from above.
-import * as THREE from 'three'; import { BLOCKS, HUB, OPS, WORKSHOP, CUSTOMS } from '../shared/layout.js';
+import * as THREE from 'three'; import { BLOCKS, HUB, OPS, WORKSHOP, CUSTOMS } from '../shared/layout.js'; import { BUILDINGS } from '../shared/townplan.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), DEG = Math.PI / 180, turnTo = (a, b, t) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return a + d * t; };
 const TALL = [[OPS, 17], [HUB, HUB.high + 1.2], [WORKSHOP, 11], [CUSTOMS, 8]];
 export class Walker {
@@ -8,7 +8,7 @@ export class Walker {
   get nav() { return this.sim.nav; }
   world() { return { x: this.x, y: this.y, z: this.z }; }
   put(x, z, ry = 0, grid = this.grid) { this.grid = grid; this.x = x; this.z = z; this.ry = ry; this.y = this.nav.grids[grid].y || 0; this.v = 0; this.way = []; this.yaw = Math.atan2(-Math.cos(ry), -Math.sin(ry)); this.cam = null; if (grid != 'out') this.pitch = Math.max(this.pitch, 27 * DEG); this.sim.people.put(this.p, x, z, ry, this.y, grid); this.sync(); return this; }
-  sync() { const A = this.sim.agents, i = this.i, P = this.sim.POSE; A.x[i] = A.px[i] = this.x; A.y[i] = A.py[i] = this.y; A.z[i] = A.pz[i] = this.z; A.ry[i] = A.pry[i] = this.ry; A.speed[i] = this.v; A.pose[i] = this.v > .15 ? P[this.walkPose || 'walk'] : P[this.pose] ?? 0; this.p.grid = this.grid; this.block.x = this.x; this.block.z = this.z; this.block.on = this.grid == 'out'; }
+  sync() { const A = this.sim.agents, i = this.i, P = this.sim.POSE; A.x[i] = A.px[i] = this.x; A.y[i] = A.py[i] = this.y; A.z[i] = A.pz[i] = this.z; A.ry[i] = A.pry[i] = this.ry; A.speed[i] = this.v; A.pose[i] = this.v > .15 ? P[this.walkPose || 'walk'] : P[this.pose] ?? 0; this.p.grid = this.grid; this.block.x = this.x; this.block.z = this.z; this.block.on = this.grid == 'out' || this.grid == 'town'; }
   take(thing) { this.sim.people.take(this.p, thing); }
   free(x, z) { const g = this.nav.grids[this.grid], i = g.idx(x, z); return i >= 0 && g.cost[i] > 0 && (!this.fence || this.fence(x, z)); }
   // every way out of this grid: a door, a flight of stairs
@@ -34,7 +34,7 @@ export class Walker {
   look(dx, dy) { const s = this.K.set, k = s.look; if (this.above) { this.aYaw = (this.aYaw ?? this.yaw) + dx * .005; return; } this.yaw += dx * .0058 * k; this.pitch = cl(this.pitch + dy * .004 * k * (s.invert ? 1 : -1), 3 * DEG, 65 * DEG); this.lookT = 2.2; }
   zoom(f) { if (this.above) this.aDist = cl(this.aDist * f, 12, 70); else this.dist = cl(this.dist * f, 2.6, 24); }
   // is there something solid: a stack, a building, a railing? The camera stays out of it
-  solid(x, y, z) { const g = this.nav.grids[this.grid]; if (y < (g.y || 0) + .15) return true; if (this.grid != 'out') return false; const i = g.idx(x, z); if (i < 0 || g.cost[i]) return false; for (const b of BLOCKS) if (x > b.x0 && x < b.x1 && z < b.zs && z > b.zs - 26) return y < 11; for (const [o, h] of TALL) if (x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1) return y < h; return y < 1.4; }
+  solid(x, y, z) { const g = this.nav.grids[this.grid]; if (y < (g.y || 0) + .15) return true; if (this.grid == 'town') return y < 9 && BUILDINGS.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1); if (this.grid != 'out') return false; const i = g.idx(x, z); if (i < 0 || g.cost[i]) return false; for (const b of BLOCKS) if (x > b.x0 && x < b.x1 && z < b.zs && z > b.zs - 26) return y < 11; for (const [o, h] of TALL) if (x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1) return y < h; return y < 1.4; }
   room(yaw, pitch, d) { const c = Math.cos(pitch), X = Math.cos(yaw) * c, Y = Math.sin(pitch), Z = Math.sin(yaw) * c; for (let q = .8; q <= d; q += .35) if (this.solid(this.x + X * q, this.y + 1.45 + Y * q, this.z + Z * q)) return Math.max(1.2, q - .5); return d; }
   camera(dt) { const S = this.E.S, cam = S.cam, up = innerWidth < innerHeight; let g; if (this.above) { const L = this.v > .3 ? 2 : 0; g = { x: this.x + Math.sin(this.ry) * L, y: this.y + .6, z: this.z + Math.cos(this.ry) * L, yaw: this.aYaw ?? this.yaw, pitch: 1.15, dist: this.aDist * (up ? 1.25 : 1) }; }
     else { if (this.lookT > 0) this.lookT -= dt; else if (this.v > .5) { const b = Math.atan2(-Math.cos(this.ry), -Math.sin(this.ry)), e = Math.atan2(Math.sin(b - this.yaw), Math.cos(b - this.yaw)); if (Math.abs(e) < 2.3 || this.way.length) this.yaw += e * Math.min(1, dt * .9); } const D = this.dist * (up ? 1.25 : 1); let d = this.room(this.yaw, this.pitch, D), p = this.pitch; if (d < 3) for (const t of [.6, .9, 1.2]) { if (t <= p) continue; const e = this.room(this.yaw, t, D); if (e > d + .8) { d = e; p = t; } } g = { x: this.x, y: this.y + 1.45, z: this.z, yaw: this.yaw, pitch: p, dist: d }; }
