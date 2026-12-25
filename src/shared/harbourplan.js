@@ -39,6 +39,7 @@ export const DECKWAY = Object.fromEntries(Object.entries(SHIPS).map(([k, p]) => 
   xs: p.bays.flatMap((b, i) => i && p.bays[i - 1].x - b.x < CELL.L + 2 ? [(p.bays[i - 1].x + b.x) / 2] : []) }]));
 // winches and fairleads: x along the ship, z side, where a mooring line leaves the hull. Lines in the order in which they are made fast (springs first). `to` = metres ahead (+) or astern along the quay where the eye goes
 export const FORE = { ocean: 105, panamax: 86, feeder: 56 }, AFT = { ocean: -108, panamax: -87, feeder: -58 };
-export function linePlan(k) { const f = FORE[k], a = AFT[k], two = k == 'feeder' ? 1 : 2, L = []; const add = (name, end, x, to) => { for (let i = 0; i < two; i++) L.push({ name, end, x: x - i * 1.6 * Math.sign(x), to: to + i * 14 * Math.sign(to) }); };
-  add('forward spring', 'fore', f - 9, -34); add('aft spring', 'aft', a + 9, 34); add('head line', 'fore', f + 4, 30); add('stern line', 'aft', a - 4, -26); add('forward breast line', 'fore', f - 3, 5); add('aft breast line', 'aft', a + 3, -5); return L; }
+export function linePlan(k) { const f = FORE[k], a = AFT[k], L = [], big = k != 'feeder'; const add = (name, end, x, to) => L.push({ name, end, x, to });
+  add('forward spring', 'fore', f - 9, -34); add('aft spring', 'aft', a + 9, 34); add('head line', 'fore', f + 5, 30); add('stern line', 'aft', a - 4, -26); if (big) { add('head line', 'fore', f + 3.4, 44); add('stern line', 'aft', a - 2.4, -40); } add('forward breast line', 'fore', f - 3, 5); add('aft breast line', 'aft', a + 3, -5); return L; }
+export const GANGWAY = { footZ: -1.6, run: 13, w: 1 };
 export { SEA, QUAY };
