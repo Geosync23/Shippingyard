@@ -4,7 +4,7 @@ import { U, makeOpaque, makeGlass, m, PAT } from '../../kit.js'; import { WORKSH
 const f = v => v.toFixed(2), ign = 'fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))';
 // height above which something is cut away. ops: uCut.y is that height; roofs of workshop and customs fade out above their wall height
 const CUT = {
-  ops: `{float ck=(vWP.y-uCut.y)*2.2+.5;if(ck>${ign})discard;}`,
+  ops: `{float ck=(vWP.y-uCut.y)*24.+.5;if(ck>${ign})discard;}`,
   shop: `if(vWP.y>7.4&&vWP.z<${f(WORKSHOP.z1 + 5)}&&uCut.z>${ign}*.98+.01)discard;`,
   office: `if(vWP.y>2.72&&uCut.w>${ign}*.98+.01)discard;`,
   customs: `if(vWP.y>5.4&&uCut.w>${ign}*.98+.01)discard;`, none: '' };

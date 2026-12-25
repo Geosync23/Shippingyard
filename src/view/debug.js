@@ -8,7 +8,7 @@ export function create(E) {
   if (!E.has.land) { slab(-1500, -1500, 1500, 0, 0, 6, '#8d9298'); if (!E.has.water) { const w = slab(-3000, -10, 3000, 3000, L.WATER, .5, '#2f7f95'); w.castShadow = false; } }
   if (!E.has.roads) for (const l of sim.traffic.lanes.values()) { const p = l.p, v = []; for (let i = 0; i < p.length - 1; i++) { const [a, b] = p[i], [c, d] = p[i + 1], n = Math.hypot(c - a, d - b) || 1, ox = -(d - b) / n * 1.7, oz = (c - a) / n * 1.7; v.push(a + ox, .03, b + oz, c + ox, .03, d + oz, a - ox, .03, b - oz, a - ox, .03, b - oz, c + ox, .03, d + oz, c - ox, .03, d - oz); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); q.computeVertexNormals(); const m = new THREE.Mesh(q, mat(l.junction ? '#5c6068' : '#494d55', { side: 2 })); m.receiveShadow = true; g.add(m); }
   if (!E.has.hub) slab(L.HUB.x0, L.HUB.z0, L.HUB.x1, L.HUB.z1, L.HUB.high, L.HUB.high, '#dfe6ea');
-  if (!E.has.buildings) for (const [o, h, c] of [[L.OPS, 18, '#f0efe9'], [L.CUSTOMS, 8, '#c9b37e'], [L.WORKSHOP, 11, '#7fa3b8']]) slab(o.x0, o.z0, o.x1, o.z1, h, h, c);
+  if (!E.has.buildings) for (const [o, h, c] of [...(E.has.ops ? [] : [[L.OPS, 18, '#f0efe9']]), [L.CUSTOMS, 8, '#c9b37e'], [L.WORKSHOP, 11, '#7fa3b8']]) slab(o.x0, o.z0, o.x1, o.z1, h, h, c);
   let boxes, cars; if (!E.has.boxes) { boxes = new THREE.InstancedMesh(new THREE.BoxGeometry(BOX.L, BOX.H, BOX.W), mat('#fff'), 6144); boxes.frustumCulled = false; boxes.castShadow = boxes.receiveShadow = true; g.add(boxes); }
   if (!E.has.vehicles) { cars = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat('#fff'), 1200); cars.frustumCulled = false; cars.castShadow = true; g.add(cars); }
   const col = new THREE.Color();
