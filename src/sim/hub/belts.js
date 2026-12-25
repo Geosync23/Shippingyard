@@ -9,7 +9,7 @@ export class Belts {
     const depth = l => l.dep ??= l.to ? depth(l.to) + 1 : 0; this.order = [...this.L].sort((a, b) => depth(a) - depth(b));
     const ring = n => ({ s: 0, ps: 0, v: 0, on: true, car: new Int32Array(n).fill(-1), res: new Uint8Array(n), fire: new Float32Array(n).fill(-99), side: new Int8Array(n), k: new Int16Array(n) }); this.loop = ring(LOOP.n); this.trays = ring(SMALL.n);
     this.outs = OUTS.map((o, i) => ({ ...o, i, L: this.by[o.line], count: 0 })); this.outBy = {}; for (const o of this.outs) this.outBy[o.id] = o; this.out = new Int16Array(Q.MAX).fill(-1);
-    this.tunnels = {}; for (const t of TUNNELS) this.tunnels[t.id] = { flash: -99, read: true, i: -1 }; this.flying = []; this.stats = { on: 0, laps: 0, induct: 0, out: 0, jams: 0 }; for (const l of this.L) if (l.kind == 'induct') { l.at = l.d.at; l.hold = l.len - 5.2; l.plan = new Map(); } }
+    this.tunnels = {}; for (const t of TUNNELS) this.tunnels[t.id] = { flash: -99, read: true, i: -1 }; this.flying = []; this.stats = { on: 0, laps: 0, induct: 0, out: 0, jams: 0, trays: 0 }; for (const l of this.L) if (l.kind == 'induct') { l.at = l.d.at; l.hold = l.len - 5.2; l.plan = new Map(); } }
   // ---- putting on and taking off
   // is there room for a parcel of half length hl round s on line l?
   room(l, s, hl, lane = 0, gap = .06) { const it = l.items, Q = this.Q; for (let k = it.length - 1; k >= 0; k--) { const j = it[k], d = Q.s[j] - s; if (d > hl + 1.1) break; if (Math.abs(d) < hl + Q.hl[j] + gap && (!l.two || !lane || !Q.lane[j] || lane == Q.lane[j])) return false; } return true; }
@@ -67,9 +67,9 @@ export class Belts {
   throwOut(i, c) { const A = this.loop, Q = this.Q, o = this.outs[this.out[i]] || this.outBy.EX, l = o.L, last = l.items[l.items.length - 1], tail = last == null ? 99 : Q.s[last] - Q.hl[last]; if (l.stop || !this.hub.mayOut(i, o) || tail < Q.l[i] / 2 + .35 || last != null && Q.lv[last] < .2 && tail < 2.2) { Q.rem[i] += LOOP.path.len; this.stats.laps++; this.hub.lap(i, o); return false; }
     A.car[c] = -1; A.fire[c] = this.core.t; A.side[c] = o.side || 1; this.attach(i, l, Math.max(0, -Q.rem[i]), A.v); this.place(i, l, .1, 0); o.count++; this.stats.out++; this.hub.sorted(i, o); return true; }
   // ---- small sort: tilting trays
-  stepTrays(dt) { const A = this.trays, Q = this.Q, len = SMALL.path.len; A.v = Math.max(0, A.v + Math.max(-.08, Math.min(.05, (A.on ? SMALL.v : 0) - A.v))); const d = A.v * dt; A.ps = A.s; A.s += d; if (A.s >= len * 1000) { A.s -= len * 1000; A.ps -= len * 1000; } if (!d) return;
-    for (let c = 0; c < SMALL.n; c++) { const i = A.car[c]; if (i < 0) continue; Q.rem[i] -= d; if (Q.rem[i] <= 0) { const b = this.hub.bagFor(i); if (b) { A.car[c] = -1; A.fire[c] = this.core.t; A.side[c] = 1; Q.line[i] = -1; this.fly(i, .7, { x: b.x, y: b.y - .55 + Math.min(.4, b.fill * .5), z: b.z, ry: Q.ry[i] + .5 }, () => this.hub.intoBag(i, b), .05); continue; } Q.rem[i] += len; }
-      O.k = A.k[c]; SMALL.path.at(mod(c * SMALL.pitch + A.s, len), O); A.k[c] = O.k; this.prev(i); Q.x[i] = O.x; Q.y[i] = O.y; Q.z[i] = O.z; this.turn(i, O.ry + PI / 2); } }
+  stepTrays(dt) { const A = this.trays, Q = this.Q, len = SMALL.path.len; A.v = Math.max(0, A.v + Math.max(-.08, Math.min(.05, (A.on ? SMALL.v : 0) - A.v))); const d = A.v * dt; A.ps = A.s; A.s += d; if (A.s >= len * 1000) { A.s -= len * 1000; A.ps -= len * 1000; } if (!d) return; let n = 0;
+    for (let c = 0; c < SMALL.n; c++) { const i = A.car[c]; if (i < 0) continue; n++; Q.rem[i] -= d; if (Q.rem[i] <= 0) { const b = this.hub.bagFor(i); if (b) { A.car[c] = -1; A.fire[c] = this.core.t; A.side[c] = 1; Q.line[i] = -1; this.fly(i, .7, { x: b.x, y: b.y - .55 + Math.min(.4, b.fill * .5), z: b.z, ry: Q.ry[i] + .5 }, () => this.hub.intoBag(i, b), .05); continue; } Q.rem[i] += len; }
+      O.k = A.k[c]; SMALL.path.at(mod(c * SMALL.pitch + A.s, len), O); A.k[c] = O.k; this.prev(i); Q.x[i] = O.x; Q.y[i] = O.y; Q.z[i] = O.z; this.turn(i, O.ry + PI / 2); } this.stats.trays = n; }
   // the free tray that comes past place `at` in T seconds, or -1
   tray(at, T) { const A = this.trays, c = mod(Math.round((at - A.s - A.v * T) / SMALL.pitch), SMALL.n); return A.v > .5 && A.car[c] < 0 && !A.res[c] ? c : -1; }
   trayPos(c, o) { o.k = 0; SMALL.path.at(mod(c * SMALL.pitch + this.trays.s, SMALL.path.len), o); o.ry += PI / 2; return o; }
