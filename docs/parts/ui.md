@@ -13,6 +13,7 @@ Files: `index.html`, `src/main.js`, `src/ui/*`, `src/sound.js`, tests `tools/uit
 | `guide.js` | the CONTENT of the menu: `PLACE` = name, live facts, choices, tutorial `how`, `moments`, camera shots. A cafe would bring its own object and call `new Menu(ui, CAFE)` |
 | `pictos.js`, `flags.js` | pictograms of the menu, bar code; signal flags and line icons |
 | `cards.js` | one function per kind of thing in `K`; `any()` shows `facts(sel)` or `title, text` of a view for all others |
+| `place.js` | **every place is a hub**: the five doors (watch, inside, people, links, play) for port, hub, shops, homes from a plain description; needs, diary and things of residents |
 | `places.js` | viewpoints, `cabin()`, `bridge()` |
 | `control.js`, `pages/*` | control room; `ctl.data('gate')` = `sim.gate.ui()`, at most four times a second |
 | `draw.js`, `bayplan.js`, `charts.js`, `record.js` | yard, berth and hub maps; ship sections; charts; a recorder for what parts do not remember |
@@ -26,8 +27,9 @@ Files: `index.html`, `src/main.js`, `src/ui/*`, `src/sound.js`, tests `tools/uit
 - **A moment**: entry in `PLACE.moments`: `m` (minute of the day), or `until(ui)`, or neither (now); `shot(ui)`; `need(ui)`. Up to 45 minutes ahead the clock is wound on in view; further away the page opens again at that hour (handed over in `window.name`, read in `main.js`).
 - **A camera shot**: `{at, d, yaw, pitch}`; `track() -> [x, y, z]` stays with something that moves; `sel` gets the marker.
 - **A card**: a function in `K` of `cards.js` returning `{title(), sub(), parts: [live(..)], acts(), gone(), close()}`, colour or flag. New kinds need a distance in `goTo()` and a marker height in `frame()` (both shell.js).
+- **A place** (new business, ship, school): an entry in `BOOK` of `place.js`: `{name, sub, color, ink, sentence(), look, enter(), leave(), watch: [{name, line, go()}], inside() -> html, people() -> [{name, sub, sel | go}], links() -> [{text, sub, sel | go}], play: game => true}`. A door with nothing behind it is not shown. Businesses that follow docs/TOWN.md section 3 need no entry of their own. Open it with `ui.openPlace('shop', 'grocery', 'inside')` or a selection `{kind: 'shop' | 'home', id}`.
 - **A control page**: object `{id, name, flag, make(ui, C) -> [elements with update()]}` in `pages/`, add it to `pages/index.js`; a tile for it in `overview` (port.js, `T(..)` and `FL`).
-- **A menu for games**: a choice "Play" once a game exists (docs/MENU.md).
+- **Games**: docs/GAMES.md; the pages `play`, `mood`, `game` of `menu.js` build themselves from `src/play/reg.js`.
 
 ## Waits for others
 - **Story** and **unboxing** run (docs/parts/goods.md): `ui.story`, `ui.unbox`; cards have "Follow its story", "Unpack one", "Open it".
