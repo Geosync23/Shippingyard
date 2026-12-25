@@ -19,11 +19,12 @@ Interface for others: docs/INTERFACES.md, "landside". This page: how it works an
 - 45 tractors, 15 trucks, 15 hub, 30 public: 694 yard trips, nobody stuck, 0 helped. 45/30/30/40: 659 trips, 41 helped (nearly all at the exit G4>H1), 0 squeezed, 0 stuck at the end.
 - 0.2 to 0.3 ms a tick with 105 to 145 vehicles, measured while other helpers used the machine. Touching bodies: a few seconds in all, mostly N2>N0 against N0>N1 (tight hub loop) and entries of the test itself.
 ## The parts (`src/sim/landside`), all registered
-- **gate.js**: `planner` makes appointments a quarter of an hour ahead from `RATE` (about 195 a day), `visit()` is the life of one truck from tunnel to tunnel, `passIn`/`passOut` are used by drays too. At most `MAX_IN` = 24 trucks at once, later ones wait outside the map. 5 in 100 go to the trouble parking, the driver walks to the clerk's cabin. Without `sim.terminal` a small `fakeTerminal` stands in.
+- **gate.js**: `planner` makes appointments a quarter of an hour ahead from `RATE` (about 265 a day, over 300 came in on two test days), `visit()` is the life of one truck from tunnel to tunnel, `passIn`/`passOut` are used by drays too. At most `MAX_IN` = 28 trucks at once, later ones wait outside the map. 5 in 100 go to the trouble parking, the driver walks to the clerk's cabin. Without `sim.terminal` a small `fakeTerminal` stands in.
 - **customs.js**: paper holds on boxes in the yard, `wants(u)` decides on the way out (a yes must be followed by `inspect`), scanner lane holds two trucks, else waved through. `block` shuts C0>Q4 while a truck backs into the shed or comes out.
 - **rail.js**: four trains a day (`TIMES`), `roll()` moves cars along `trackZ`, mutexes `west` and `east` for the two fans, `round()` the locomotive. Wagons stand at x 153 to -29, so that G1 (west of x = 62) and G2 (east) are served from two different lanes and the way to the empties depot (Y41>Y40) stays free; `way()` keeps the gantries 21 m apart. A box for the train goes to the nearest empty wagon, else into the buffer rows, from where the gantry loads it later. Trucks cannot stop in the junction at x 62: served at 44 or 78, the gantry carries it over. `room()` tells the terminal when to send another tractor.
 - **road.js**: passers-by by the hour (`FLOW`), town bus with lay-bys, couriers, sweeper at 03:40, drays between port and hub. Staff cars, staff coach and crew buses are crew's (`src/sim/crew/bus.js`).
 - **drivers.js**: names, hauliers, mood.
+- **The day so far**: `past()` in gate and customs and the `here` branch in rail fill in what happened before the page was opened (figures by hour, troubles, released boxes, wagons already done, trucks under way on the road). `gate.ui().in/out` count since midnight from `hours`; `waiting` only trucks at the gate, `coming` also those on the way. `rail.ui()` gives `track` from 0; the pages add 1.
 ## Seen and tested (25 December, afternoon)
 - `tools/landside/manoeuvres.mjs`: docks, hitching, merging, customs bay, stopping under cranes.
 - `tools/landside/day.mjs`: whole days with all parts, 24 h, seeds 31, 42, 99, 5 and 303: no errors, nobody squeezed through or driven through (`passed` empty). Usual longest wait 150 to 270 s of motion, always behind a truck that is being served; once 587 s in the lane of block 4C (seed 5). About 200 trucks, 62 boxes off and on the trains, 8 drays, 1,000 passers-by.
@@ -38,7 +39,8 @@ Interface for others: docs/INTERFACES.md, "landside". This page: how it works an
 - Lanes under cranes are single: who has to go to a later bay waits behind the truck being served. `shy` in `_cost` sends through traffic elsewhere.
 - A ring of about 30 vehicles round the van yard (N0, N1, N2) locks up; the hub never sends that many at once.
 - Trucks need 40 to 60 clock minutes, a few 140, nearly all of it waiting for the yard crane.
-- Not seen: trouble parking with the driver on foot, locomotive running round, sweeper, exhaust and dust close up.
+- With the larger number of trucks (seeds 5 and 61, 24 h, no errors) the longest wait is 400 to 670 s once or twice a day: Quay crane 4 (lane 2 before junction Q2), block 4C, block 1C.
+- Not seen: trouble parking with the driver on foot, locomotive running round, sweeper, dust close up; exhaust hardly shows in still pictures.
 ## Next
 1. Pictures of what is not seen. 2. Vehicle models: docs/parts/vehicles.md, "Open points". 3. The harbour's share of the tick (9 %), people (10 %), belts (7 %) with their owners.
 ## More mistakes worth remembering
