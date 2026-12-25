@@ -2,7 +2,14 @@
 Read this first if you are new here, in another session, or if your memory has just been shortened. It says where things stand and points to the rest. Keep it short and true: a wrong handoff is worse than none.
 
 ## Where things stand (25 December, 14:10 UTC)
-**Since 19:30 UTC: phase 3, jobs and the first street of the town, with nine helpers and the lead** (docs/PLAN.md 3a and 3b, docs/TOWN.md). The table below is the state of port and hub at its start.
+**Pause since 25 December, 21:15 UTC, asked for by the owner. Nothing runs by itself; go on only when the owner says so.** Phase 3 (jobs and the first street, docs/PLAN.md 3a and 3b, docs/TOWN.md) is in its second round. All nine helpers were cut off in the middle of their work by a usage limit.
+
+- Last commit `c193e49` builds and runs. Unfinished edits of that moment (mainly trade's games on the real shop: the manager's week does not build yet) are in `wip/pause-1.patch`: `git apply wip/pause-1.patch`, only if the working folder does not have them already. Delete the file when they are taken over.
+- **What each was doing**: trade: barista, shelf filler, baker and week on the REAL shop (rule one of GAMES.md). ui: hub games honest, playable story (first version in). games: crane, tug, stowage, tractor in, customs and shift leader next. roads: tests of the courier game. homes: lighter floors, unseen scenes. facades: every house up close, join to the old streets. shopview: lighter shops, then the other shops at night. folk: friendships, "One ordinary day" played through. goods: last runs of the story to the real end.
+- **Then**: check triangles (at most 900,000 with a building open), whole page by real touches, 48 h of everything, third preview with the town. After that block C (docs/TOWN.md, x 609 to 690).
+- Measured before the pause: .7 to .8 ms a tick with port, hub and town; 48 h with two seeds clean.
+
+The second preview (port and hub only) is still what the owner has. The table below is the state of port and hub before phase 3.
 
 **Port and hub are complete enough to be played with; the second private preview shows commit `b3e53fc`.** The owner has the link; it is left out here because this repository is public. All seven helpers have finished their lists and rest; nothing is half done. The next round should start from what the owner says about the preview.
 
