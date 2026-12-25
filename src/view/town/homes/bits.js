@@ -24,8 +24,22 @@ export function bicycle(b, c, ry = 0) { const M = col(c, { r: .3 }); b.push(0, 0
 export function cat(b, x, y, z, ry, v = 0, curl = true) { const M = col(['#d98f3a', '#3a3a3e', '#e9e2d4', '#8d8478'][v % 4], { r: 1 }), W = col(v % 4 == 2 ? '#d98f3a' : '#f3ede0', { r: 1 }); b.push(x, y, z, ry); if (curl) { b.cyl(M, 0, .055, 0, .15, .17, .1, 18); b.sphere(M, 0, .09, 0, .14, 12); b.torus(M, 0, .05, .02, .16, .03, { rx: H, arc: 3.6, seg: 16 }); b.sphere(M, .12, .1, .07, .062, 10); for (const s of [-1, 1]) b.cyl(M, .12 + s * .03, .165, .065, .002, .02, .04, 5); b.sphere(W, .155, .085, .1, .026, 7); } else { b.sphere(M, 0, .1, 0, .1, 12); b.cyl(M, 0, .2, .03, .05, .085, .18, 12); b.sphere(W, 0, .18, .08, .045, 9); b.sphere(M, 0, .32, .06, .06, 11); for (const s of [-1, 1]) { b.cyl(M, s * .034, .385, .05, .002, .021, .045, 5); b.sphere(m('#b6d84a', { e: .3 }), s * .024, .33, .112, .009, 6); b.box(W, s * .035, .015, .1, .04, .03, .06, { b: .012 }); } b.tube(M, [[0, .04, -.08], [.14, .03, -.1], [.2, .04, .03]], .018, 10, 6); } b.pop(); }
 export { m, PAT, PAPER, F };
 
-// A builder that sorts by size: whatever is shorter than 16 cm goes into `fine`, a second mesh that is drawn only near by and throws no shadow
+// ---- builders. Every vertex carries pattern + 100 * side + 1000 * room in its tag: the shader takes away what hangs on an outer wall towards the camera (side 1..4 = x0, x1, z0, z1 of the house)
+// and, in the simple picture of a flat, the rooms that are drawn finely at the moment (room 1..12)
 import { Builder } from '../../../kit.js'; import * as THREE from 'three';
-const SZ = new THREE.Vector3();
-export class Sorter extends Builder { constructor() { super(); this.fine = new Builder().o; this.big = this.o; }
-  geo(mt, g, m4) { if (!mt.g) { if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getSize(SZ); if (m4) { const e = m4.elements; SZ.x *= Math.hypot(e[0], e[1], e[2]); SZ.y *= Math.hypot(e[4], e[5], e[6]); SZ.z *= Math.hypot(e[8], e[9], e[10]); } this.o = Math.max(SZ.x, SZ.y, SZ.z) < .16 ? this.fine : this.big; } super.geo(mt, g, m4); this.o = this.big; return this; } }
+const SZ = new THREE.Vector3(), size = (g, m4) => { if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox.getSize(SZ); if (m4) { const e = m4.elements; SZ.x *= Math.hypot(e[0], e[1], e[2]); SZ.y *= Math.hypot(e[4], e[5], e[6]); SZ.z *= Math.hypot(e[8], e[9], e[10]); } return Math.max(SZ.x, SZ.y, SZ.z); };
+class Tagged extends Builder { geo(mt, g, m4) { const c = (this.room || 0) * 1000 + (this.side || 0) * 100, k = mt.g ? this.g : this.o, n = k.t.length; super.geo(mt, g, m4); if (c && !mt.g) for (let i = n; i < k.t.length; i++) k.t[i] += c; return this; }
+  // the same builder, but what goes through it belongs to the upper part of an outer wall
+  on(side) { const q = Object.create(this); q.side = side; return q; } }
+// fine picture: whatever is shorter than 16 cm goes into `fine`, a second mesh that is drawn only near by and throws no shadow
+export class Sorter extends Tagged { constructor() { super(); this.big = this.o; this.fine = new Builder().o; } geo(mt, g, m4) { if (!mt.g) this.o = size(g, m4) < .16 ? this.fine : this.big; super.geo(mt, g, m4); this.o = this.big; return this; } }
+// simple picture for the view from above and from far: the same calls, but no rounded edges, few corners, nothing small, no glass. About a sixth of the triangles
+const OCT = new THREE.OctahedronGeometry(1), DOME = new THREE.IcosahedronGeometry(1), M4 = new THREE.Matrix4();
+export class Plain extends Tagged { geo(mt, g, m4) { return mt.g ? this : super.geo(mt, g, m4); }
+  box(mt, x, y, z, w, h, d, o) { const a = Math.max(w, h, d), c = Math.min(w, h, d), b = w + h + d - a - c; if (a < .17 || a * b < .012) return this; return super.box(mt, x, y, z, w, h, d, o && (o.rx || o.ry || o.rz) ? { rx: o.rx, ry: o.ry, rz: o.rz } : undefined); }
+  cyl(mt, x, y, z, rt, rb, h, seg = 12, o) { const r = Math.max(rt, rb); if (Math.max(2 * r, h) < .17 || r * h < .004 && r < .08) return this; return super.cyl(mt, x, y, z, rt, rb, h, Math.min(seg, r > .3 ? 14 : r > .12 ? 9 : 6), o); }
+  sphere(mt, x, y, z, r) { return r < .045 ? this : this.geo(mt, r > .15 ? DOME : OCT, M4.makeScale(r * 1.08, r * 1.08, r * 1.08).setPosition(x, y, z)); }
+  torus(mt, x, y, z, R, r, o = {}) { return R < .14 || r < .012 ? this : super.torus(mt, x, y, z, R, r, { ...o, seg: 9 }); }
+  bar(mt, a, b, w, h = w) { return Math.max(w, h) < .013 ? this : super.bar(mt, a, b, w, h); }
+  tube(mt, pts, r) { if (r < .0075) return this; const k = pts.length > 5 ? 2 : 1; for (let i = k; i < pts.length; i += k) super.bar(mt, pts[i - k], pts[i], r * 2); return this; }
+  surf(mt, f, nu, nv) { return super.surf(mt, f, Math.min(nu, 5), Math.min(nv, 5)); } }
