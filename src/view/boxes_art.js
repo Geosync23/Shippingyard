@@ -1,0 +1,55 @@
+// LETTERING OF THE CONTAINERS: one atlas with the names and marks of the lines, prefixes, digits, type codes, door papers, the machinery end of a reefer. Rects are given to the shader as [x, y, w, h] in parts of the atlas.
+import * as THREE from 'three';
+import { LINES } from '../sim/boxes.js';
+export const LEASE = [['Plover Lease', '#8d99a6'], ['Boxwell', '#8a3b2b'], ['Grey Harbour', '#5f7480'], ['Tidewell', '#3d6b8f'], ['Umber & Co', '#a0522f'], ['Long Loan', '#4f7a66']];
+const S = 2048, F = '"Overpass","Helvetica Neue",Arial,sans-serif', TAU = Math.PI * 2;
+const lum = c => { const v = parseInt(c.slice(1), 16); return ((v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11) / 255; };
+// ---- the marks: drawn in a square of -1..1, two colours
+const P = (x, pts, close = true) => { x.beginPath(); pts.forEach((p, i) => p.length == 2 ? (i ? x.lineTo(...p) : x.moveTo(...p)) : p.length == 4 ? x.quadraticCurveTo(...p) : x.bezierCurveTo(...p)); if (close) x.closePath(); };
+const bird = x => { P(x, [[-.95, -.05], [-.55, -.5, -.2, -.45, .02, -.02], [.25, -.5, .6, -.62, .98, -.3], [.62, -.36, .38, -.1, .22, .28], [.12, .5, -.1, .5, -.2, .25], [-.32, -.05, -.6, -.2, -.95, -.05]]); x.fill(); };
+const MARK = [
+  (x, a) => { x.save(); x.rotate(-.12); bird(x); x.fillStyle = a; P(x, [[-.2, .25], [-.32, .75], [-.05, .4], [.12, .8], [.18, .28]]); x.fill(); x.restore(); }, // tern
+  (x, a) => { x.lineWidth = .16; x.lineCap = 'round'; P(x, [[-.35, .9], [-.35, .2, .35, .25, .2, -.3], [.1, -.62, .25, -.8, .5, -.7]], false); x.stroke(); P(x, [[.45, -.82], [.98, -.62], [.45, -.55]]); x.fill(); x.fillStyle = a; P(x, [[-.9, .35], [-.4, -.35, .1, -.1, .32, .1], [.1, .55, -.4, .6, -.9, .35]]); x.fill(); }, // heron
+  (x, a) => { x.beginPath(); x.arc(0, .25, .5, Math.PI, 0); x.fill(); for (let i = 0; i < 7; i++) { x.save(); x.translate(0, .25); x.rotate(-Math.PI / 2 + (i - 3) * .46); x.fillRect(.62, -.055, .32, .11); x.restore(); } x.fillStyle = a; x.fillRect(-.95, .38, 1.9, .13); x.fillRect(-.7, .62, 1.4, .13); }, // sun over the sea
+  (x, a) => { x.lineWidth = .13; x.beginPath(); x.arc(0, 0, .88, 0, TAU); x.stroke(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.scale(.01, .01); x.font = `800 82px ${F}`; x.fillText('H', -28, 6); x.fillStyle = a; x.fillText('V', 30, 6); x.restore(); },
+  (x, a) => { P(x, [[-.75, .8], [-.95, -.4, -.1, -.95, .85, -.85], [.95, .1, .3, .85, -.75, .8]]); x.fill(); x.strokeStyle = a; x.lineWidth = .09; P(x, [[-.8, .85], [-.4, .2, .1, -.2, .5, -.5]], false); x.stroke(); }, // leaf
+  (x, a) => { P(x, [[-.1, -.9], [.25, -1, .4, -.7, .2, -.45], [.05, -.2, .6, .1, .35, .9], [-.05, .7, -.5, .5, -.3, -.1], [-.15, -.4, -.05, -.55, -.1, -.9]]); x.fill(); P(x, [[-.25, -.1], [-.95, -.35], [-.85, .35], [-.3, .4]]); x.fill(); P(x, [[.2, -.1], [.95, -.35], [.85, .35], [.35, .4]]); x.fill(); x.fillStyle = a; P(x, [[.2, -.85], [.75, -.72], [.25, -.66]]); x.fill(); }, // cormorant drying its wings
+  (x, a) => { x.lineWidth = .12; for (let i = 0; i < 6; i++) { x.save(); x.rotate(i * TAU / 6); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -.92); x.moveTo(-.25, -.78); x.lineTo(0, -.5); x.lineTo(.25, -.78); x.stroke(); x.restore(); } x.fillStyle = a; x.beginPath(); x.arc(0, 0, .2, 0, TAU); x.fill(); }, // snow
+  (x, a) => { for (let i = 0; i < 12; i++) { x.save(); x.rotate(i * TAU / 12); x.beginPath(); x.ellipse(0, -.62, .19, .34, 0, 0, TAU); x.fill(); x.restore(); } x.fillStyle = a; x.beginPath(); x.arc(0, 0, .36, 0, TAU); x.fill(); }, // marigold
+  (x, a) => { x.save(); x.translate(0, -.15); bird(x); x.restore(); x.strokeStyle = a; x.lineWidth = .13; for (const y of [.5, .8]) { x.beginPath(); for (let i = 0; i <= 30; i++) x.lineTo(-.9 + i * .06, y + Math.sin(i * .63) * .09); x.stroke(); } }, // kittiwake over waves
+  (x, a) => { x.lineWidth = .13; for (const [r, s] of [[.85, 0], [.62, 1.3], [.4, 2.7], [.2, 4]]) { x.beginPath(); x.arc(0, 0, r, s, s + 4.6); x.stroke(); } x.fillStyle = a; P(x, [[.5, .6], [1, .55], [.85, 1]]); x.fill(); }, // rose
+  (x, a) => { x.fillRect(-.13, .1, .26, .85); for (const [y, w] of [[.35, .8], [0, .66], [-.35, .48]]) { P(x, [[-w, y], [0, y - .62], [w, y]]); x.fill(); } x.fillStyle = a; x.fillRect(-.6, .88, 1.2, .1); }, // tree
+  (x, a) => { x.beginPath(); x.ellipse(-.05, -.05, .55, .38, -.2, 0, TAU); x.fill(); x.beginPath(); x.arc(.45, -.45, .26, 0, TAU); x.fill(); x.lineWidth = .08; P(x, [[-.1, .3], [-.1, .9]], false); x.stroke(); P(x, [[.12, .25], [.2, .9]], false); x.stroke(); x.fillStyle = a; P(x, [[.68, -.52], [1, -.4], [.68, -.36]]); x.fill(); }, // plover
+];
+const INK = [['#ffffff', '#22343c'], ['#ffffff', '#9fd4ff'], ['#1c2f4a', '#c8431f'], ['#f3efe2', '#e0a33a'], ['#ffffff', '#bfe36a'], ['#f4e6d2', '#f0b23a'], ['#1d4f7c', '#2f9fd0'], ['#ffffff', '#5a2408'], ['#ffffff', '#14414c'], ['#ffffff', '#ffd6df'], ['#f6e7cf', '#e9b05e'], ['#1f2d38', '#e4572e']];
+export function makeArt() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), R = {}; x.clearRect(0, 0, S, S);
+  const rect = (k, X, Y, W, H) => (R[k] ||= []).push([X / S, Y / S, W / S, H / S]), at = (X, Y, W, H, f) => { x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.translate(X, Y); f(W, H); x.restore(); };
+  const text = (s, X, Y, h, col, o = {}) => { x.font = `${o.w || 800} ${h}px ${F}`; x.fillStyle = col; x.textAlign = o.a || 'left'; x.textBaseline = 'middle'; const w = x.measureText(s).width, k = o.max && w > o.max ? o.max / w : 1; x.save(); x.translate(X, Y); x.scale(k, 1); x.fillText(s, 0, 0); x.restore(); };
+  const FACE = ['italic 900', '700', '900', '600', '800', '800', '700', 'italic 900', '800', 'italic 700', '900', '700'];
+  // names: 1020 x 164 each, mark in the first square
+  LINES.forEach((L, i) => { const X = i % 2 * 1024, Y = (i >> 1) * 168; rect('name', X, Y, 1020, 164); at(X, Y, 1020, 164, (W, H) => { const [c, a] = INK[i]; x.save(); x.translate(82, 82); x.scale(70, 70); x.fillStyle = x.strokeStyle = c; MARK[i](x, a); x.restore();
+    const up = i % 3 != 1, s = up ? L.name.toUpperCase() : L.name; x.font = `${FACE[i]} ${up ? 118 : 138}px ${F}`; x.fillStyle = c; x.textAlign = 'left'; x.textBaseline = 'middle'; const w = x.measureText(s).width, k = Math.min(1.25, 830 / w); x.translate(178, H * .54); x.scale(k, 1); x.fillText(s, 0, 0); }); });
+  let Y = 1010; // leasing names, small
+  LEASE.forEach(([n, c], i) => { const X = i * 340; rect('lease', X, Y, 336, 64); at(X, Y, 336, 64, () => { const col = lum(c) > .52 ? '#1f2d38' : '#f2f0ea'; x.strokeStyle = col; x.lineWidth = 5; x.strokeRect(5, 10, 44, 44); x.fillStyle = col; x.beginPath(); x.moveTo(27, 10); x.lineTo(49, 32); x.lineTo(27, 54); x.lineTo(5, 32); x.fill(); text(n, 62, 35, 44, col, { max: 268 }); }); });
+  Y = 1080; // prefixes, digits, type codes: first white, then dark
+  for (let k = 0; k < 2; k++) { const c = k ? '#1b242b' : '#f7f7f2', y = Y + k * 140; LINES.forEach((L, i) => { rect('code', i * 170, y, 164, 66); at(i * 170, y, 164, 66, () => text(L.code, 2, 36, 62, c, { max: 160 })); });
+    for (let d = 0; d < 10; d++) { rect('digit', d * 44, y + 70, 40, 66); at(d * 44, y + 70, 40, 66, () => text(String(d), 20, 36, 62, c, { a: 'center' })); }
+    ['42G1', '45G1', '45R1', '42U1', '42P1', '42T1', '22G1'].forEach((t, i) => { rect('size', 450 + i * 150, y + 70, 144, 66); at(450 + i * 150, y + 70, 144, 66, () => text(t, 2, 36, 60, c, { max: 140 })); }); }
+  Y = 1364; // door papers, white and dark
+  for (let k = 0; k < 2; k++) { rect('data', k * 260, Y, 256, 256); at(k * 260, Y, 256, 256, () => { const c = k ? '#1b242b' : '#f7f7f2'; [['MAX GROSS', '32 500 KG', '71 650 LB'], ['TARE', '3 860 KG', '8 510 LB'], ['NET', '28 640 KG', '63 140 LB'], ['CU CAP', '76.4 CU M', '2 700 CU FT']].forEach(([a, b, d], i) => { text(a, 4, 18 + i * 64, 25, c, { max: 118 }); text(b, 252, 18 + i * 64, 25, c, { a: 'right' }); text(d, 252, 45 + i * 64, 22, c, { a: 'right', w: 600 }); }); }); }
+  rect('plate', 520, Y, 160, 200); at(520, Y, 160, 200, (W, H) => { x.fillStyle = '#c9cdd0'; x.fillRect(0, 0, W, H); x.strokeStyle = '#444'; x.lineWidth = 4; x.strokeRect(6, 6, W - 12, H - 12); text('SAFETY PLATE', W / 2, 26, 19, '#222', { a: 'center', max: 130 }); x.fillStyle = '#555'; for (let i = 0; i < 9; i++) x.fillRect(16, 46 + i * 15, 60 + (i * 37 % 60), 5); x.fillStyle = '#d6b21f'; x.fillRect(16, 178, 128, 12); });
+  // diamonds for dangerous goods
+  [['#e8551f', '3', '#fff'], ['#f2f2f2', '8', '#111'], ['#3a9b4a', '2', '#fff'], ['#f2f2f2', '9', '#111']].forEach(([c, n, f], i) => { rect('diamond', 690 + i * 132, Y, 128, 128); at(690 + i * 132, Y, 128, 128, () => { const dia = r => { x.beginPath(); x.moveTo(64, 64 - r); x.lineTo(64 + r, 64); x.lineTo(64, 64 + r); x.lineTo(64 - r, 64); x.closePath(); }; x.fillStyle = c; dia(62); x.fill(); x.strokeStyle = f; x.lineWidth = 3; dia(54); x.stroke();
+    if (n == '9') { x.save(); dia(50); x.clip(); x.fillStyle = '#111'; for (let k = 0; k < 7; k++) x.fillRect(22 + k * 13, 10, 6, 50); x.restore(); } text(n, 64, 98, 34, f, { a: 'center' }); if (n != '9') { x.fillStyle = f; x.beginPath(); x.moveTo(64, 24); x.bezierCurveTo(90, 48, 84, 70, 64, 72); x.bezierCurveTo(44, 70, 40, 50, 64, 24); x.fill(); } }); });
+  rect('high', 690, Y + 134, 256, 66); at(690, Y + 134, 256, 66, (W, H) => { x.fillStyle = '#f4c81e'; x.fillRect(0, 0, W, H); x.strokeStyle = '#111'; x.lineWidth = 5; x.strokeRect(4, 4, W - 8, H - 8); text('9′6″  HIGH', W / 2, 36, 36, '#111', { a: 'center', max: 220 }); });
+  // the machinery end of a reefer, 2.44 x 2.7 m
+  rect('reefer', 1240, Y, 560, 620); at(1240, Y, 560, 620, (W, H) => {
+    const r = (a, b, w, h, c, o) => { x.fillStyle = c; x.fillRect(a, b, w, h); if (o) { x.strokeStyle = o; x.lineWidth = 3; x.strokeRect(a, b, w, h); } }; r(0, 0, W, H, '#e8ebec'); r(38, 34, 484, 556, '#d3d8da', '#8e989d'); r(56, 52, 448, 196, '#dfe4e5', '#9aa4a8');
+    for (const X of [90, 330]) { r(X, 74, 140, 76, '#cbd2d4', '#7d888d'); for (let i = 0; i < 6; i++) r(X + 8, 82 + i * 11, 124, 4, '#7f8a8f'); } text('KEEP SHUT WHILE RUNNING', W / 2, 206, 22, '#c0392b', { a: 'center' });
+    r(56, 262, 262, 262, '#3c464b', '#222'); r(334, 262, 170, 150, '#f4f6f6', '#7d888d'); r(350, 278, 138, 52, '#16301f', '#111'); text('- 18.0', 419, 305, 34, '#7dff9a', { a: 'center' }); for (let i = 0; i < 6; i++) r(352 + i % 3 * 48, 344 + (i / 3 | 0) * 30, 38, 22, i == 2 ? '#2e9e57' : '#8794a0');
+    r(334, 424, 170, 100, '#4a555a', '#222'); for (let i = 0; i < 9; i++) r(342, 432 + i * 10, 154, 4, '#20282b'); r(56, 536, 448, 40, '#59646a', '#2b3338'); r(70, 542, 80, 28, '#f0b429'); text('400 V  32 A', 330, 557, 22, '#f2f2f2', { a: 'center' }); });
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.flipY = false; tex.premultiplyAlpha = true;
+  const ink = LINES.map(L => { const c = new THREE.Color(lum(L.color) > .75 ? '#1d4f7c' : L.color); return [c.r * .8, c.g * .8, c.b * .8, 1]; });
+  return { tex, R, cv, ink, dark: LINES.map(L => lum(L.color) > .58 ? 1 : 0), darkLease: LEASE.map(l => lum(l[1]) > .52 ? 1 : 0) };
+}
