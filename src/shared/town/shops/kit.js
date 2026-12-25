@@ -1,7 +1,7 @@
 // TOOLS FOR THE PLANS OF THE SHOPS. Plain data, no three.js. World coordinates in metres; heights are above the floor of the storey.
 // A shelf stands at x, z (middle of its footprint) and faces ry: ry = 0 looks south (+z), PI north, PI/2 east (+x), -PI/2 west, as with people.
 // Its slots are local: x along the front (-w/2 to w/2), z from the back edge (0) to the front (d), y above the floor; rx = tilt towards the customer; form 'row' | 'pile' | 'tray' | 'hang'.
-import { DOORS } from '../fronts.js';
+import { DOORS } from '../fronts.js'; import { BUILDING } from '../../townplan.js'; import { groundPlan } from '../homes.js';
 export const PI = Math.PI, S = 0, N = PI, E = PI / 2, W = -PI / 2;
 export const r3 = v => Math.round(v * 1000) / 1000;
 // local (x along the front, z forward from the middle of the footprint) to the world
@@ -29,3 +29,22 @@ export function gondola(P, x, z1, bays, west, east, north, south, no) {
 }
 // upright fridge
 export const COLD = { gaps: [.36, .33, .3, .28, .3], parts: 3, depths: [.65, .5, .46, .42, .38] }, CL = [.25, .65, 1.02, 1.36, 1.68];
+// ---- small shops of Main Street, about 15 x 16 m with a strip for the stairs. Own frame: u from the west inner wall, v from the street wall inwards. dir: 'st' faces the street, 'in' faces the back, 'e', 'w'
+export class Small extends Plan {
+  constructor(id, b, o) { const B = BUILDING[b], g = groundPlan(b), R = g.shop[0], north = B.front == 's'; super(id, b, { x0: Math.min(...g.shop.map(r => r.x0)), z0: R.z0, x1: Math.max(...g.shop.map(r => r.x1)), z1: R.z1, f: 0, h: B.fl[0] - .2, strip: g.strip, small: true, ...o }); this.R = R; this.north = north; this.U = R.x1 - R.x0; this.V = R.z1 - R.z0; const s = g.strip, xi = s.x0 > R.x0 ? s.x0 : s.x1; this.wall(xi, s.z0, xi, s.z1, { h: this.h }); const ze = north ? s.z0 : s.z1; this.wall(s.x0, ze, s.x1, ze, { h: this.h }); this.solid = [s]; this.enter = this.exit = 'shop1'; }
+  X(u) { return r3(this.R.x0 + u); } Z(v) { return r3(this.north ? this.R.z1 - v : this.R.z0 + v); }
+  dir(d) { return typeof d == 'number' ? d : d == 'e' ? E : d == 'w' ? W : (d == 'st') == this.north ? S : N; }
+  sh(k, dept, u, v, d, w, dp, h, levels, o) { return this.shelf(k, dept, this.X(u), this.Z(v), this.dir(d), w, dp, h, levels, o); }
+  th(k, u, v, d, w, dp, h, o) { const q = { ...o }; if (q.at) { q.use = q.at.map(([a, b, r, m]) => ({ x: this.X(a), z: this.Z(b), ry: this.dir(r), ...m })); delete q.at; } return this.thing(k, this.X(u), this.Z(v), this.dir(d), w, dp, h, q); }
+  post(id, u, v, d) { this.posts.push({ id, x: this.X(u), z: this.Z(v), ry: this.dir(d) }); }
+  // the back room: wall at v = a with a swing door at u = du, racks, table, lockers. mid: u from .. to of the racks along that wall
+  back(a, du, u0, u1, o = {}) { const zw = this.Z(a), R = this.R, n = Math.max(1, Math.floor((u1 - u0) / 1.7)); this.room('hall', 'shop', R.x0 + .2, Math.min(this.Z(.3), zw), R.x1 - .2, Math.max(this.Z(.3), zw)).room('store', 'stock', this.x0 + .3, Math.min(zw, this.Z(this.V - .3)), this.x1 - .3, Math.max(zw, this.Z(this.V - .3))); if (!o.open) this.wall(R.x0 + .1, zw, R.x1 - .1, zw, { h: this.h }); this.door('swing', this.X(du), zw, this.dir('st'), { w: 1.2, swing: true, a: 'hall', b: 'store' });
+    for (let i = 0; i < n; i++) for (let l = 0; l < 3; l++) { const u = u0 + 1.7 * (i + .5); this.stock.push({ id: `r${i}${l}`, k: 'rack', x: this.X(u), z: this.Z(a + .5), y: .15 + l * .8, w: 1.6, d: .7, h: .7, use: { x: this.X(u), z: this.Z(a + 1.45), ry: this.dir('in') + (this.dir('in') > 1 ? -PI : PI) }, cap: 8 }); }
+    for (const q of this.stock) q.use.ry = this.dir('in') == N ? S : N; const [tu, tv] = o.table || [this.U / 2, this.V - 1.5]; this.th('restable', tu, tv, 'st', 1, .7, .75, { at: [[tu - .85, tv, 'e', { pose: 'sit', seat: .46 }], [tu + .85, tv, 'w', { pose: 'sit', seat: .46 }]] }); const [lu, lv, ld] = o.lockers || [tu + 2.6, this.V - .6, 'st']; this.th('lockers', lu, lv, ld, 1.4, .45, 1.9); if (o.cleaning) this.th('cleaning', ...o.cleaning, .7, .5, 1.8); this.drop = (o.drop || []).map(([u, v]) => [this.X(u), this.Z(v)]); return this; }
+  // a counter with a till: the shopkeeper stands behind it. d = where it faces (the customer's side)
+  desk(u, v, d, w = 2, o = {}) { const ry = this.dir(d), x = this.X(u), z = this.Z(v), q = { x, z, ry }, a = out(q, 0, .95), b = out(q, 0, -.8), t = { id: `t${this.tills.length + 1}`, k: 'desk', x, z, ry, w, d: .7, seat: { ...b, ry }, pay: { ...a, ry: turn(ry + PI) }, queue: [0, 1, 2].map(i => ({ ...out(q, .3 * (i ? 1 : 0), 1.6 + i * .6), ry: turn(ry + PI) })), ...o }; this.tills.push(t); return t; }
+  // shelves along a wall, n bays of width w from (u, v) on, stepping by (du, dv)
+  row(n, k, dept, u, v, du, dv, d, w, dp, h, levels, o = {}) { const D = Array.isArray(dept) ? dept : [dept]; for (let i = 0; i < n; i++) this.sh(k, D[Math.min(D.length - 1, Math.floor(i * D.length / n))], u + du * i, v + dv * i, d, w, dp, h, levels, o); }
+}
+// five boards of a wall shelf, a low double shelf, a display table
+export const WALLS = { L: [.15, .55, .92, 1.28, 1.62], o: { gaps: [.38, .35, .34, .32, .34], parts: 2 } }, LOW = { L: [.12, .5, .88], o: { gaps: [.35, .35, .5], parts: 2 } }, TABLE = { L: [.75], o: { gaps: [.45], parts: 3 } };

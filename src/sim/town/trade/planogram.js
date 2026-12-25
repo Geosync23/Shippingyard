@@ -2,7 +2,7 @@
 import { hash } from '../../rng.js'; import { capOf } from '../../../goods/rack.js';
 export const deptOf = it => it.dept || it.cat;
 // a department without goods of its own borrows from these
-const ELSE = { homeware: ['cleaning', 'paper'], tasting: ['cheese'], cafe: ['pastry'] };
+const ELSE = { homeware: ['cleaning', 'paper'], tasting: ['cheese'], cafe: ['pastry'], remedy: ['bath', 'pharmacy'], lighting: ['homeware'], art: ['toys'], office: ['desk'], desk: ['office'], appliances: ['homeware'], small: ['hardware'], music: ['electronics'], garden: ['hardware'] };
 const DRY = new Set(['breakfast', 'coffee', 'spread', 'baking', 'pasta', 'tins', 'sauce', 'snacks', 'sweets', 'drinks', 'wine', 'pets', 'cleaning', 'paper', 'bath', 'homeware']);
 export function planogram(plan, items, seed = 7) {
   const depts = {}; for (const it of items) (depts[deptOf(it)] ||= []).push(it); const by = {}; for (const s of plan.shelves) (by[s.dept] ||= []).push(s); const dry = items.filter(i => !i.cold && DRY.has(deptOf(i)) && i.size[1] < 40), memo = new Map();

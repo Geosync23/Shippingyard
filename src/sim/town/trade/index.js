@@ -1,16 +1,16 @@
 // TRADE: the ten businesses of Main Street and the goods in them. sim.town.trade. Contract: docs/TOWN.md 2 and 3, notes: docs/parts/trade.md
 import { Lots } from './lots.js'; import { Shop } from './shop.js'; import { RULES } from './rules.js'; import { supply } from './supply.js'; import { visitors } from './visitors.js';
-import { grocery } from '../../../shared/town/shops/grocery.js'; import { SHOPS, SHOP } from '../../../shared/townplan.js'; import { ADDRESS } from '../../../shared/addressbook.js';
-const PLANS = { grocery };
+import { grocery } from '../../../shared/town/shops/grocery.js'; import * as MAIN from '../../../shared/town/shops/main.js'; import { SHOPS, SHOP } from '../../../shared/townplan.js'; import { ADDRESS } from '../../../shared/addressbook.js';
+const PLANS = { grocery, ...MAIN };
 export const POSTS = Object.fromEntries(Object.entries(RULES).map(([k, r]) => [k, r.posts]));
 export function trade(sim, town) {
   const { core } = sim, T = { sim, town, core, POSTS, lots: new Lots(core), nOrder: 0, biz: town.biz, fresh: new Set(['fruit', 'veg', 'fish', 'flowers', 'dairy', 'deli']), street: false };
-  T.make = (item, v, from, n = 1) => T.lots.make(item, v, from, n); T.used = T.use = (lot, n, how) => T.lots.used(lot, n, how); T.holder = f => T.lots.holder(f); T.lot = id => T.lots.by.get(id); T.history = l => T.lots.history(l); T.count = i => T.lots.count(i); T.check = () => T.lots.check(); town.lots = T.lots.by;
+  T.make = (item, v, from, n = 1) => T.lots.make(item, v, from, n); T.waiting = {}; T.used = T.use = (lot, n, how) => T.lots.used(lot, n, how); T.holder = f => T.lots.holder(f); T.lot = id => T.lots.by.get(id); T.history = l => T.lots.history(l); T.count = i => T.lots.count(i); T.check = () => T.lots.check(); town.lots = T.lots.by;
   for (const s of SHOPS) if (PLANS[s.id]) town.biz[s.id] = new Shop(T, s.id, PLANS[s.id](), RULES[s.id]);
   Object.assign(T, supply(T), visitors(T));
   T.visit = (p, id, o) => town.biz[id].visit(p, o); T.work = (p, id, job) => town.biz[id].work(p, job);
   // a parcel for a shop, brought by the courier
-  T.receive = (id, q, p) => { const b = town.biz[id]; for (const l of q.lines || []) { if (!sim.goods.item(l.id)) continue; const n = l.qty || 1, lot = T.lots.make(l.id, l.v || 0, { kind: 'parcel', parcel: q.no, unit: q.unit || null, hist: q.hist, clock: core.clock }, n); if (b) { b.back.push({ lot, n, k: 1, per: Math.max(1, n), at: b.place(b.coldOf(sim.goods.item(l.id))), res: null }); const o = b.orders.find(o => o.parcel == q.no && o.item == l.id); if (o) { o.state = 'here'; b.orders.splice(b.orders.indexOf(o), 1); } } else T.lots.used(lot, n, 'into a shop that is not open yet'); } b?.say(`Parcel ${q.no}: ${q.text || 'goods'}`); };
+  T.receive = (id, q, p) => { const b = town.biz[id]; if (q.wasFor) { (T.waiting[q.wasFor] ||= []).push(q); b?.say(`Parcel ${q.no} waits to be fetched`); return; } for (const l of q.lines || []) { if (!sim.goods.item(l.id)) continue; const n = l.qty || 1, lot = T.lots.make(l.id, l.v || 0, { kind: 'parcel', parcel: q.no, unit: q.unit || null, hist: q.hist, clock: core.clock }, n); if (b) { b.back.push({ lot, n, k: 1, per: Math.max(1, n), at: b.place(b.coldOf(sim.goods.item(l.id))), res: null }); const o = b.orders.find(o => o.item == l.id && o.van); if (o && (o.got += n) >= o.n) b.orders.splice(b.orders.indexOf(o), 1); } else T.lots.used(lot, n, 'into a shop that is not open yet'); } b?.say(`Parcel ${q.no}: ${q.text || 'goods'}`); };
   // somebody at home orders by parcel: Magpie packs it, the van brings it
   const at = new Map(ADDRESS.filter(a => a.home || a.biz).map(a => [a.home || a.biz, a])); T.addressOf = id => at.get(id);
   T.order = (home, lines, r) => { const a = at.get(home), H = sim.hub; if (!a || !H?.work?.orderFor) return null; return H.work.orderFor(a, lines); };
