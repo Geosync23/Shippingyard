@@ -32,7 +32,7 @@ A builder is `f(C)`; put it into `areas.js`.
 Building this part 1.5 to 2 s here. About 330 k triangles merged, plus instanced plants. Opening view upright: 135 calls, 1.02 million triangles. Everything from 1700 m: 320 calls, 1.8 million. The budget of 600 k and 80 calls for this part alone was **not measured separately**.
 
 ## Looked at
-Day, dusk, night, rain, fog; opening view, old harbour, hill town, north, west, beach, marina, 412x915. Not tested: a real phone. Not looked at closely: the breakwater, the bird hide, the inside of the tunnels, the hill railway in motion.
+Day, dusk, night, rain, fog; opening view, old harbour, hill town, north, west, beach, marina, breakwater gap, 412x915. Not tested: a real phone. Not looked at closely: the lettering on the brick mills (moved last, not seen since), the bird hide, the inside of the tunnels, the hill railway in motion.
 
 ## Open, in this order
 1. People: nobody walks outside the fence. Planned as `src/sim/promenade.js`, about 60 along `WALKS` with `people.line`.
