@@ -1,5 +1,5 @@
 // THE INTERFACE SHELL: clock, speeds, news line, places, settings, the sheet that shows cards, the marker, following, standing inside.
-import { $, el, btn, esc, hm, DAYS, cap, touch, parseSel, inMin } from './dom.js'; import { flag, icon } from './flags.js'; import { card } from './cards.js'; import { PLACES } from './places.js'; import { Control } from './control.js'; import { Film } from './film.js'; import { Screens } from './screens.js'; import { Record } from './record.js'; import { Sound } from '../sound.js'; import { Menu } from './menu.js'; import { PLACE } from './guide.js';
+import { $, el, btn, esc, hm, DAYS, cap, touch, parseSel, inMin } from './dom.js'; import { flag, icon } from './flags.js'; import { card } from './cards.js'; import { PLACES } from './places.js'; import { Control } from './control.js'; import { Film } from './film.js'; import { Screens } from './screens.js'; import { Record } from './record.js'; import { Sound } from '../sound.js'; import { Menu } from './menu.js'; import { PLACE } from './guide.js'; import { Story } from '../story/view.js';
 const SPEEDS = [0, 1, 4, 16, 40], KEY = 'port-linnet';
 const WX = { clear: 'Clear', cloud: 'Cloudy', rain: 'Rain', fog: 'Fog', snow: 'Snow', storm: 'Storm' }, COMP = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 export class UI {
@@ -10,7 +10,7 @@ export class UI {
     SPEEDS.forEach((s, i) => { const b = btn('', s ? String(s) : icon('pause'), () => this.speed(s), s ? `Speed ${s}` : 'Pause'); $('speed').append(b); }); this.speed(1);
     this.dock = {}; const D = (k, ic, name, f) => { const b = this.dock[k] = btn('', icon(ic) + `<span>${name}</span>`, f); $('dock').append(b); };
     D('menu', 'menu', 'Menu', () => this.menu.open()); D('places', 'places', 'Places', () => this.toggle('places')); D('control', 'control', 'Control', () => this.ctl.isOpen ? this.ctl.close() : this.ctl.open()); D('film', 'film', 'Film', () => this.toggle('films')); D('sound', 'mute', 'Sound', () => this.mute()); D('settings', 'set', 'Settings', () => this.toggle('settings'));
-    this.ctl = new Control(this, $('ctl')); this.film = new Film(this, $('film')); this.menu = new Menu(this, PLACE);
+    this.ctl = new Control(this, $('ctl')); this.film = new Film(this, $('film')); this.menu = new Menu(this, PLACE); this.story = new Story(this);
     $('clock').onclick = () => this.toggle('today'); $('news').onclick = () => { const e = this.newsItem; if (e) this.goTo(this.refSel(e.ref)); $('news').classList.remove('on'); };
     this.sim.core.on('say', e => { if (!this.lastSay || e.t - this.lastSay > 3) { this.queue = e; } });
     // anything with data-sel leads to the thing itself in the picture
@@ -18,7 +18,7 @@ export class UI {
     const leave = btn('b dark', 'Step out', () => this.stepOut()); $('leave').append(leave); this.padLook($('pad'));
     E.onTap = (s, x, y) => this.tap(s, x, y); const rig = E.rig, pan = rig.pan.bind(rig), user = () => { this.fade = 0; this.hideHint('move'); this.film.touched?.(); };
     rig.onUser = user; rig.pan = (dx, dy) => { if (E.follow && Math.hypot(dx, dy) > 0) this.unfollow(); pan(dx, dy); }; // turning and zooming keep following, moving away stops it
-    addEventListener('keydown', e => { if (e.target.closest?.('input')) return; const k = e.key; if (k == ' ') { e.preventDefault(); this.speed(this.E.paused ? this.lastSpeed || 1 : 0); } else if (k >= '1' && k <= '4') this.speed(SPEEDS[+k]); else if (k == 'Escape') { if (this.film.on) this.film.stop(); else if (this.menu.isOpen) this.menu.at == 'home' ? this.menu.close() : this.menu.go('home'); else if (this.inside) this.stepOut(); else if (this.kind) this.close(); else this.ctl.close(); } });
+    addEventListener('keydown', e => { if (e.target.closest?.('input')) return; const k = e.key; if (k == ' ') { e.preventDefault(); this.speed(this.E.paused ? this.lastSpeed || 1 : 0); } else if (k >= '1' && k <= '4') this.speed(SPEEDS[+k]); else if (k == 'Escape') { if (this.ub?.on) this.ub.close(); else if (this.film.on) this.film.stop(); else if (this.menu.isOpen) this.menu.at == 'home' ? this.menu.close() : this.menu.go('home'); else if (this.inside) this.stepOut(); else if (this.kind) this.close(); else if (this.story.on) this.story.leave(); else this.ctl.close(); } });
     addEventListener('resize', () => this.center()); this.apply(); E.overlay = dt => this.frame(dt); setTimeout(() => this.hint('move', 'One finger turns, two fingers move, pinch zooms. Tap anything'), E.speed ? 1500 : 0); document.fonts?.ready.then(() => this.t = 0); this.placeList = [...PLACES]; for (const k in E.view) for (const p of E.view[k].places || []) if (!this.placeList.some(q => q.name == p.name)) this.placeList.push({ id: k + ':' + (p.id || p.name), flag: 'H', ...p, look: p.look || p }); }
   // ---- time
   speed(s) { const E = this.E; E.paused = !s; if (s) { E.speed = s; this.lastSpeed = s; } [...$('speed').children].forEach((b, i) => { const on = SPEEDS[i] == s; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
@@ -27,6 +27,7 @@ export class UI {
   hint(id, text, s = 9) { if (this.hints[id]) return; this.hints[id] = text; const h = $('hint'); h.textContent = text; h.classList.add('on'); this.hintId = id; this.fade = s; }
   hideHint(id) { if (!id || this.hintId == id) { $('hint').classList.remove('on'); this.hintId = null; } }
   // ---- choosing things
+  unbox(o) { import('../goods/unbox.js').then(m => { this.ub ||= new m.Unbox(this); this.ub.open(o); }).catch(e => { console.error('unbox', e); o.close?.(); }); }
   tap(s, x, y) { if (this.film.on) return this.film.tapped(); if (this.menu.isOpen) return; this.hideHint(); if (!s) { if (this.kind) this.close(); return; } this.select(s, { fly: false }); }
   select(s, o = {}) { this.hidePanel(); this.E.sel = s; this.show('card', card(this, s)); if (o.fly) this.goTo(s, true); }
   // fly to a thing and open its card
@@ -64,7 +65,7 @@ export class UI {
   frame(dt) { const E = this.E; UIref = this;
     if (this.fade > 0 && (this.fade -= dt) <= 0) this.hideHint();
     const m = $('mark'), p = !this.film.on && !this.inside && E.sel ? E.posOf(E.sel) : null; let on = false; if (p) { const tall = { person: 1.9, box: 2.9, vehicle: 4.3, crane: 44, ship: 34, parcel: .4, train: 5, building: 16, boat: 9 }[E.sel.kind] ?? 3, q = E.project(p.x, (p.y || 0) + (p.h ?? tall), p.z); on = q.front && q.x > -40 && q.x < innerWidth + 40; if (on) m.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; } if (on != this.markOn) { this.markOn = on; m.classList.toggle('on', on); }
-    this.film.frame(dt); this.menu.frame(dt); this.sound.update(dt); this.rec.update(); if (this.ctl.isOpen) this.ctl.frame(dt); this.screens.frame(dt);
+    this.film.frame(dt); this.menu.frame(dt); this.story.frame(dt); this.ub?.frame(dt); this.sound.update(dt); this.rec.update(); if (this.ctl.isOpen) this.ctl.frame(dt); this.screens.frame(dt);
     if ((this.t -= dt) > 0) return; this.t = .33; const c = this.clockText(), ck = $('clock'); const [a, b] = ck.children; if (a.textContent != c.hm) a.textContent = c.hm; if (b.children[0].textContent != c.day) b.children[0].textContent = c.day; if (b.children[1].textContent != c.wx) b.children[1].textContent = c.wx;
     if (this.cur) { if (E.sel && this.kind == 'card' && !E.posOf(E.sel) && this.cur.gone?.()) this.close(); else { this.cur.head(); for (const q of this.cur.parts) q?.update?.(); } }
     const N = $('news'); if (this.newsLeft > 0 && (this.newsLeft -= .33) <= 0) N.classList.remove('on'); if (this.queue && this.set.news && !(this.newsLeft > 5.4)) { const e = this.newsItem = this.queue; this.queue = null; const s = this.refSel(e.ref); N.innerHTML = `<time>${hm(e.clock)}</time><span>${esc(e.text)}</span>` + (s ? icon('go') : ''); N.disabled = !s; N.classList.add('on'); this.newsLeft = 8; } }

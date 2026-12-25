@@ -3,7 +3,7 @@ import { el, btn, esc, hm, stencil } from './dom.js'; import { icon } from './fl
 const PAINT = ['#17639a', '#a8431a', '#1f7450', '#43525e', '#7b3240', '#8a5a00'];
 export class Menu {
   constructor(ui, C) { this.ui = ui; this.C = C; this.isOpen = false; this.at = 'home'; this.n = 0; this.tour = 0; this.tt = 0; const st = el('style'); st.textContent = css; document.head.append(st); this.box = el('div'); this.box.id = 'menu'; this.box.setAttribute('role', 'dialog'); this.box.setAttribute('aria-label', 'Main menu'); ui.root.append(this.box); addEventListener('resize', () => this.isOpen && this.aside()); }
-  open(page = 'home', n) { const ui = this.ui; if (ui.film.on) ui.film.stop(); ui.ctl.close(); ui.close(); if (ui.inside) ui.stepOut(true); this.isOpen = true; this.box.classList.add('on'); document.body.classList.add('menu'); this.go(page, n); }
+  open(page = 'home', n) { const ui = this.ui; ui.story.leave(); if (ui.film.on) ui.film.stop(); ui.ctl.close(); ui.close(); if (ui.inside) ui.stepOut(true); this.isOpen = true; this.box.classList.add('on'); document.body.classList.add('menu'); this.go(page, n); }
   close() { if (!this.isOpen) return; this.isOpen = false; this.roof(false); this.w = null; this.shot = null; this.ui.E.sel = null; this.box.classList.remove('on'); this.box.innerHTML = ''; document.body.classList.remove('menu', 'bars'); this.ui.center(); }
   roof(off) { const h = this.ui.E.view.hub; if (h && 'force' in h && (off || this.roofOff)) { h.force = off ? 1 : null; this.roofOff = off; } } // pages about the hub take its roof off
   // ---- building blocks. A choice is a container: {name, line, pic or time, color, f}
@@ -22,7 +22,7 @@ export class Menu {
     else if (page == 'set') B.append(this.sheet({ t: 'Settings', code: 'PL SET', back: () => this.go('home'), extra: ui.settingsBox() }));
     this.aside(); }
   place() { const l = this.box.querySelector('.list.long'), b = this.box.querySelector('.bar1'); if (l && b && innerWidth < innerHeight) b.style.bottom = innerHeight - l.getBoundingClientRect().top + 6 + 'px'; else if (b) b.style.bottom = ''; }
-  act(k) { if (k == 'story') { const s = this.ui.sim.story; this.close(); s.next(); const n = s.now, q = n?.parcel ? { kind: 'parcel', id: n.parcel.i ?? n.parcel.id ?? n.parcel } : n?.unit ? { kind: 'box', id: n.unit.i ?? n.unit } : null; if (q) { this.ui.goTo(q); this.ui.follow(q); } } }
+  act(k) { if (k == 'story') { this.close(); this.ui.story.begin(); } }
   // ---- the camera goes to what one reads about
   fly(s, k = 2.2) { if (!s) return; this.shot = s; if (s.sel && !s.nomark) this.ui.E.sel = s.sel; const p = s.track?.(); this.ui.E.look({ ...s, at: p || s.at || [0, 0, 0], k }); }
   aside() { const r = this.ui.E.rig, up = innerWidth < innerHeight, e = this.box.querySelector('.wb,.list'), q = e?.getBoundingClientRect(); this.place(); if (up) { r.go.x = 0; r.go.y = q && this.at != 'home' ? (innerHeight - q.top) / 2 - 10 : innerHeight * .1; } else { r.go.y = 0; r.go.x = q ? -(q.right) / 2 : 0; } }
