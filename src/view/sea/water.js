@@ -106,13 +106,16 @@ void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;ve
  vec3 amb=hor*.55+top*.35;vec3 lightIn=amb+sunC*sunUp*(.55+.45*sh)*.95*(1.-cloud*.45);vec3 c=body*lightIn;c=mix(c,rf,F);
  // ---- sun: glints on single facets near by, further off a path of sparks whose size stays the same on the screen
  vec3 Hv=normalize(V+sunD);vec2 need=-Hv.xz/max(Hv.y,.06);float nh=max(dot(N,Hv),0.);float gl=(pow(nh,1400.)*26.+pow(nh,220.)*1.1)*(1.-smoothstep(.02,.35,pq));
- {vec2 dm=need-sl.xy*.8;float sg=RMS*ra*.95+.03;float env=exp(-dot(dm,dm)/(2.*sg*sg))*smoothstep(.02,.25,pq)*smoothstep(1.2,.2,dot(need,need));if(env>.004){float az=atan(toC.z,toC.x);vec2 q=vec2(az*7.002817,log(dist)*3.4);float a=textureLod(tRip,q+vec2(.03,.17)*t,0.).b,b=textureLod(tRip,q*vec2(2.,1.9)+vec2(-.05,.27)*t,0.).b;
+ {vec2 dm=need-sl.xy*.8;float sg=RMS*ra*.95+.03;float env=exp(-dot(dm,dm)/(2.*sg*sg))*smoothstep(.02,.25,pq)*smoothstep(1.2,.2,dot(need,need));if(env>.004){float hd=max(1.,length(toC.xz));vec2 q=vec2(atan(toC.z,toC.x)/6.2831853,log(dist));
+ // a spark is about six pixels wide and two high wherever the camera stands: two neighbouring powers of two, blended (whole numbers round the circle, so there is no seam)
+ float hi=smoothstep(.15,.75,V.y);vec2 want=vec2(1.3,.8)*smoothstep(.05,.35,V.y)+log2(vec2(1./(76.*pmin/(6.2831853*hd)),1./(34.*px/dist)));vec2 lo=floor(want),fr=want-lo,a0=exp2(max(lo,0.)),a1=a0*2.;
 #ifdef LITE
- float c2=.5+.22*sin(q.x*3.+t*.4)*sin(q.y*2.3-t*.7);
+ vec2 ar=exp2(max(floor(want+.6),0.));float a=textureLod(tRip,q*ar+vec2(.03,.17)*t,0.).b,b=textureLod(tRip,q*ar*vec2(1.,2.)+vec2(-.05,.27)*t+.37,0.).b;float n=.5+(mix(a,b,.5)-.5)*1.13;
 #else
- float c2=textureLod(tRip,q*vec2(.25,.31)+vec2(.01,.05)*t,0.).b;
+ float a=textureLod(tRip,q*a0+vec2(.03,.17)*t,0.).b,b=textureLod(tRip,q*vec2(a1.x,a0.y)+vec2(-.05,.27)*t,0.).b,c1=textureLod(tRip,q*vec2(a0.x,a1.y)+vec2(.02,-.21)*t,0.).b,d1=textureLod(tRip,q*a1+vec2(-.04,.24)*t,0.).b;
+ float n=mix(mix(a,b,fr.x),mix(c1,d1,fr.x),fr.y);float k2=1./sqrt(max(.25,dot(vec4((1.-fr.x)*(1.-fr.y),fr.x*(1.-fr.y),(1.-fr.x)*fr.y,fr.x*fr.y),vec4((1.-fr.x)*(1.-fr.y),fr.x*(1.-fr.y),(1.-fr.x)*fr.y,fr.x*fr.y))));n=.5+(n-.5)*k2*.8;
 #endif
- float sp=smoothstep(.57,.72,a*.5+b*.5+(c2-.5)*.25);gl+=env*(.06+sp*3.6);}}
+ float sp=smoothstep(.57+.17*(1.-env)+.05*hi,.80+.10*(1.-env),n)*mix(1.,.55,hi);gl+=env*(.06+sp*3.6);}}
  c+=sunC*gl*sh*(1.-cover)*(1.-cloud*.75)*mix(1.,1.5,uNight);
  // foam: at the edge of the land, along hulls, on crests out at sea
  float cap=smoothstep(.34,.62,hgt)*smoothstep(4.5,9.,uWind)*(.5+.5*swellAt(vP));if((bd.x<36.||hull<1.2||cap>.01)&&dist<2200.){

@@ -31,7 +31,7 @@ Everything here is registered and runs in the shared page. Cranes and boxes have
 - **Wild life** (`wild.js`): porpoises for four minutes in every fifteen, seals on the skerries, one in the old harbour; all from the clock. `kind: 'wild'` in pick, pos, facts.
 - **Wheelhouse** (`bridgeroom.js`): drawn only while the camera is within 9 m.
 - **Out of the picture**: ships, boats and cranes skip their whole update when they are not in view (script in the sorting hall: ships .5 ms, cranes .1, boxes .3).
-- **Glitter** (water.js): an envelope of how much of the water leans towards the sun, cut into dashes whose size stays the same on the screen.
+- **Glitter** (water.js): an envelope of how much of the water leans towards the sun, cut into sparks. Their size is worked out from the size of a pixel (`want`); a fixed size looked fine from a boat and like scraps of white paper from above.
 - **Far away**: tanks, flat racks, covers have simple shapes (boxes_geo.js, 230 m; shipgeo.js); beyond 460 m ships cast the shadow of their simple shape (`ghost`); from more than 150 m up the water uses every second line of its mesh.
 - `sim.harbour.moving()`: everything big under way, best first (menu, film). A grain coaster is just coming in when the simulation starts and calls several times a day.
 - **Tags** in the ship material: 1 hull, 2 funnel colour, 3 accent, 4.xx window (lit when xx > .46), 5 lamp.
