@@ -1,5 +1,6 @@
 // The parts of the picture, one line each: [name, words for the loading screen, module]. A module exports create(E) and returns {group?, update?(dt, alpha), pick?(ray) -> {kind, id, d} | null, places?: [...]}
 import * as hub from './hub/index.js';
+import * as town from './town/index.js';
 import * as boxes from './boxes.js';
 import * as cranes from './cranes.js';
 import * as port from './port/index.js';
@@ -13,6 +14,7 @@ import * as debug from './debug.js';
 export const parts = [
   ['world', 'Raising the hills', world],
   ['hub', 'Switching on the belts', hub],
+  ['town', 'Opening the shutters on Main Street', town],
   ['boxes', 'Stacking the containers', boxes],
   ['cranes', 'Raising the cranes', cranes],
   ['port', 'Paving the quay', port],
