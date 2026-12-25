@@ -20,7 +20,8 @@ Everything here is registered and runs in the shared page. Cranes and boxes have
 ## How it works
 - **Waves**: two swells and five chop waves of fixed direction; the wind only weighs them. Swell is stopped by the breakwater, some comes through the gap. `sim.harbour.wt` is their clock.
 - **Water mesh**: a fan of 150 x 300 cells (90,000 triangles) from the foot of the camera to 7 km, finer near by. Waves shorter than a cell are left out of the shape, but the shading is computed per pixel, so nothing swims. Looking steeply down it becomes a full circle.
-- **Reflections**: the mirrored ray is tested against up to eight hull boxes; quay lamps and town lights are computed, not rendered.
+- **Ripples**: `ripples.js` makes one tile of real wavelets (sea spectrum, Fourier transform, pointed crests, .7 s). The shader lays it down in three sizes (27, 11, 4 m), turned against each other. What is finer than a pixel is not drawn but counted as roughness (`sig`): the far water gets calm and pale instead of streaky. Near the camera the biggest size also lifts the mesh (picture only, a few centimetres).
+- **Reflections**: a softened normal (full along the line of sight, less across it) is mirrored; hulls, quay wall and hills are met with wide smooth edges that grow with distance. Never decide hit or miss per pixel: that gave oil stains.
 - **Response** (`respond`): damped springs for heave, pitch and roll, fed with wave heights under the hull. Period 1.2 + .6 * root of the length. Boats also lift the bow at speed, lean in turns; yachts heel to the wind.
 - **Vessels run on `Track`s** of poses with speed limits and inertia; `arm` turns turning into metres. Tugs and pilot boat use `attend`: catch up with a slot beside a ship, lock on, then the slot moves. `order()` cancels the old task of a boat.
 - **Traffic control**: phases `in`, `basin`, `off`, `out`, `x`. Leaving ships first. Ships outside wait in `line`, 340 m apart. No ship passes the outer buoys before two tugs are ready.
@@ -43,7 +44,7 @@ Seen: arrival, swing, berthing, ships alongside, open hold, covers on the quay, 
 
 ## Weak, and next
 1. The things not seen above; then the open list in `cranes.md`.
-2. Still touching in 72 h of the soak with three times the real traffic: two yachts, pilot boat and the cruise ship or a waiting ship (seconds), a tug and a ship that leaves while others wait (up to 7 m, 17 s; `EARLY=1`). Nothing at the pier any more.
+2. Still touching in 72 h of the soak with three times the real traffic: two yachts, pilot boat and the cruise ship or a waiting ship (seconds), fishing boats leaving together and boats near the pier (up to 5 m, 1 to 17 s; `EARLY=1`). Nothing at the pier any more.
 3. Two ships of the same class look alike except for paint and rust.
 4. Slipway light at night, people on the promenade (world.md).
 

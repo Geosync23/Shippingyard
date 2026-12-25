@@ -58,7 +58,7 @@ void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;ve
  float F=.02+.98*pow(1.-nv,5.*exp(-2.69*sig))/(1.+22.7*pow(sig,1.5));
  vec3 R=reflect(-V,N);R.y=max(R.y,0.)+.02+sig*.55*(1.-R.y);R=normalize(R);
  // ---- what stands around the water is mirrored softly: the picture is stretched towards the eye, broken by the waves, and the edges get wider with distance
- vec2 vd=normalize(toC.xz+1e-4);float along=dot(s,vd);vec2 sm_=vd*along*.85+(s-vd*along)*.22;vec3 Nm=normalize(vec3(-sm_.x,1.,-sm_.y));vec3 Rs=reflect(-V,Nm);Rs.y=abs(Rs.y)+.015;Rs=normalize(Rs);float spread=.05+.42*ra*RMS+sig*.8;
+ vec2 vd=normalize(toC.xz+1e-4);float along=dot(s,vd);vec2 sm_=vd*along*.85+(s-vd*along)*.42;vec3 Nm=normalize(vec3(-sm_.x,1.,-sm_.y));vec3 Rs=reflect(-V,Nm);Rs.y=abs(Rs.y)+.015;Rs=normalize(Rs);float spread=.05+.42*ra*RMS+sig*.8;
  vec3 day=sunC*(1.-uNight*.92);vec3 rf=skyAt(R);float cover=0.;
  // hills behind the port, seen to the north
  {float n=smoothstep(.05,.5,-Rs.z)*(1.-smoothstep(900.,1300.,vP.y));float hh=.085+.05*texture2D(tRip,vec2(atan(Rs.x,-Rs.z)*.22,.37)).b;float k=n*(1.-smoothstep(hh-.05,hh+.07,Rs.y));rf=mix(rf,vec3(.045,.085,.032)*(day*.75+hor*.6),k*.62);cover=k*.4;}
@@ -68,14 +68,14 @@ void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;ve
  // hulls with what is on deck
  float hull=99.;for(int i=0;i<${NH};i++){vec4 A=uHullA[i],B=uHullB[i];if(B.x<1.)continue;vec2 d=vP-A.xy;float dd=dot(d,d);if(dd>250000.)continue;vec2 q=vec2(d.x*A.z-d.y*A.w,d.x*A.w+d.y*A.z);float u=clamp((q.x-B.x*.36)/(B.x*.64),0.,1.),ua=clamp((-q.x-B.x*.62)/(B.x*.38),0.,1.),b=B.y*(1.-pow(u,1.75))*(1.-.52*ua*ua);vec2 e=vec2(abs(q.x)-B.x,abs(q.y)-b);hull=min(hull,length(max(e,0.))+min(max(e.x,e.y),0.));
   vec2 dr=vec2(Rs.x*A.z-Rs.z*A.w,Rs.x*A.w+Rs.z*A.z);float zs=sign(q.y+1e-5);float tz=dr.y*zs<-.02?max(0.,(abs(q.y)-B.y)/(-dr.y*zs)):1e5;float xs=sign(q.x+1e-5);float tx=dr.x*xs<-.02?max(0.,(abs(q.x)-B.x*.95)/(-dr.x*xs)):1e5;
-  float a1=tz,x1=q.x+dr.x*tz;float w1=1.5+a1*spread*.35;float k1=a1<2000.?1.-smoothstep(B.x*.97-w1*1.6,B.x*.97+w1*.4,abs(x1)):0.;float a2=tx,z2=q.y+dr.y*tx;float k2=a2<2000.?1.-smoothstep(B.y-1.,B.y+1.+a2*spread*.3,abs(z2)):0.;
+  float a1=tz,x1=q.x+dr.x*tz;float w1=3.5+a1*spread;float k1=a1<2000.?1.-smoothstep(B.x*1.05-w1*1.3,B.x*1.05+w1*.6,abs(x1)):0.;float a2=tx,z2=q.y+dr.y*tx;float k2=a2<2000.?1.-smoothstep(B.y-1.,B.y+1.+a2*spread*.3,abs(z2)):0.;
   float useSide=step(k2,k1);float a=mix(a2,a1,useSide),k=max(k1,k2);if(k<.004)continue;float hx=mix(xs*B.x,x1,useSide),y=Rs.y*a,wy=.35+a*spread*.42;float inX=1.-smoothstep(.70,.92,abs(hx)/B.x);float top_=mix(B.z,B.w,inX);k*=1.-smoothstep(top_-wy*1.4,top_+wy*.6,y);k*=1.-smoothstep(330.,500.,sqrt(dd));
   float bay=floor(hx/14.4),tier=floor((y-B.z)/2.72);vec3 bc=.5+.5*cos(6.283*(hsh(vec2(bay,tier+float(i)*13.))+vec3(0.,.33,.6)));bc=mix(bc*bc*.42,vec3(.13,.115,.11),smoothstep(.6,3.2,wy)*.85);if(uHullD[i].g>.5)bc=mix(vec3(.78,.78,.75),vec3(.10,.15,.18),mix(step(.42,fract(y/2.85))*step(.25,fract(hx/2.9)),.42,smoothstep(.3,1.5,wy))*.7);
   vec3 col=mix(uHullC[i],bc,smoothstep(B.z-wy*.7,B.z+wy*.7,y));float lit=.30+.6*max(0.,dot(normalize(sunD.xz+1e-4),-normalize(Rs.xz+1e-4)))*step(.02,sunD.y);col*=day*lit+hor*.45+top*.12;
-  float wn=mix(step(.6,hsh(vec2(floor(hx/2.6),floor(y/2.9)))),.3+.2*hsh(vec2(floor(hx/9.),2.)),smoothstep(.4,1.6,wy));col+=uGlow*uNight*wn*uHullD[i].r*smoothstep(B.z-wy,B.z+wy,y);rf=mix(rf,col,k*.94);cover=max(cover,k);}
+  float wn=mix(step(.6,hsh(vec2(floor(hx/2.6),floor(y/2.9)))),.3+.2*hsh(vec2(floor(hx/9.),2.)),smoothstep(.4,1.6,wy));col+=uGlow*uNight*wn*uHullD[i].r*smoothstep(B.z-wy,B.z+wy,y);col=mix(vec3(dot(col,vec3(.33))),col,.86);k*=.93*(.35+.65*exp(-a*.012));rf=mix(rf,col,k);cover=max(cover,k);}
  // ---- colour of the water itself: clear green-blue, lighter in the shallows and where the light shines through a crest
  float sh=getShadowMask();float sunUp=clamp(sunD.y*2.2+.1,0.,1.);float dp=bd.y;
- vec3 deep=vec3(.0035,.052,.072),mid=vec3(.008,.118,.132),shal=vec3(.085,.43,.37);vec3 body=mix(shal,mix(mid,deep,smoothstep(5.,17.,dp)),1.-exp(-dp*.30));body=mix(body,vec3(.40,.36,.24),exp(-dp*2.2)*.6);body*=.84+.22*gust+.16*(patch_-.5);
+ vec3 deep=vec3(.0035,.056,.068),mid=vec3(.008,.118,.132),shal=vec3(.085,.43,.37);vec3 body=mix(shal,mix(mid,deep,smoothstep(5.,17.,dp)),1.-exp(-dp*.30));body=mix(body,vec3(.40,.36,.24),exp(-dp*2.2)*.6);body*=.84+.22*gust+.16*(patch_-.5);
  float hgt=sl.z+(r1.b-.5)*2.*RTOP*TA*ra*fd.x;vec2 sd=normalize(sunD.xz+1e-4);float thin=clamp(.5+hgt*2.2,0.,1.);float back=max(0.,dot(-V.xz,sd));body+=vec3(.006,.105,.092)*thin*thin*(.25+.95*back)*clamp(.35+length(s)*2.2,0.,1.)*.55;
  body*=1.+clamp(-dot(s,sd)*1.5,-.4,.6);
  vec3 amb=hor*.55+top*.35;vec3 lightIn=amb+sunC*sunUp*(.55+.45*sh)*.95*(1.-cloud*.45);vec3 c=body*lightIn;c=mix(c,rf,F);
