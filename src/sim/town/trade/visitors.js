@@ -12,5 +12,8 @@ export function visitors(T) { const { core, sim, town } = T, P = sim.people, V =
   // somebody for a post that no resident fills
   V.temp = function* (biz, job) { const p = V.body(biz, biz.door('yard1') || biz.plan.doors[0], { role: 'clerk' }); if (!p) return; p.job = job.title; yield* biz.work(p, job); if (!p.gone) P.drop(p); };
   V.rota = function* (biz, job) { for (; ;) { const m = core.minute; if (!(m >= job.from && m < job.to - 30)) yield core.until(job.from); if (town.folk?.staff) { yield 15 / CLOCK; if (biz.staff.some(s => s.title == job.title && Math.abs(s.from - job.from) < 3)) { yield Math.max(1, core.until(job.to)); continue; } } yield* V.temp(biz, job); yield 60; } };
-  V.begin = () => { for (const k in town.biz) { const b = town.biz[k], m = core.minute; core.run(V.stream(b), 'customers'); for (const p of b.rule.posts) core.run(V.rota(b, p), 'rota'); for (const o of b.rule.orders) { const due = o.due % 1440, day = o.due > 1440; if (day ? m < due : m >= o.at && m < due) { if (!o.van) b.makeOrder(null, due); break; } } } };
+  V.guest = (biz, p, off) => { if (off) biz.guests.delete(p); else biz.guests.add(p); };
+  // now and then a fridge gives up
+  V.trouble = function* (biz) { const R = biz.R; for (; ;) { yield (900 + R.int(2600)) / CLOCK; while (!(biz.open && core.minute < biz.S.hours[1] - 150)) yield 200; biz.breakdown(); } };
+  V.begin = () => { core.run(V.trouble(town.biz.grocery), 'trouble'); for (const k in town.biz) { const b = town.biz[k], m = core.minute; core.run(V.stream(b), 'customers'); for (const p of b.rule.posts) core.run(V.rota(b, p), 'rota'); for (const o of b.rule.orders) { const due = o.due % 1440, day = o.due > 1440; if (day ? m < due : m >= o.at && m < due) { if (!o.van) b.makeOrder(null, due); break; } } } };
   return V; }
