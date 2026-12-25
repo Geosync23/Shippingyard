@@ -1,39 +1,42 @@
 // THE WATER: one mesh around the camera, fine near and coarse far, really moved by the waves of src/shared/waves.js; everything else happens per pixel:
 // ripples, colour by depth, mirrored sky, sun glitter, mirrored ships, foam at walls, hulls and crests, streaks of light at night.
 import * as THREE from 'three';
-import { WATER, MASTS } from '../../shared/layout.js'; import { GLSL_WAVES, NW, MAP, seaMap, amps } from '../../shared/waves.js'; import { U } from '../../kit.js'; import { half } from '../../shared/hull.js';
+import { WATER, MASTS } from '../../shared/layout.js'; import { GLSL_WAVES, NW, MAP, seaMap, amps } from '../../shared/waves.js'; import { U } from '../../kit.js'; import { rippleTile, RMS } from './ripples.js';
 export const NH = 8; // hulls that are mirrored and foam at the waterline
-// a tile of ripples: slope in rg, height in b, foam bubbles in a. Whole waves only, so it repeats without a seam
-function ripples(n = 256) { const H = new Float32Array(n * n), F = new Float32Array(n * n); let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647; const W = []; for (let i = 0; i < 52; i++) { const f = 2 + Math.pow(R(), 1.5) * 19, a = R() * 6.283; W.push([Math.round(Math.cos(a) * f), Math.round(Math.sin(a) * f), R() * 6.283, 1 / Math.pow(f, 1.25)]); }
-  const T = new Float32Array(1024); for (let i = 0; i < 1024; i++) T[i] = Math.sin(i / 1024 * 6.283185); for (const [a, b, p, q] of W) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) H[y * n + x] += T[((a * x + b * y) / n * 1024 + p * 163 + 1048576) & 1023] * q;
-  for (const cells of [9, 19, 41]) { const P = Array.from({ length: cells * cells }, () => [R(), R()]); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n * cells, v = y / n * cells, i = u | 0, j = v | 0; let d1 = 9, d2 = 9; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const q = P[((j + b + cells) % cells) * cells + (i + a + cells) % cells], d = Math.hypot(i + a + q[0] - u, j + b + q[1] - v); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; } F[y * n + x] += (1 - Math.min(1, (d2 - d1) * 2.6)) * (cells == 9 ? .5 : cells == 19 ? .32 : .22); } } // foam: threads between bubbles
-  const D = new Uint8Array(n * n * 4), at = (x, y) => H[((y + n) % n) * n + (x + n) % n]; let m = 0; for (const v of H) m = Math.max(m, Math.abs(v)); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, g = 9 / m; D[i * 4] = 127.5 + Math.max(-127, Math.min(127, (at(x + 1, y) - at(x - 1, y)) * 60 * g)); D[i * 4 + 1] = 127.5 + Math.max(-127, Math.min(127, (at(x, y + 1) - at(x, y - 1)) * 60 * g)); D[i * 4 + 2] = 127.5 + H[i] / m * 127; D[i * 4 + 3] = Math.min(255, F[i] * 255); }
-  const t = new THREE.DataTexture(D, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; }
 function bedTexture() { const m = seaMap(), n = m.w * m.h, D = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { D[i * 4] = Math.max(0, Math.min(255, (m.d[i] + 16) * 2)); D[i * 4 + 1] = Math.max(0, Math.min(255, m.dep[i] * 12.75)); D[i * 4 + 3] = 255; } const t = new THREE.DataTexture(D, m.w, m.h); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }
 export const shared = {}; // textures and uniforms that the wakes use as well
 export const VERT_HEAD = `${GLSL_WAVES}
 uniform sampler2D tBed;const vec4 MB=vec4(${MAP.x0.toFixed(1)},${MAP.z0.toFixed(1)},${(1 / (MAP.cell * MAP.w)).toFixed(8)},${(1 / (MAP.cell * MAP.h)).toFixed(8)});
 vec2 bedAt(vec2 p){vec4 t=texture2D(tBed,clamp((p-MB.xy+${(MAP.cell / 2).toFixed(1)})*MB.zw,.002,.998));return vec2(t.r*127.5-16.,t.g*20.);}
 `;
+// three sizes of the ripple tile, turned against each other and drifting with the wind. TA..TC: metres a tile covers
+const RIPS = () => `const float TA=27.,TB=11.3,TC=4.3,RTOP=${shared.tRip.value.top.toFixed(6)},RMS=${RMS.toFixed(3)};
+vec2 uvA(vec2 p){return vec2(p.x*.54-p.y*.84,p.x*.84+p.y*.54)/TA+vec2(-.046,.006)*uWT;}
+vec2 uvB(vec2 p){return vec2(p.x*.91-p.y*.41,p.x*.41+p.y*.91)/TB+vec2(-.082,.021)*uWT;}
+vec2 uvC(vec2 p){return vec2(p.x*.17-p.y*.985,p.x*.985+p.y*.17)/TC+vec2(-.16,-.05)*uWT;}
+float ampR(float gust){return (.42+.085*uWind)*(.62+.62*gust);}
+float shw(vec2 p){return .72+.28*chopAt(p)+.25*swellAt(p);}
+`;
 const LIGHT = `float hsh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`;
 export function makeWater(E) {
   const NR = 150, NA = 300, pos = new Float32Array((NR + 1) * (NA + 1) * 3), I = new Uint32Array(NR * NA * 6); let k = 0; for (let i = 0; i <= NR; i++) for (let j = 0; j <= NA; j++) { pos[k++] = i / NR; pos[k++] = j / NA; pos[k++] = 0; } k = 0; for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + NA + 1; I[k++] = a; I[k++] = a + 1; I[k++] = b; I[k++] = b; I[k++] = a + 1; I[k++] = b + 1; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const fineI = new THREE.BufferAttribute(I, 1), J = new Uint32Array(NR * NA / 4 * 6); k = 0; for (let i = 0; i < NR; i += 2) for (let j = 0; j < NA; j += 2) { const a = i * (NA + 1) + j, b = a + 2 * (NA + 1); J[k++] = a; J[k++] = a + 2; J[k++] = b; J[k++] = b; J[k++] = a + 2; J[k++] = b + 2; } const wideI = new THREE.BufferAttribute(J, 1); /* every second line, for a high camera */ g.setIndex(fineI);
   const V4 = () => Array.from({ length: NH }, () => new THREE.Vector4()), V3 = () => Array.from({ length: NH }, () => new THREE.Color()), own = { uC: { value: new THREE.Vector4() }, uS: { value: new THREE.Vector4() }, uHullA: { value: V4() }, uHullB: { value: V4() }, uHullC: { value: V3() }, uHullD: { value: V3() }, uWind: { value: 4 }, uRain: { value: 0 }, fogC: { value: new THREE.Color() }, fogN: { value: new THREE.Vector2() } };
-  Object.assign(shared, { uAmp: { value: new Float32Array(NW) }, uWT: { value: 0 }, tRip: { value: ripples() }, tBed: { value: bedTexture() }, uNight: U.uNight, fogC: own.fogC, fogN: own.fogN, sunC: E.S.skyU.sunC, hor: E.S.skyU.hor, top: E.S.skyU.top });
+  Object.assign(shared, { uAmp: { value: new Float32Array(NW) }, uWT: { value: 0 }, tRip: { value: rippleTile() }, tBed: { value: bedTexture() }, uNight: U.uNight, fogC: own.fogC, fogN: own.fogN, sunC: E.S.skyU.sunC, hor: E.S.skyU.hor, top: E.S.skyU.top });
   const uniforms = { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...own, ...shared, sunD: E.S.skyU.sunD, cloud: E.S.skyU.cloud, uGlow: U.uGlow };
   const mat = new THREE.ShaderMaterial({ uniforms, lights: true, toneMapped: false,
     vertexShader: `${VERT_HEAD}
-uniform vec4 uC,uS;varying vec2 vP;varying vec3 vW;varying float vH;
+uniform vec4 uC,uS;uniform sampler2D tRip;uniform float uWind;${RIPS()}varying vec2 vP;varying vec3 vW;varying float vH;
 #include <common>
 #include <shadowmap_pars_vertex>
 void main(){float u=position.x,e=(exp(uS.x*u)-1.)/(exp(uS.x)-1.);float r=uS.y*e;float an=uS.z+(position.y-.5)*uS.w;vec2 p=uC.xy+vec2(cos(an),sin(an))*r;
 float cell=uC.w*max(uS.y*uS.x*exp(uS.x*u)/(exp(uS.x)-1.)/${NR.toFixed(1)},r*uS.w/${NA.toFixed(1)});vec2 bd=bedAt(p);vec3 o=waveAt(p,wsm(.2,4.5,bd.y),max(cell,.05));o*=1.-smoothstep(1500.,3000.,r);
+float gb=smoothstep(.25,.75,texture2D(tRip,p/520.+vec2(.0021,.0013)*uWT).b);float ft=(1.-smoothstep(.5,2.6,cell))*shw(p)*wsm(.3,3.,bd.y);if(ft>.001)o.y+=(textureLod(tRip,uvA(p),log2(max(1.,cell*512./TA))).b-.5)*2.*RTOP*TA*ampR(gb)*ft;
 vP=p;vec4 worldPosition=vec4(p.x+o.x,${WATER.toFixed(2)}+o.y,p.y+o.z,1.);vW=worldPosition.xyz;vH=o.y;vec3 objectNormal=vec3(0.,1.,0.);vec3 transformedNormal=normalMatrix*objectNormal;
 #include <shadowmap_vertex>
 gl_Position=projectionMatrix*viewMatrix*worldPosition;}`,
     fragmentShader: `${VERT_HEAD}${LIGHT}
-uniform sampler2D tRip;uniform vec4 uHullA[${NH}],uHullB[${NH}];uniform vec3 uHullC[${NH}],uHullD[${NH}];uniform float uNight,uWind,uRain,cloud;uniform vec3 top,hor,sunC,sunD,uGlow,fogC;uniform vec2 fogN;varying vec2 vP;varying vec3 vW;varying float vH;
+uniform float uWind;${RIPS()}uniform sampler2D tRip;uniform vec4 uHullA[${NH}],uHullB[${NH}];uniform vec3 uHullC[${NH}],uHullD[${NH}];uniform float uNight,uRain,cloud;uniform vec3 top,hor,sunC,sunD,uGlow,fogC;uniform vec2 fogN;varying vec2 vP;varying vec3 vW;varying float vH;
 #include <common>
 #include <packing>
 #include <lights_pars_begin>
@@ -41,38 +44,49 @@ uniform sampler2D tRip;uniform vec4 uHullA[${NH}],uHullB[${NH}];uniform vec3 uHu
 #include <shadowmask_pars_fragment>
 const float MX[${MASTS.xs.length}]=float[${MASTS.xs.length}](${MASTS.xs.map(v => v.toFixed(1)).join()});
 vec3 skyAt(vec3 d){float h=max(d.y,0.);vec3 c=mix(hor,top,pow(1.-exp(-h*3.6),.9));float s=max(dot(d,sunD),0.);return c+sunC*(pow(s,6.)*.12+pow(s,60.)*.2)*(1.-cloud*.8);}
-void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;float px=dist*.0011/max(.12,V.y);vec2 bd=bedAt(vP);float shoal=wsm(.2,4.5,bd.y);
- vec3 sl=waveSlope(vP,shoal,px);sl.xy*=.35+1.3*texture2D(tRip,vP/260.+vec2(.003,-.002)*uWT).b;float t=uWT;float rough=.5+.5*swellAt(vP);float w=clamp(uWind/8.,.25,1.3);
- vec4 r1=mix(texture2D(tRip,vP/37.+vec2(.011,.007)*t),texture2D(tRip,vec2(vP.x*.8+vP.y*.6,vP.y*.8-vP.x*.6)/171.+vec2(.004,.003)*t),smoothstep(250.,900.,dist)*.75),r2=texture2D(tRip,vec2(vP.y,-vP.x)/13.7+vec2(-.019,.023)*t),r3=texture2D(tRip,vec2(vP.x+vP.y,vP.y-vP.x)/5.1+vec2(.04,-.03)*t,-.7);vec4 r4=texture2D(tRip,vec2(vP.x*.9-vP.y*.44,vP.y*.9+vP.x*.44)/2.3+vec2(-.07,.05)*t,-.7);
- float gust=smoothstep(.25,.75,texture2D(tRip,vP/520.+vec2(.0021,.0013)*t).b);float ra=w*(.55+.9*gust);
- vec2 rip=((r1.rg-.5)*.30+(r2.rg-.5)*.26+(r3.rg-.5)*.22*(1.-smoothstep(120.,420.,dist))+(r4.rg-.5)*.24*(1.-smoothstep(12.,70.,dist)))*ra;if(uRain>.02){vec4 q=texture2D(tRip,vP/1.7+vec2(.3,.21)*t);rip+=(q.rg-.5)*.35*uRain*(1.-smoothstep(40.,160.,dist));}
- vec2 s=sl.xy+rip;vec3 N=normalize(vec3(-s.x,1.,-s.y));float nv=max(dot(N,V),.02);float F=.02+.98*pow(1.-nv,5.);F*=1.-.35*smoothstep(200.,1500.,dist);
- vec3 R=reflect(-V,N);R.y=abs(R.y)+.015;R=normalize(R);
- // hulls: foam along the side, and the mirror image of ship and boxes
- float hull=99.,shade=1.;vec3 mir=vec3(0.);float hit=0.,best=1e6;vec3 Rs=reflect(-V,normalize(vec3(-s.x,1./mix(1.5,.45,smoothstep(60.,500.,dist)),-s.y)));Rs.y=abs(Rs.y)+.02;Rs=normalize(Rs);
- for(int i=0;i<${NH};i++){vec4 A=uHullA[i],B=uHullB[i];if(B.x<1.)continue;vec2 d=vP-A.xy;if(dot(d,d)>160000.)continue;vec2 q=vec2(d.x*A.z-d.y*A.w,d.x*A.w+d.y*A.z);float u=clamp((q.x-B.x*.36)/(B.x*.64),0.,1.),ua=clamp((-q.x-B.x*.62)/(B.x*.38),0.,1.),b=B.y*(1.-pow(u,1.75))*(1.-.52*ua*ua);vec2 e=vec2(abs(q.x)-B.x,abs(q.y)-b);hull=min(hull,length(max(e,0.))+min(max(e.x,e.y),0.));
-  vec3 dr=vec3(Rs.x*A.z-Rs.z*A.w,Rs.y,Rs.x*A.w+Rs.z*A.z);vec2 inv=1./(abs(dr.xz)+1e-4)*sign(dr.xz+1e-6);vec2 bx=vec2(B.x*.94,B.y);vec2 t0=(-bx*sign(inv)-q)*inv,t1=(bx*sign(inv)-q)*inv;float a=max(max(t0.x,t0.y),0.),z=min(t1.x,t1.y);
-  if(z>a&&a<best){float y=dr.y*a+.0;vec3 h=vec3(q.x,0.,q.y)+dr*a;float inX=1.-smoothstep(.72,.9,abs(h.x)/B.x);float endF=1.-smoothstep(.70,.93,abs(h.x)/B.x);float topY=mix(B.z,B.w,inX);if(y<topY){best=a;float bay=floor(h.x/14.4),tier=floor((y-B.z)/2.72),row=floor(h.z/2.54);vec3 bc=.5+.5*cos(6.283*(hsh(vec2(bay+row*7.,tier+float(i)*13.))+vec3(0.,.33,.6)));bc=mix(vec3(dot(bc,vec3(.33))),bc,.55)*.42;if(uHullD[i].g>.5)bc=mix(vec3(.80,.80,.77),vec3(.10,.15,.18),mix(step(.42,fract(y/2.85))*step(.25,fract(h.x/2.9)),.42,smoothstep(40.,140.,dist))*.75);vec3 c=y<B.z?uHullC[i]:bc;float lit=.35+.55*max(0.,dot(sunD,normalize(vec3(V.x,.6,V.z))));mir=c*(sunC*lit*(1.-uNight*.9)+hor*.5);float wn=mix(step(.6,hsh(vec2(floor(h.x/2.6),floor(y/2.9)))),.3+.2*hsh(vec2(floor(h.x/9.),2.)),smoothstep(30.,160.,dist));mir+=uGlow*uNight*wn*uHullD[i].r*step(B.z,y);hit=(1.-smoothstep(topY-5.,topY+.5,y))*endF;}}}
- float sh=getShadowMask();float sunUp=clamp(sunD.y*2.2+.1,0.,1.);
- vec3 deep=vec3(.007,.085,.120),mid=vec3(.012,.165,.190),shal=vec3(.10,.46,.40);float dp=bd.y;vec3 body=mix(shal,mix(mid,deep,smoothstep(5.,17.,dp)),1.-exp(-dp*.30));body=mix(body,vec3(.40,.36,.24),exp(-dp*2.2)*.6);body*=.80+.38*gust;
- float crest=clamp(.5+sl.z*1.1,0.,1.);body+=vec3(.01,.12,.11)*crest*crest*.5*rough*(.35+.65*max(0.,dot(-V.xz,normalize(sunD.xz+1e-4))));
- body*=1.+clamp(dot(s,normalize(sunD.xz+1e-4))*-2.6,-.45,.8);
- vec3 amb=hor*.55+top*.35;vec3 lightIn=amb+sunC*sunUp*(.55+.45*sh)*.95*(1.-cloud*.45);vec3 c=body*lightIn;
- vec3 rf=skyAt(R);
- // quay wall, waterfront and the lights behind it, seen in the water from the south
- if(R.z<-.02&&vP.x>-560.&&vP.x<960.){float tq=(vP.y)/-R.z;vec3 h=vec3(vP.x,0.,vP.y)+R*tq;if(tq>0.&&h.x>-560.&&h.x<930.){float wall=1.-smoothstep(2.6,3.4,h.y);rf=mix(rf,vec3(.20,.20,.19)*(sunC*.35*(1.-uNight)+hor*.6),wall);}
-  if(uNight>.02){float tm=(vP.y+60.)/-R.z;vec3 m=vec3(vP.x,0.,vP.y)+R*tm;if(m.x<360.){float dm=1e5;for(int i=0;i<${MASTS.xs.length};i++)dm=min(dm,abs(m.x-MX[i]));float g=exp(-dm*dm*.012)*exp(-pow((m.y-33.)/13.,2.))*2.6+exp(-dm*.05)*exp(-m.y*.09)*.22;rf+=uGlow*g*uNight;}else if(m.x<960.){float cx=floor(m.x/11.),on=hsh(vec2(cx,3.));float fx=abs(fract(m.x/11.)-.5);float g=step(.35,on)*exp(-fx*fx*40.)*exp(-pow((m.y-6.-on*7.)/5.,2.))*1.5;rf+=mix(uGlow,vec3(1.,.55,.25),on)*g*uNight;}}}
- rf=mix(rf,mir,hit*(1.-smoothstep(260.,700.,best))*.92);
- c=mix(c,rf,F);
- // sun on the ripples: broad glow far away, single sparks near by
- vec3 Hv=normalize(V+sunD);vec3 Ng=normalize(vec3(-s.x*1.5,1.,-s.y*1.5));float nh=max(dot(Ng,Hv),0.);float gl=pow(nh,900.)*3.5*(1.-smoothstep(60.,500.,dist));
- // glitter: how much of the water leans the right way (envelope), cut into dashes whose size stays the same on the screen, so that the path sparkles up to the horizon
- {vec2 need=Hv.xz/max(Hv.y,.08),dm=need+sl.xy;float sg=.085+.05*w;float env=exp(-dot(dm,dm)/(2.*sg*sg));float az=atan(toC.z,toC.x);vec2 q=vec2(az*7.002817,log(dist)*3.4);float a=textureLod(tRip,q+vec2(.03,.21)*t+rip*.6,0.).b,b=textureLod(tRip,q*vec2(2.,1.9)+vec2(-.05,.33)*t+rip*.8,0.).b,c2=textureLod(tRip,q*vec2(.25,.31)+vec2(.01,.05)*t,0.).b;float sp=smoothstep(.56,.74,a*.55+b*.45+(c2-.5)*.22);gl+=env*(.10+sp*4.6);}
-c+=sunC*gl*sh*(1.-hit)*(1.-cloud*.75)*mix(1.,1.7,uNight);
+vec2 rot(vec2 v,float c,float s){return vec2(v.x*c+v.y*s,-v.x*s+v.y*c);} // slope of a turned tile back into the world
+void main(){vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;vec2 fx=dFdx(vP),fy=dFdy(vP);float px=min(max(length(fx),length(fy)),60.),pmin=max(1e-4,min(length(fx),length(fy)));vec2 bd=bedAt(vP);float shoal=wsm(.2,4.5,bd.y),t=uWT;
+ float gust=smoothstep(.25,.75,texture2D(tRip,vP/520.+vec2(.0021,.0013)*t).b);float patch_=texture2D(tRip,vP/190.+vec2(-.004,.003)*t).b;
+ // ---- slope of the surface: long waves, then three sizes of ripples; what is too fine for a pixel becomes roughness
+ float ra=ampR(gust)*shw(vP)*wsm(.05,2.,bd.y),pq=mix(px,pmin,.45);vec3 fd=vec3(1.-smoothstep(TA*.03,TA*.16,pq),1.-smoothstep(TB*.03,TB*.16,pq),1.-smoothstep(TC*.03,TC*.16,pq));vec3 wg=vec3(.80,.62,.55);
+ vec4 r1=texture2D(tRip,uvA(vP)),r2=texture2D(tRip,uvB(vP)),r3=texture2D(tRip,uvC(vP));vec2 s1=(r1.rg-.5)*2.4,s2=(r2.rg-.5)*2.4,s3=(r3.rg-.5)*2.4;
+ vec2 rip=(rot(s1,.54,.84)*wg.x*fd.x+rot(s2,.91,.41)*wg.y*fd.y+rot(s3,.17,.985)*wg.z*fd.z)*ra;if(uRain>.02){vec4 q=texture2D(tRip,vP/1.3+vec2(.9,.7)*t);rip+=(q.rg-.5)*.9*uRain*(1.-smoothstep(.03,.2,pq));}
+ vec3 sl=waveSlope(vP,shoal,pq*1.4);sl.xy*=1.15;vec2 s=sl.xy+rip;float lost=RMS*ra*sqrt(max(0.,dot(wg*wg,1.-fd*fd)));float sig=sqrt(lost*lost+.0016);
+ vec3 N=normalize(vec3(-s.x,1.,-s.y));float nv=dot(N,V);
+ // facets that lean away from the eye are hidden behind others: bring them back to the edge of sight
+ if(nv<.04){N=normalize(N+V*(.04-nv));nv=.04;}
+ float F=.02+.98*pow(1.-nv,5.*exp(-2.69*sig))/(1.+22.7*pow(sig,1.5));
+ vec3 R=reflect(-V,N);R.y=max(R.y,0.)+.02+sig*.55*(1.-R.y);R=normalize(R);
+ // ---- what stands around the water is mirrored softly: the picture is stretched towards the eye, broken by the waves, and the edges get wider with distance
+ vec2 vd=normalize(toC.xz+1e-4);float along=dot(s,vd);vec2 sm_=vd*along*.85+(s-vd*along)*.22;vec3 Nm=normalize(vec3(-sm_.x,1.,-sm_.y));vec3 Rs=reflect(-V,Nm);Rs.y=abs(Rs.y)+.015;Rs=normalize(Rs);float spread=.05+.42*ra*RMS+sig*.8;
+ vec3 day=sunC*(1.-uNight*.92);vec3 rf=skyAt(R);float cover=0.;
+ // hills behind the port, seen to the north
+ {float n=smoothstep(.05,.5,-Rs.z)*(1.-smoothstep(900.,1300.,vP.y));float hh=.085+.05*texture2D(tRip,vec2(atan(Rs.x,-Rs.z)*.22,.37)).b;float k=n*(1.-smoothstep(hh-.05,hh+.07,Rs.y));rf=mix(rf,vec3(.045,.085,.032)*(day*.75+hor*.6),k*.62);cover=k*.4;}
+ // quay wall, then the lamps behind it
+ if(Rs.z<-.01&&vP.y>0.){float tq=vP.y/-Rs.z;vec3 h=vec3(vP.x,0.,vP.y)+Rs*tq;float w=.5+tq*spread*.5;float k=(1.-smoothstep(3.2-w,3.2+w,h.y))*smoothstep(-600.,-540.,h.x)*(1.-smoothstep(915.,950.,h.x));rf=mix(rf,vec3(.19,.18,.16)*(day*.42+hor*.55),k*.85);cover=max(cover,k*.8);
+  if(uNight>.02){float tm=(vP.y+60.)/-Rs.z;vec3 m=vec3(vP.x,0.,vP.y)+Rs*tm;float ws=1.+tm*spread*.05;if(m.x<360.){float dm=1e5;for(int i=0;i<${MASTS.xs.length};i++)dm=min(dm,abs(m.x-MX[i]));dm/=ws;float g=exp(-dm*dm*.016)*exp(-pow((m.y-33.)/13.,2.))*2.6/ws+exp(-dm*.05)*exp(-m.y*.09)*.22;rf+=uGlow*g*uNight*(1.-smoothstep(330.,360.,m.x));}else if(m.x<960.){float cx=floor(m.x/11.),on=hsh(vec2(cx,3.));float xx=abs(fract(m.x/11.)-.5);float g=step(.35,on)*exp(-xx*xx*40.)*exp(-pow((m.y-6.-on*7.)/5.,2.))*1.5*smoothstep(360.,380.,m.x);rf+=mix(uGlow,vec3(1.,.55,.25),on)*g*uNight;}}}
+ // hulls with what is on deck
+ float hull=99.;for(int i=0;i<${NH};i++){vec4 A=uHullA[i],B=uHullB[i];if(B.x<1.)continue;vec2 d=vP-A.xy;float dd=dot(d,d);if(dd>250000.)continue;vec2 q=vec2(d.x*A.z-d.y*A.w,d.x*A.w+d.y*A.z);float u=clamp((q.x-B.x*.36)/(B.x*.64),0.,1.),ua=clamp((-q.x-B.x*.62)/(B.x*.38),0.,1.),b=B.y*(1.-pow(u,1.75))*(1.-.52*ua*ua);vec2 e=vec2(abs(q.x)-B.x,abs(q.y)-b);hull=min(hull,length(max(e,0.))+min(max(e.x,e.y),0.));
+  vec2 dr=vec2(Rs.x*A.z-Rs.z*A.w,Rs.x*A.w+Rs.z*A.z);float zs=sign(q.y+1e-5);float tz=dr.y*zs<-.02?max(0.,(abs(q.y)-B.y)/(-dr.y*zs)):1e5;float xs=sign(q.x+1e-5);float tx=dr.x*xs<-.02?max(0.,(abs(q.x)-B.x*.95)/(-dr.x*xs)):1e5;
+  float a1=tz,x1=q.x+dr.x*tz;float w1=1.5+a1*spread*.35;float k1=a1<2000.?1.-smoothstep(B.x*.97-w1*1.6,B.x*.97+w1*.4,abs(x1)):0.;float a2=tx,z2=q.y+dr.y*tx;float k2=a2<2000.?1.-smoothstep(B.y-1.,B.y+1.+a2*spread*.3,abs(z2)):0.;
+  float useSide=step(k2,k1);float a=mix(a2,a1,useSide),k=max(k1,k2);if(k<.004)continue;float hx=mix(xs*B.x,x1,useSide),y=Rs.y*a,wy=.35+a*spread*.42;float inX=1.-smoothstep(.70,.92,abs(hx)/B.x);float top_=mix(B.z,B.w,inX);k*=1.-smoothstep(top_-wy*1.4,top_+wy*.6,y);k*=1.-smoothstep(330.,500.,sqrt(dd));
+  float bay=floor(hx/14.4),tier=floor((y-B.z)/2.72);vec3 bc=.5+.5*cos(6.283*(hsh(vec2(bay,tier+float(i)*13.))+vec3(0.,.33,.6)));bc=mix(bc*bc*.42,vec3(.13,.115,.11),smoothstep(.6,3.2,wy)*.85);if(uHullD[i].g>.5)bc=mix(vec3(.78,.78,.75),vec3(.10,.15,.18),mix(step(.42,fract(y/2.85))*step(.25,fract(hx/2.9)),.42,smoothstep(.3,1.5,wy))*.7);
+  vec3 col=mix(uHullC[i],bc,smoothstep(B.z-wy*.7,B.z+wy*.7,y));float lit=.30+.6*max(0.,dot(normalize(sunD.xz+1e-4),-normalize(Rs.xz+1e-4)))*step(.02,sunD.y);col*=day*lit+hor*.45+top*.12;
+  float wn=mix(step(.6,hsh(vec2(floor(hx/2.6),floor(y/2.9)))),.3+.2*hsh(vec2(floor(hx/9.),2.)),smoothstep(.4,1.6,wy));col+=uGlow*uNight*wn*uHullD[i].r*smoothstep(B.z-wy,B.z+wy,y);rf=mix(rf,col,k*.94);cover=max(cover,k);}
+ // ---- colour of the water itself: clear green-blue, lighter in the shallows and where the light shines through a crest
+ float sh=getShadowMask();float sunUp=clamp(sunD.y*2.2+.1,0.,1.);float dp=bd.y;
+ vec3 deep=vec3(.0035,.052,.072),mid=vec3(.008,.118,.132),shal=vec3(.085,.43,.37);vec3 body=mix(shal,mix(mid,deep,smoothstep(5.,17.,dp)),1.-exp(-dp*.30));body=mix(body,vec3(.40,.36,.24),exp(-dp*2.2)*.6);body*=.84+.22*gust+.16*(patch_-.5);
+ float hgt=sl.z+(r1.b-.5)*2.*RTOP*TA*ra*fd.x;vec2 sd=normalize(sunD.xz+1e-4);float thin=clamp(.5+hgt*2.2,0.,1.);float back=max(0.,dot(-V.xz,sd));body+=vec3(.006,.105,.092)*thin*thin*(.25+.95*back)*clamp(.35+length(s)*2.2,0.,1.)*.55;
+ body*=1.+clamp(-dot(s,sd)*1.5,-.4,.6);
+ vec3 amb=hor*.55+top*.35;vec3 lightIn=amb+sunC*sunUp*(.55+.45*sh)*.95*(1.-cloud*.45);vec3 c=body*lightIn;c=mix(c,rf,F);
+ // ---- sun: glints on single facets near by, further off a path of sparks whose size stays the same on the screen
+ vec3 Hv=normalize(V+sunD);vec2 need=-Hv.xz/max(Hv.y,.06);float nh=max(dot(N,Hv),0.);float gl=(pow(nh,1400.)*26.+pow(nh,220.)*1.1)*(1.-smoothstep(.02,.35,pq));
+ {vec2 dm=need-sl.xy*.8;float sg=RMS*ra*.95+.03;float env=exp(-dot(dm,dm)/(2.*sg*sg));float az=atan(toC.z,toC.x);vec2 q=vec2(az*7.002817,log(dist)*3.4);float a=textureLod(tRip,q+vec2(.03,.17)*t,0.).b,b=textureLod(tRip,q*vec2(2.,1.9)+vec2(-.05,.27)*t,0.).b,c2=textureLod(tRip,q*vec2(.25,.31)+vec2(.01,.05)*t,0.).b;float sp=smoothstep(.57,.72,a*.5+b*.5+(c2-.5)*.25);gl+=env*(.06+sp*3.6)*smoothstep(.02,.25,pq)*smoothstep(1.2,.2,need.x*need.x+need.y*need.y);}
+ c+=sunC*gl*sh*(1.-cover)*(1.-cloud*.75)*mix(1.,1.5,uNight);
  // foam: at the edge of the land, along hulls, on crests out at sea
- vec4 fo=texture2D(tRip,vP/9.+vec2(.004,-.006)*t+rip*.3);vec4 fo2=texture2D(tRip,vP/23.-vec2(.005,.003)*t);float bub=fo.a*.65+fo2.a*.5;
+ vec4 fo=texture2D(tRip,vP/9.+vec2(.004,-.006)*t+rip*.12);vec4 fo2=texture2D(tRip,vP/23.-vec2(.005,.003)*t);float bub=fo.a*.65+fo2.a*.5;
  float lap=.5+.5*sin(t*.9+vP.x*.06+vP.y*.05+fo2.b*5.);float e1=1.-smoothstep(.2,2.2+2.6*lap*(1.-smoothstep(4.,12.,dp))+1.2*fo2.b,bd.x);float e2=(1.-smoothstep(-.5,.35+.35*lap,hull))*.42;float flat_=1.-smoothstep(.06,.13,dp/max(bd.x,1.));float ln=pow(.5+.5*sin(bd.x*.40+t*.7+r1.b*5.),12.);float surf=ln*flat_*smoothstep(1.,3.,bd.x)*(1.-smoothstep(12.,34.,bd.x))*(.75+.5*gust);float edge=max(max(e1,e2),surf);float foam=smoothstep(1.05-edge*1.05,1.45-edge*.85,bub+edge*.55);
- float cap=smoothstep(.36,.62,sl.z)*smoothstep(4.5,9.,uWind)*rough;foam=max(foam,cap*smoothstep(.45,.75,bub)*.8);foam*=1.-smoothstep(900.,2200.,dist);
+ float cap=smoothstep(.34,.62,hgt)*smoothstep(4.5,9.,uWind)*(.5+.5*swellAt(vP));foam=max(foam,cap*smoothstep(.45,.75,bub)*.8);foam*=1.-smoothstep(900.,2200.,dist);
  vec3 fl=(amb*1.1+sunC*sunUp*(.35+.65*sh))*.80;fl=mix(fl,vec3(dot(fl,vec3(.333)))*vec3(.42,.43,.44),uNight);c=mix(c,fl,foam*(.85-.35*uNight));
  c*=1.-.35*(1.-smoothstep(-1.,5.,hull)); // dark under the side of a ship
  c=mix(c,fogC,smoothstep(fogN.x,fogN.y,dist));gl_FragColor=vec4(c,1.);}` });

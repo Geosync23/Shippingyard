@@ -6,7 +6,7 @@ const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sm = (a, b, v) => { v
 export const WAVES = [[96, 1.95, .62, 1], [57, 1.5, .38, 1], [31, .75, .34, 0], [21, 2.75, .27, 0], [15.5, -.55, .23, 0], [11, 1.65, .17, 0], [8.3, -2.1, .14, 0]].map(([L, dir, a, swell]) => { const k = 2 * Math.PI / L; return { L, k, dir, dx: Math.cos(dir), dz: -Math.sin(dir), w: Math.sqrt(9.81 * k) * .82, a, swell }; });
 export const NW = WAVES.length, STEEP = .72; // STEEP: how far the water also moves to and fro (peaked crests)
 // heights in metres for the weather of the moment -> out[NW]
-export function amps(w, out = new Float32Array(NW)) { const v = Math.min(11, w?.wind ?? 4), d = w?.dir ?? 1; WAVES.forEach((q, i) => { out[i] = q.swell ? q.a * (.26 + .034 * v) : q.a * (.1 + .058 * v) * (.3 + .7 * Math.max(0, Math.cos(q.dir - d))); }); return out; }
+export function amps(w, out = new Float32Array(NW)) { const v = Math.min(11, w?.wind ?? 4), d = w?.dir ?? 1; WAVES.forEach((q, i) => { out[i] = q.swell ? q.a * (.26 + .034 * v) : q.a * (.14 + .085 * v) * (.3 + .7 * Math.max(0, Math.cos(q.dir - d))); }); return out; }
 // how much swell and chop arrive at a place, without looking at the depth. The gap lets a little swell in
 export const swellAt = (x, z) => Math.min(1, sm(770, 1010, z) + .3 * Math.exp(-(((x + 300) / 190) ** 2)) * sm(280, 800, z) + .05);
 export const chopAt = (x, z) => .5 + .5 * sm(740, 980, z) - .32 * sm(330, 390, x) * (1 - sm(632, 690, x)) * (1 - sm(64, 104, z));
