@@ -1,7 +1,7 @@
 // THE PARCEL HUB, OUTSIDE AND INSIDE. Plan: src/shared/hubplan.js, life: sim.hub
 import * as THREE from 'three';
 import { Builder, U } from '../../kit.js'; import { tile } from '../../tile.js'; import { HUB } from '../../shared/layout.js'; import { DOORS_S, DOORS_N, ZONE } from '../../shared/hubplan.js';
-import { C, uWall, plainMat, shellMat, insideGlass } from './mats.js'; import { shell } from './shell.js'; import { site } from './site.js'; import { inside as hall } from './inside.js'; import { machines } from './machines.js'; import { moving } from './moving.js'; import { info } from './info.js'; import { screens } from './screens.js';
+import { C, uWall, plainMat, shellMat, insideGlass } from './mats.js'; import { shell } from './shell.js'; import { site } from './site.js'; import { inside as hall } from './inside.js'; import { machines } from './machines.js'; import { SEATS } from './furniture.js'; import { addSeats } from '../../people.js'; import { moving } from './moving.js'; import { info } from './info.js'; import { screens } from './screens.js';
 const USE = { stock: ZONE.stock, direct: ZONE.in, inbound: ZONE.in, flex: '#5f7884', linehaul: ZONE.out, waste: '#7c6a5a', van: ZONE.van };
 export function create(E) {
   E.has.hub = true; const g = new THREE.Group(), inside = new THREE.Group(), H = () => E.sim.hub, cam = E.S.cam;
@@ -10,6 +10,7 @@ export function create(E) {
   const put = (B, to, cast = true, mt = mat) => { const q = B.build(); tris += q.tris; if (q.opaque) { const x = new THREE.Mesh(q.opaque, mt); x.castShadow = cast; x.receiveShadow = true; to.add(x); } if (q.glass) { const x = new THREE.Mesh(q.glass, gl); x.renderOrder = 4; to.add(x); } }, sm = (s, to) => { const x = s.mesh(); x.receiveShadow = true; to.add(x); };
   put(b, inside); put(paint, inside, false); put(up, upper); put(wl, inside, false, shellMat()); sm(R.signs, inside); sm(R.signsUp, upper); tile(inside, 60, { most: 30000 }); console.log('hub shell', S.tris, 'inside', tris, 'yard', ground.tris);
   const wall = screens(); inside.add(wall.group); upper.add(wall.up);
+  addSeats(SEATS);
   const V = { group: g, force: null, cut: 0, level: null, parts: V2, update, ...info(E, V2), opened(s, on) { if (s?.kind == 'building' && s.id == 'hub') V.force = on ? 1 : null; }, places: [
     { id: 'hubdocks', name: 'Trailer docks', look: { at: [540, 2, -208], d: 95, yaw: 70, pitch: 28 } }, { id: 'hubscan', name: 'Scan tunnel', look: { at: [508, 2.4, -236], d: 15, yaw: 62, pitch: 22 } }, { id: 'hubsmall', name: 'Small sort', look: { at: [513, 2, -256], d: 34, yaw: 70, pitch: 30 } },
     { id: 'hubstock', name: 'Stock and packing', look: { at: [474, 3, -236], d: 70, yaw: 40, pitch: 32 } }, { id: 'hubcontrol', name: 'Hub control room', look: { at: [471, 6.6, -261], d: 22, yaw: 40, pitch: 32 } }, { id: 'hubgarden', name: 'Break garden', look: { at: [676, 1, -222], d: 80, yaw: 100, pitch: 28 } }] };

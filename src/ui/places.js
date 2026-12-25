@@ -15,7 +15,7 @@ export const PLACES = [
   { id: 'gate', flag: 'G', name: 'Gate', look: { at: [340, 2, -142], d: 120, yaw: 40, pitch: 30 } },
   { id: 'rail', flag: 'R', name: 'Rail terminal', look: { at: [-60, 3, -258], d: 170, yaw: 24, pitch: 24 } },
   { id: 'ops', flag: 'O', name: 'Control building', sel: () => ({ kind: 'building', id: 'ops' }), look: { at: [...mid(L.OPS).slice(0, 1), 10, mid(L.OPS)[2]], d: 90, yaw: 62, pitch: 26 } },
-  { id: 'customs', flag: 'X', name: 'Customs', look: { at: mid(L.CUSTOMS), d: 90, yaw: 60, pitch: 32 } },
+  { id: 'customs', flag: 'X', name: 'Customs', look: { at: mid(L.CUSTOMS), d: 76, yaw: 118, pitch: 38 } },
   { id: 'workshop', flag: 'W', name: 'Workshop', look: { at: mid(L.WORKSHOP), d: 110, yaw: 52, pitch: 30 } },
   { id: 'hub', flag: 'H', name: 'Parcel hub from above', look: { at: mid(L.HUB), d: 270, yaw: 90, pitch: 62 } },
   { id: 'sorter', flag: 'S', name: 'Sorter', look: { at: [530, 3, -268], d: 85, yaw: 300, pitch: 38 } },
