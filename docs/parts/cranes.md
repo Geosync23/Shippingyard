@@ -36,13 +36,10 @@ For somebody who does not know the code. What other parts may use: docs/INTERFAC
 Real terminal: no jumps; box and spreader within centimetres in height. Seen: lifts on ship and quay, yard, depot, tractors, mobile crane, cabins, machinery house, quay at night. Stand-in overview about 125,000 triangles before the interiors were added.
 
 ## Open, in this order
-1. Yard cranes pull boxes up to 4.2 m sideways (`c.ox`, terminal has been told): ropes hang at a slant.
-2. Done: boxes on ships under way, covers in the spreader and on the quay, open holds, wagons.
-3. Quay crane Q3 carried a box 2.6 m out of line in x (`fit.mjs`, terminal has been told).
-4. Cartons behind open doors (`doors`, `fill`), road trucks close up: not looked at.
-5. Snow, rain, 412x915, cost of everything with interiors. Never run on a real phone.
-6. Plain: rail gantry, power house and foot of the mobile crane, electrical room on the sill of the quay cranes.
-7. Low boxes on ships stand 13 cm apart in height; twistlocks would fill the gap.
+1. Road trucks close up; cartons behind open doors (`doors`, `fill`): not looked at.
+2. Snow on cranes; a real phone.
+3. The rail gantry's trolley and the mobile crane's upper works are still plain up close.
+Done since: boxes on ships under way, covers in the spreader, wagons, twistlocks between boxes on deck (ships.js), electrical rooms (`eroom`), far shapes for tanks and flat racks, first look from the cabin.
 
 ## Mistakes worth remembering
 - Negative numbers printed into shader text need brackets: `p.z--200.0` broke every kit material at once.

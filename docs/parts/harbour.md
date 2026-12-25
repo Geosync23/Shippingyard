@@ -27,6 +27,10 @@ Everything here is registered and runs in the shared page. Cranes and boxes have
 - **Traffic control**: phases `in`, `basin`, `off`, `out`, `x`. Leaving ships first. Ships outside wait in `line`, 340 m apart. No ship passes the outer buoys before two tugs are ready.
 - **Anchorage**: a ship whose berth is still taken anchors east of the fairway (two places, `spots`) and comes in when it is free.
 - **Small boats** push each other aside (`spread`), slow down for what is ahead (`lookout`) and wait while a big ship is in the gap (`inGap`).
+- **Two versions of the water** (`#define LITE`): the light one runs when ambient occlusion is off (quality 'light', or a phone that was too slow) and on phones below `dpr` 2; `E.S.q.water = 'lite' | 'full'` forces one. Texture reads per pixel, without shadows: at first 12, now 3 to 11 (full) and 2 to 8 (light), depending on what is near; noise: 3 per hull at first, now 1 per hull by day (full), 0 (light); shadow: one read in the light one. What costs most is anisotropic filtering: 16 at first, now 4 and 2. A ripple size too fine for the place is not read at all. Reads inside branches need `textureGrad`.
+- **Wild life** (`wild.js`): porpoises for four minutes in every fifteen, seals on the skerries, one in the old harbour; all from the clock. `kind: 'wild'` in pick, pos, facts.
+- **Wheelhouse** (`bridgeroom.js`): drawn only while the camera is within 9 m.
+- **Out of the picture**: ships, boats and cranes skip their whole update when they are not in view (script in the sorting hall: ships .5 ms, cranes .1, boxes .3).
 - **Glitter** (water.js): an envelope of how much of the water leans towards the sun, cut into dashes whose size stays the same on the screen.
 - **Far away**: tanks, flat racks, covers have simple shapes (boxes_geo.js, 230 m; shipgeo.js); beyond 460 m ships cast the shadow of their simple shape (`ghost`); from more than 150 m up the water uses every second line of its mesh.
 - `sim.harbour.moving()`: everything big under way, best first (menu, film). A grain coaster is just coming in when the simulation starts and calls several times a day.
@@ -40,11 +44,11 @@ Ocean ship 25,700 triangles plus 23,500 fine ones; boats 1,900 to 7,800; cruise 
 `node tools/harboursoak.mjs [hours] [minute] [day]`: harbour alone, three busy berths: times, roll, touching outlines, running aground, jumps, NaN. **Also read the list of arrivals: a standstill shows no errors, only few ships.** `WATCH=bunker` traces a boat, `PAIR=Wolverine/To` prints a pair that touches.
 
 ## Checked and not checked
-Seen: arrival, swing, berthing, ships alongside, open hold, covers on the quay, all boats, cruise ship, marina, beach, buoy; departure with tugs, fuel hose, pilot boat alongside; day, dusk, night, rain, fog, wind 9; 1100x620 and 412x915. a hatch cover in the spreader, boxes on wagons, water from boat height with the sun ahead. Not seen: the pilot on the ladder close up, mooring lines being handled close up. Not tested: a real phone, frame rate.
+Seen: arrival, swing, berthing, ships alongside, open hold, covers on the quay, all boats, cruise ship, marina, beach, buoy; departure with tugs, fuel hose, pilot boat alongside; day, dusk, night, rain, fog, wind 9; 1100x620 and 412x915. a hatch cover in the spreader, boxes on wagons, water from boat height with the sun ahead. the pilot on the ladder, gulls behind a fishing boat, porpoises, seals, the cruise ship leaving at night. Not seen: mooring lines being handled close up. Not tested: a real phone, frame rate.
 
 ## Weak, and next
 1. The things not seen above; then the open list in `cranes.md`.
-2. Still touching in 72 h of the soak with three times the real traffic: two yachts, pilot boat and the cruise ship or a waiting ship (seconds), fishing boats leaving together and boats near the pier (up to 5 m, 1 to 17 s; `EARLY=1`). Nothing at the pier any more.
+2. Still touching: two yachts now and then, the pilot boat and the incoming cruise ship by half a metre (seconds; soak 40 h overloaded and 48 h normal).
 3. Two ships of the same class look alike except for paint and rust.
 4. Slipway light at night, people on the promenade (world.md).
 
