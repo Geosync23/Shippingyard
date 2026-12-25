@@ -1,5 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Port Linnet</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<style>html,body{height:100%;margin:0;overflow:hidden;background:#0d2230;color:#fff;font:16px/1.4 "Overpass","Helvetica Neue",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;background:#0d2230}#bar{width:260px;height:6px;background:#ffffff22}#bar i{display:block;height:100%;width:3%;background:#ff6a13}</style></head><body>
-<canvas id="c"></canvas><div id="load"><b>Port Linnet</b><span id="lt"></span><div id="bar"><i></i></div></div><script src="app.js"></script></body></html>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#17639a;color:#14212c;font:16px/1.4 Overpass,"Helvetica Neue",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#load{position:fixed;inset:0;z-index:90;background:#17639a;color:#fff;overflow:hidden;transition:transform .7s cubic-bezier(.6,0,.3,1)}#load.off{transform:translateY(-102%)}
+#load .in{position:absolute;left:max(28px,8vw);bottom:max(40px,9vh);right:70px}#load h1{margin:0;font-size:clamp(50px,15vmin,120px);line-height:.92;font-weight:900;text-transform:uppercase}#load p{margin:16px 0 0;font-size:18px;font-weight:600}
+#hoist{position:absolute;right:max(26px,9vw);top:0;bottom:0;width:64px}#hoist:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#fff}#hoist .fl{position:absolute;left:3px;width:60px;height:auto;top:102%;transition:top .8s cubic-bezier(.2,.8,.3,1)}
+@media(max-height:480px){#hoist .fl{width:44px}#load .in{right:120px}}
+</style></head><body>
+<canvas id="c"></canvas><div id="ui"></div>
+<div id="load"><div id="hoist"></div><div class="in"><h1 id="lh">Port<br>Linnet</h1><p id="lt">Opening the port</p></div></div>
+<script src="app.js"></script></body></html>
