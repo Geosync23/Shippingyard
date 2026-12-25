@@ -1,8 +1,8 @@
 // THE GOODS AS THINGS: build(id, v) gives any item of the catalogue as geometry in metres, standing on y = 0, front to +z.
 import * as THREE from 'three';
 import { makeOpaque, makeGlass } from '../kit.js'; import { BY_ID, BRANDS } from './catalog.js'; import { Kit, A, m, shade } from './mk.js';
-import { home } from './m_home.js'; import { table } from './m_table.js'; import { tech } from './m_tech.js'; import { play } from './m_play.js';
-export const FAM = { ...home, ...table, ...tech, ...play };
+import { home } from './m_home.js'; import { table } from './m_table.js'; import { tech } from './m_tech.js'; import { play } from './m_play.js'; import { wear } from './m_wear.js'; import { sound } from './m_sound.js';
+export const FAM = { ...home, ...table, ...tech, ...play, ...wear, ...sound };
 let art0 = null; export const sharedArt = () => art0 ||= new A.Art(2048);
 let mats = null; export const materials = () => mats ||= { opaque: makeOpaque({ local: true, key: 'goods' }), glass: makeGlass({ local: true, key: 'goods' }) };
 function kitOf(id, v = 0, o = {}) { const it = BY_ID[id]; v = v % it.v.length; const k = new Kit(it, v, o.art === null ? null : o.art || sharedArt(), BRANDS[it.brand], o); const f = FAM[it.m.f];
