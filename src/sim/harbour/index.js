@@ -20,7 +20,7 @@ class Control { constructor(core) { this.core = core; this.q = []; this.act = ne
 class Lock { constructor() { this.q = []; } *take(who) { this.q.push(who); yield () => this.q[0] == who; } leave(who) { const i = this.q.indexOf(who); if (i >= 0) this.q.splice(i, 1); } }
 const HULL = new Float64Array(3);
 const FR = 'x y z ry v vx vz h0 hv hd roll rv rd pitch pv pd sea px py pz pry proll ppitch wl wz wr zr ox oz fx fz wash wait keep push pull rise riseTo trim prop lock'.split(' ');
-export function harbour(sim) { return new Harbour(sim); }
+export function harbour(sim) { shoal(0, 0); /* makes the map of the depths now, not in the first tick */ return new Harbour(sim); }
 export class Harbour {
   constructor(sim) { this.sim = sim; const c = this.core = sim.core; this.control = new Control(c); this.pilotLock = new Lock(); this.tugLock = new Lock(); this.roads = new Lock(); this.piers = new Lock(); this.mouth = new Lock(); this.line = []; /* ships waiting outside, one behind the other */ this.boats = []; this.riders = []; this.berths = Object.fromEntries(BERTHS.map(b => [b.id, { ...b, ship: null }])); this.moves = { in: 0, out: 0 }; this.closest = 1e9; this.serial = c.rng.int(26);
     this.master = 'Port control'; this.wt = this.pwt = .5; this.wt = this.pwt = 0; this.pace = 1; this.A = amps(sim.weather); /* clock and heights of the waves; the picture may slow the waves down (pace) when time runs fast */ c.add(dt => this.step(dt)); }
