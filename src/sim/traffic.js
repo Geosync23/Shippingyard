@@ -133,7 +133,7 @@ export class Traffic {
   // people and vehicles off the road that stand on my way: metres until I should stand
   _look(v, R) { let best = 1e9, man = null; const now = this.core.t, w = v.K.w / 2 + .35, far = SIGHT + v.v * 1.2, B = this.blockers, brave = now < (v.mindT || 0); this._lookBy = null;
     for (let i = 0; i < B.length; i++) { const b = B[i]; if (b.on === false || b.v == v) continue; const q = this._onWay(v, R, b.x, b.z, b.r, w, far); if (q < best && !(brave && q < 4)) { best = q; man = b; } }
-    for (let i = 0; i < this.nObs; i++) { const b = this.obs[i]; if (b.v == v || v.pass == b.v) continue; const q = this._onWay(v, R, b.x, b.z, b.r, w, far); if (q < best) { best = q; this._lookBy = b.v; man = null; } }
+    for (let i = 0; i < this.nObs; i++) { const b = this.obs[i]; if (b.v == v || v.pass == b.v) continue; const q = this._onWay(v, R, b.x, b.z, b.r, w - .2, far); if (q < best) { best = q; this._lookBy = b.v; man = null; } }
     const wait = best < 1.5 && v.v < .05, by = this._lookBy; // somebody who will not move on is passed at walking pace after 12 s, a parked vehicle after a minute
     if (wait && man) { if (!v.manT) v.manT = now; else if (now - v.manT > 12) { v.mindT = now + 9; v.manT = 0; man.honk = now; } } else if (!wait) v.manT = 0;
     if (wait && by && !by.free) { if (!v.objT) v.objT = now; else if (now - v.objT > 60) { v.pass = by; v.objT = 0; this.passed = (this.passed || 0) + 1; if (this.passed < 20) this.jams.push({ v, clock: this.core.clock, lane: v.lane.id, why: 'parked in the way: ' + by.kind + ' ' + by.id + ' ' + (by.job || ''), steps: 0, done: true }); } } else if (!wait) v.objT = 0; return best; }
