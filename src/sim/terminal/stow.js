@@ -10,7 +10,7 @@ export function layStacks(ship) { const p = ship.plan; ship.grid = []; ship.work
 const Q = {}; export const tierOf = (ship, st, k) => st.deck ? k : k - ship.plan.bays[st.bay].deep;
 export const cell = (ship, st, k, o = Q) => cellPos(ship.plan, st.bay, st.row, tierOf(ship, st, k), o); // ship's frame
 export function stowAt(ship, st, u, boxes) { const k = st.s.length, q = cell(ship, st, k); st.s.push(u); boxes.set(u, { k: 'ship', ship: ship.slot, bay: st.bay, row: st.row, tier: tierOf(ship, st, k) }, q.x, q.y, q.z, 0, ship.slot); }
-export const cellName = (ship, a) => label(ship.plan, a.bay, a.row, a.tier);
+export const cellName = (ship, a) => { const l = label(ship.plan, a.bay, a.row, a.tier); return `bay ${l.slice(0, 2)}, ${a.tier < 0 ? 'in the hold' : 'on deck'} (${l})`; }; // words first, then the real address
 // what is worked: about four bays in five; most of their deck comes off, in some of them covers come off too and the hold below is worked
 export function planWork(ship, R, o) { const house = ship.plan.house?.x ?? 0; for (const w of ship.work) { const b = w.b, full = R.next(), kind = full < o.worked ? 'full' : full < o.worked + .16 ? 'top' : 'none'; const h = [];
     if (kind == 'full' && R.chance(o.hold)) { const all = [...Array(b.covers).keys()]; h.push(...(b.covers == 3 ? R.pick([[1], [1], [0, 1, 2], [0, 1], [1, 2]]) : b.covers == 2 ? R.pick([[0], [1], all]) : all)); }
