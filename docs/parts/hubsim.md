@@ -23,8 +23,12 @@ Registered in `src/sim/parts.js`, runs whole days. Every parcel is one record wi
 - **Vans**: park, load, closing, away, home, unload, toPark. On leaving through the portal the parcels leave the arrays; their records are delivered stop by stop.
 - **Shops**: three lorries with 7 pallets each, staged in the evening, event `shop.delivery`.
 
-- **Day on the van side**: every third route (12 vans) comes back from 09:30, is loaded again and leaves at 13:15 to 13:33. Ten vans collect from shops (08:25 to 18:30) and use docks whose own van is out (`freeDock`; `V.dock` is the door, `V.r` the route). From 19:30 the vans go back to their docks, so evening parcels go straight in.
+- **Day on the van side**: every third route (12 vans) comes back from 09:30, is loaded again and leaves at 13:15 to 13:33. Ten vans collect from shops (08:25 to 18:30) and use docks whose own van is out (`freeDock`; `V.dock` is the door, `V.r` the route). Four of the twelve (routes 0, 3, 6, 9) make an evening round from 17:26 to 17:35, back about 19:20 (`V.leg`: 0 morning, 1 midday, 2 evening). From 19:30 the vans go back to their docks, so evening parcels go straight in.
 - **Exceptions** (`hub.ex`, `core.say('hub', ..)`, all with a cause): no read, damage, jam, leak (`leak()`: the line stops, technician, drum), mis-sort (`slip()`: a carrier fires late; 85 % are noticed at the chute, the rest found on the road), wrong van (loader takes the neighbour; the driver finds it, it comes back), late trailer (`lateness()`: at 07:08 the desk holds waves 3 and 4 or lets them go; job `hub.decide`), returns (back into stock or to the sender), customers at the counter (`customer()`, `serve()`).
+- **Followed parcels** (`p.follow`, trailer `h.follow`): their box is opened first, their cage is tipped as soon as their van loads, and after one lap their chute lets nobody else in (`hub.first`).
+- **Opening the page**: people whose bus has already run are in the building (`Staff.start`), belts and boards show the last hours (`fillBelts`, `pastHours`). Check a start between bus and start of shift after every change of hours.
+- **Breaks**: canteen, rest corner in the hall, picnic tables in dry weather (`rest`, places in `REST`, `GARDEN`, `LEADS`).
+- **Speed**: paths are tables with a row every 10 cm (`Path.table()`), settled parcels take the short way in `place()`; whoever turns a parcel by hand calls `belts.unwind(i)`.
 - **History**: every entry `{clock, code, text, place, who, name}`. `who` is a person index and may be reused later, `name` stays right. Codes in order: OPN or PUP, ARR, UNL, IND, SRT, LOD, OFD, DLV; besides NRD, KEY, BAG, HLD, RWP, LEK, WET, DRM, FND, MIS, ATT, CTR, HND, RTN, CUS, DEP.
 
 ## Numbers (measured, about 14,000 parcels a day)
