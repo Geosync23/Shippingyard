@@ -27,7 +27,7 @@ export class Parcels {
   world(i, o) { const f = this.frame[i] < 0 ? null : this.frames[this.frame[i]]; if (!f) { o.x = this.x[i]; o.y = this.y[i]; o.z = this.z[i]; return o; } const c = Math.cos(f.ry), s = Math.sin(f.ry); o.x = f.x + this.x[i] * c + this.z[i] * s; o.z = f.z - this.x[i] * s + this.z[i] * c; o.y = (f.y || 0) + this.y[i]; return o; }
 }
 // ---- what a parcel is like. type: 'any' from anywhere, or a cargo (what a sea container brought)
-export function shape(sim, R, cargo) { const g = sim.goods?.parcel ? sim.goods.parcel(R, cargo || null) : null; let l, w, h, look, kg, r = {};
+export function shape(sim, R, cargo, o) { const g = sim.goods?.parcel ? sim.goods.parcel(R, cargo || null, o) : null; let l, w, h, look, kg, r = {};
   if (g) { [l, w, h] = g.size.map(v => v / 100); look = g.look; kg = g.kg; r = { lines: g.lines, text: g.text, value: g.value, marks: g.marks }; } else { let q = R.next() * SHARE.t, k = 0; while (SHARE.c[k] < q) k++; const p = PACKAGING[k], f = R.range(.85, 1.25); [l, w, h] = p.size.map(v => v * f); look = k; kg = Math.round(l * w * h * R.range(90, 260) * 10 + 2) / 10; r = { text: p.name, value: R.int(90) + 5 }; }
   if (l < w) [l, w] = [w, l]; l = Math.max(.12, l); w = Math.max(.08, w); h = Math.max(.02, h); const K = PACKAGING[look].kind, long = l > 1.05 || w > .8 || h > .8 || K == 'tube' && l > .7 || K == 'tyre' || kg > 32, small = !long && l < .42 && h < .16 && kg < 2.5;
   return { l, w, h, look, kg, kind: long ? 'long' : small ? 'small' : 'parcel', ...r }; }

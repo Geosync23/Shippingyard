@@ -13,6 +13,8 @@ export function pic(draw, o = {}) { const c = el('canvas', 'pic ' + (o.cls || ''
 export const two = v => String(Math.floor(v)).padStart(2, '0');
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const hm = c => { c = ((c % 1440) + 1440) % 1440; return two(c / 60) + ':' + two(c % 60); };
+// times of a journey: today 14:20, yesterday, 6 days ago
+export const when = (c, now) => { const d = Math.floor(now / 1440) - Math.floor(c / 1440); return d <= 0 ? hm(c) : d == 1 ? 'Yesterday ' + hm(c) : `${d} days ago`; };
 export const dhm = c => DAYS[((Math.floor(c / 1440) % 7) + 7) % 7].slice(0, 3) + ' ' + hm(c);
 export const inMin = m => m < 1 ? 'now' : m < 90 ? `in ${Math.round(m)} min` : `in ${(m / 60).toFixed(m < 600 ? 1 : 0)} h`;
 export const num = v => Math.round(v || 0).toLocaleString('en-GB'); export const cap = s => { s = String(s ?? ''); return s.charAt(0).toUpperCase() + s.slice(1); };
