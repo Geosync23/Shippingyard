@@ -21,13 +21,23 @@ Interface for others: docs/INTERFACES.md, "landside". This page: how it works an
 ## The parts (`src/sim/landside`), all registered
 - **gate.js**: `planner` makes appointments a quarter of an hour ahead from `RATE` (about 195 a day), `visit()` is the life of one truck from tunnel to tunnel, `passIn`/`passOut` are used by drays too. At most `MAX_IN` = 24 trucks at once, later ones wait outside the map. 5 in 100 go to the trouble parking, the driver walks to the clerk's cabin. Without `sim.terminal` a small `fakeTerminal` stands in.
 - **customs.js**: paper holds on boxes in the yard, `wants(u)` decides on the way out (a yes must be followed by `inspect`), scanner lane holds two trucks, else waved through. `block` shuts C0>Q4 while a truck backs into the shed or comes out.
-- **rail.js**: four trains a day (`TIMES`), `roll()` moves cars along `trackZ`, mutexes `west` and `east` for the two fans, `round()` the locomotive. Gantry G1 west of x = -24, G2 east, `way()` keeps them 21 m apart. A box for the train goes to the nearest empty wagon, else into the buffer rows, from where the gantry loads it later. Trucks cannot stop in the junction at x 62: served at 42 or 78, the gantry carries it over. `room()` tells the terminal when to send another tractor.
+- **rail.js**: four trains a day (`TIMES`), `roll()` moves cars along `trackZ`, mutexes `west` and `east` for the two fans, `round()` the locomotive. Wagons stand at x 153 to -29, so that G1 (west of x = 62) and G2 (east) are served from two different lanes and the way to the empties depot (Y41>Y40) stays free; `way()` keeps the gantries 21 m apart. A box for the train goes to the nearest empty wagon, else into the buffer rows, from where the gantry loads it later. Trucks cannot stop in the junction at x 62: served at 44 or 78, the gantry carries it over. `room()` tells the terminal when to send another tractor.
 - **road.js**: passers-by by the hour (`FLOW`), town bus with lay-bys, couriers, sweeper at 03:40, drays between port and hub. Staff cars, staff coach and crew buses are crew's (`src/sim/crew/bus.js`).
 - **drivers.js**: names, hauliers, mood.
-## Seen and tested
-- Node: dock, hitching, merging, customs bay (coupling never off, trailer fold under 50 degrees). Gate, customs 48 h with two seeds; roads with gate 24 h: nobody stuck. Trains 24 h with stand-in tractors.
-- Pictures: gate, train, Harbour Road by day.
+## Seen and tested (25 December)
+- `tools/landside/manoeuvres.mjs`: docks, hitching, merging, customs bay, stopping under cranes.
+- `tools/landside/day.mjs`: **whole days with all parts, 24 h, seeds 7 and 11**: no errors, nobody squeezed through, longest wait 263 s of motion (behind trucks being served, or in the evening peak at the gate exit and the staff park). About 200 trucks, 62 boxes off and 62 on the trains, 9 drays, 1,000 passers-by. Seed 23 ran clean until 20:00 when last looked at.
+- Pictures by day: gate, train under the gantry, scanner, examination shed, Harbour Road, car, truck, forklift, bus with drivers.
+- Cost: traffic about 17 % of the whole tick (was 24 %).
 ## Weak
 - Lanes under cranes are single: who has to go to a later bay waits behind the truck being served. `shy` in `_cost` sends through traffic elsewhere.
-- Exit G4>H1 has room for one truck: with more than 30 road trucks it queues inside the gate.
-- A vehicle that waits 60 s before a parked one off its lane drives past it, possibly through a corner of it (`passed` in the report counts).
+- H1>H2 has room for one truck: around 18:00 trucks and staff cars wait two to four minutes of motion there. Cure: two northbound lanes on Harbour Road (layout, world draws it).
+- After 60 s behind something parked in the way a vehicle passes it, possibly through a corner (`passed`, about 4 a day, all at a crew bus standing beside quay lane 3).
+- Trucks need 40 to 60 clock minutes, some 130.
+- Not seen: night, trouble parking with the driver on foot, locomotive running round, sweeper, dray with an empty box.
+## Next
+1. The two causes above. 2. Pictures of what is not seen. 3. Vehicle models: docs/parts/vehicles.md, "Not seen" and "Open points" (real parcels on van shelves are already placed by the hub).
+## More mistakes worth remembering
+- Never stop a vehicle less than its own length behind a junction (crew bus, depot): its tail shuts the junction, sooner or later in a ring.
+- A side road that fills up (staff park with ten coaches) closes the main road within minutes: limit what is under way, not what is inside.
+- People put themselves into `blockers`; call `people.offRoad(p)` before dropping one.
