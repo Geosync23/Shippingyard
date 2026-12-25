@@ -1,8 +1,9 @@
 // THE TOWN in the simulation: sim.town. Everything of the town hangs its part under it (list TOWN below: one line per part). Contract: docs/TOWN.md, section "town" of INTERFACES.md
 // A part is made with make(sim, town) and may have start(o), report(), ui(). All are made first (roads, trade, folk), then all are started in the same order.
 import { Signal } from '../core.js'; import { HOMES, SHOPS, SHOP, BUILDING, floorY } from '../../shared/townplan.js';
-import { roads } from './roads.js'; import { courier } from './courier.js'; import { trade } from './trade/index.js'; import { folk } from './folk.js';
+import { roads } from './roads.js'; import { courier } from './courier.js'; import { trade } from './trade/index.js'; import { folk } from './folk.js'; import { money } from './money.js';
 export const TOWN = [
+  ['money', money], // purses, tills, wages, rent (folk)
   ['roads', roads], // streets, parking (landside)
   ['courier', courier], // parcels from the van to the door (landside)
   ['trade', trade], // lots, shops, stock, tills (hubsim)
