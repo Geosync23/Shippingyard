@@ -7,8 +7,8 @@ export const bridge = (ui, s) => ({ name: `${s.name || 'Ship'}, bridge`, sel: { 
 export const PLACES = [
   { id: 'port', flag: 'A', name: 'The whole port', look: { at: [-30, 0, -40], d: 620, yaw: 118, pitch: 32 } },
   { id: 'quay', flag: 'Q', name: 'Quay', look: { at: [-150, 8, -16], d: 170, yaw: 152, pitch: 17 } },
-  { id: 'cabin', flag: 'C', name: 'Crane cabin', need: ui => busy(ui), inside: ui => cabin(ui, busy(ui)) },
-  { id: 'bridge', flag: 'B', name: "Ship's bridge", need: ui => ui.sim.ships.some(Boolean), inside: ui => bridge(ui, ui.sim.ships.find(s => s && s.plan.kind == 'ocean') || ui.sim.ships.find(Boolean)) },
+  { id: 'cabin', flag: 'C', name: 'Crane cabin', need: ui => busy(ui), inside: ui => busy(ui) && cabin(ui, busy(ui)) },
+  { id: 'bridge', flag: 'B', name: "Ship's bridge", need: ui => ui.sim.ships.some(Boolean), inside: ui => { const q = ui.sim.ships.find(s => s && s.plan.kind == 'ocean') || ui.sim.ships.find(Boolean); return q && bridge(ui, q); } },
   { id: 'yard', flag: 'Y', name: 'Container yard', look: { at: [-40, 0, -150], d: 230, yaw: 60, pitch: 36 } },
   { id: 'reefers', flag: 'F', name: 'Reefers', look: { at: [(reef.x0 + reef.x1) / 2, 4, reef.zs - 14], d: 100, yaw: 48, pitch: 28 } },
   { id: 'gate', flag: 'G', name: 'Gate', look: { at: [340, 2, -142], d: 120, yaw: 40, pitch: 30 } },
