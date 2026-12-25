@@ -23,13 +23,15 @@ export function indoors(sim) { P.opsGrids(sim.nav); const S = P.STAIRS, Y = P.FL
 export function street(sim) { const T = sim.traffic, G = sim.nav.grids.out, A = sim.people.A, road = G.road;
   const off = p => { if (p.blk) { const i = T.blockers.indexOf(p.blk); if (i >= 0) T.blockers.splice(i, 1); p.blk = null; } };
   sim.people.offRoad = off;
-  return (p, ux, uz, tx, tz, wait) => { const i = p.i, x = A.x[i], z = A.z[i], nx = x + ux * 1.1, nz = z + uz * 1.1, a = G.idx(x, z), b = G.idx(nx, nz), on = a >= 0 && road[a], next = b >= 0 && road[b];
-    if (!on && !next && p.blk) off(p); let ask = 0, brave = false;
-    for (const v of T.list) { const dx = v.x - x, dz = v.z - z; if (dx > 48 || dx < -48 || dz > 48 || dz < -48) continue; if (v == p.veh || v == p.mine) continue; const near = dx * dx + dz * dz < 520; if (!near && (!(on || next) || v.v < .3)) continue;
-      // in the vehicle's own axes: f forward of the bumper, l to its right. A trailer is asked by itself
-      for (let part = 0; part < 2; part++) { const q = part ? v.trailer : v; if (!q) break; const c = Math.cos(q.ry), s = Math.sin(q.ry), X = nx - q.x, Z = nz - q.z, f = X * c - Z * s, l = X * s + Z * c, f1 = part ? 1.2 : 0, f0 = part ? -(v.K.tl || 12) : -v.len, w = v.K.w / 2, X0 = x - q.x, Z0 = z - q.z, fn = X0 * c - Z0 * s, ln = X0 * s + Z0 * c;
-        if (f < f1 + .45 && f > f0 - .45 && Math.abs(l) < w + .42) { const inside = fn < f1 + .3 && fn > f0 - .3 && Math.abs(ln) < w + .25; if (inside && Math.abs(l) > Math.abs(ln)) continue; /* already too close: only away */ if (v.v < .1 && wait > .8 + (p.id % 7) * .15) { p.block = { v: q, f0: v.trailer && !part ? f0 - 10 : f0, f1: part ? f1 + 5 : f1, w }; return 2; } return 1; }
-        if (!part && v.v > .3 && (on || next)) { const reach = v.v * 2.6 + 2.5; if (f > -1 && f < reach && Math.abs(l) < w + .7) { if (Math.abs(ln) < w + .55) continue; /* standing in its way already: walk on, it brakes */ if (fn > v.v * v.v / 3.2 + 4 && wait > 4) { brave = true; continue; } ask = 1; } } } }
+  // who is near is looked up once a second; between that only those few are asked
+  const look = p => { const N = p.nearV || (p.nearV = []), x = A.x[p.i], z = A.z[p.i]; N.length = 0; for (const v of T.list) { const dx = v.x - x, dz = v.z - z; if (dx < 58 && dx > -58 && dz < 58 && dz > -58 && v != p.veh) N.push(v); } p.nearT = sim.core.tick; };
+  const M = .45, HARD = .1; // stays that far from a vehicle; whoever is nearer already may slide along it, but not into it
+  return (p, ux, uz, tx, tz, wait) => { const i = p.i, tick = sim.core.tick, x = A.x[i], z = A.z[i], nx = x + ux * 1.1, nz = z + uz * 1.1, a = G.idx(x, z), b = G.idx(nx, nz), on = a >= 0 && road[a] == 1, next = b >= 0 && road[b] == 1;
+    if (!on && !next) { if (p.blk) off(p); if (!wait && (tick + i) % 3) return 0; } if (!p.nearV || tick - p.nearT > 10) look(p); let ask = false, brave = false; const N = p.nearV;
+    for (let n = 0; n < N.length; n++) { const v = N[n]; if (v == p.mine || !v.alive) continue; const mv = v.v > .3, c0 = Math.cos(v.ry), s0 = Math.sin(v.ry), dx = x - v.x, dz = z - v.z; if (dx * dx + dz * dz > 420 && !(mv && (on || next))) continue; const w = v.K.w / 2;
+      for (let part = 0; part < 2; part++) { const q = part ? v.trailer : v; if (!q) break; const c = part ? Math.cos(q.ry) : c0, s = part ? Math.sin(q.ry) : s0, X = nx - q.x, Z = nz - q.z, f = X * c - Z * s, l = X * s + Z * c, X0 = x - q.x, Z0 = z - q.z, fn = X0 * c - Z0 * s, ln = X0 * s + Z0 * c, f1 = part ? 1.2 : 0, f0 = part ? -(v.K.tl || 12) : -v.len, al = l < 0 ? -l : l, an = ln < 0 ? -ln : ln;
+        if (f < f1 + M && f > f0 - M && al < w + M) { const inNow = fn < f1 + M && fn > f0 - M && an < w + M; if (inNow && (fn < f1 && fn > f0 && an < w || !(f < f1 + HARD && f > f0 - HARD && al < w + HARD))) continue; if (v.v < .1 && wait > .8 + (p.id % 7) * .15) { p.block = { v: q, f0: v.trailer && !part ? f0 - 10 : f0, f1: part ? f1 + 5 : f1, w }; return 2; } return 1; }
+        if (!part && mv && (on || next)) { const reach = v.v * 2.6 + 2.5; if (f > -1 && f < reach && al < w + .7) { if (an < w + .55) continue; if (fn > v.v * v.v / 3.2 + 4 && wait > 4) { brave = true; continue; } ask = true; } } } }
     if (ask) return 1;
     if (on || next) { const k = p.blk || (p.blk = { x: 0, z: 0, r: .5, on: true, walk: true, p: i }, T.blockers.push(p.blk), p.blk); const h = brave || on ? .9 : .2; k.x = x + ux * h; k.z = z + uz * h; }
     return 0; }; }
