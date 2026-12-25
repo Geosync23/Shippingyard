@@ -6,6 +6,7 @@ const f = v => v.toFixed(2), ign = 'fract(52.9829189*fract(dot(floor(gl_FragCoor
 const CUT = {
   ops: `{float ck=(vWP.y-uCut.y)*2.2+.5;if(ck>${ign})discard;}`,
   shop: `if(vWP.y>7.4&&vWP.z<${f(WORKSHOP.z1 + 5)}&&uCut.z>${ign}*.98+.01)discard;`,
+  office: `if(vWP.y>2.72&&uCut.w>${ign}*.98+.01)discard;`,
   customs: `if(vWP.y>5.4&&uCut.w>${ign}*.98+.01)discard;`, none: '' };
 const SECTION = c => `if(!gl_FrontFacing${c == 'ops' ? '&&uCut.y<90.' : ''}){diffuseColor.rgb=vec3(.045,.06,.075);kR=.9;}`;
 const depth = {}; // shadows leave out the same parts
