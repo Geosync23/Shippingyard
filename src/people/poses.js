@@ -32,7 +32,7 @@ export function target(pose, S, seatH, ph, v, t, q, s, bits, bed, age = 9, hold 
     // ---- at home. Standing unless there is a seat
     case 'stir': { const k = t * 3.2 + q * 9, turn = sin(t * .21 + q * 40) > .75; arms(.32, .62 + .07 * sin(k), 1.15, 1.02 + .09 * Math.cos(k), .1); T[13] = .03 + .07 * Math.cos(k); T[8] = .07; T[10] = .3; if (turn) { T[10] = -.02; T[11] = .5; T[5] = .7; T[7] = 1.85; } break; } // now and then a taste
     case 'scrub': { const k = t * 4.4 + q * 9; arms(.5, .55 + .07 * sin(k), .95, .85 + .1 * Math.cos(k), .06); T[13] = .02 + .06 * Math.cos(k); T[8] = .16; T[10] = .3; T[9] = .03 * sin(k); break; }
-    case 'brush': { const k = sin(t * 13 + q * 9) * .06; T[5] = .95 + k; T[7] = 2.05 - k; T[13] = .22; T[4] = .25; T[6] = .5; T[10] = .08; T[11] = .05 * sin(t * .8); break; }
+    case 'brush': { const k = sin(t * 13 + q * 9) * .06; T[5] = 1.32 + k; T[7] = 2.12 - k; T[13] = .16; T[4] = .25; T[6] = .5; T[10] = .08; T[11] = .05 * sin(t * .8); break; }
     case 'tend': { const k = t * .9 + q * 9, e = ease(sin(k) * .5 + .5), f = ease(sin(k * .73 + 1) * .5 + .5); arms(.45 + .75 * e, .5 + .7 * f, .95 - .45 * e, .95 - .4 * f, .1); T[8] = .05 + .06 * (1 - e); T[10] = .24 - .2 * e; T[9] = .12 * (e - f); break; }
     case 'draw': { const k = t * 5 + q * 9, on = sin(t * .3 + q * 30) > -.6; T[4] = .55; T[6] = 1.1; T[5] = .62 + (on ? .03 * sin(k) : 0); T[7] = 1.02 + (on ? .04 * Math.cos(k * 1.3) : 0); T[13] = -.02 + (on ? .05 * sin(k * .37) : 0); T[8] = S ? .14 : .08; T[10] = on ? .36 : .02; T[11] = on ? .05 : .4; break; }
     case 'knit': { const k = t * 6 + q * 9; T[4] = .32 + .04 * sin(k); T[5] = .32 - .04 * sin(k); T[6] = T[7] = 1.45; T[12] = T[13] = -.12; T[10] = sin(t * .2 + q * 20) > .6 ? .02 : .3; break; }
