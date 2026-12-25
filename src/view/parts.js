@@ -7,6 +7,7 @@ import * as world from './world/index.js';
 import * as vehicles from './vehicles.js';
 import * as trains from './trains.js';
 import * as water from './water.js';
+import * as ships from './ships.js';
 import * as debug from './debug.js';
 export const parts = [
   ['world', 'Raising the hills', world],
@@ -17,5 +18,6 @@ export const parts = [
   ['vehicles', 'Warming up the engines', vehicles],
   ['trains', 'Coupling the wagons', trains],
   ['water', 'Letting the water in', water],
+  ['ships', 'Launching the ships', ships],
   ['debug', 'Drawing the plan', debug],
 ];
