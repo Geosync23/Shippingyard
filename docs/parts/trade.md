@@ -79,7 +79,7 @@ The page opens at any minute. `before()` runs once after `stock()`: customers by
 `ui().lists` of every business also has `plan` (`agenda()`), `rota` and `links` (`ties()`: only ties that exist in the simulation, and residents who paid here, counted in `known()` by `money.sale`). `trade.soldBy(item)` = the shop that sells such a thing. Look at all of them without a page: `node tools/sofar.mjs 1000`.
 
 
-- Reported 26 December: the reach check (tools for shop plans) stops with an error in the laundry; the insurers' file towers always hold eight folders more than there are open files.
+- Reach check of the laundry mended (machines one pays at have no seat); the insurers' towers hold exactly the open files.
 
 ## Split Ends, the hairdresser (d1, plan and pictures by shopview, waiting for whoever runs it)
 Everything is there except the business: `src/shared/town/shops/hair.js`, inside `src/view/town/shops/hair.js`, outside `src/view/town/blockd.js`. Try it with `EARLY=d1 node tools/build.mjs --out=dist-you` or `EARLY=d1 node --import ./tools/blockc.mjs <test>` (opens the house and the streets of block D without changing a file). Joined with `READY_D = ['d1']`. Without a class of its own it opens as an ordinary shop with one shelf of `bath`.
@@ -125,3 +125,8 @@ What the picture reads, all optional: `biz.lessons[i]` {title, line, sub} (order
 How I imagine the day: line up on the coloured dots, bell, boots under the hooks, three lessons with a break in the yard, lunch in two sittings through the hatch, the little ones go home first. One child a week in the sick bay with nothing that a teddy cannot fix. The middle ones move the red pins on the map: it shows the ships that are really there. Every lost glove hangs on the line in the hall.
 All clocks of the school are two minutes fast, inside and on the tower.
 
+## Split Ends (`salon.js`) and Bell School (`school.js`), block D
+**Split Ends**: `visit(p, {r, k: 'cut'|'trim'|'colour'|'child'|'wedding', dye, style})` -> `{done, k, style, colour, word, lovely, paid}`. The guest follows `q.stage` (wait, on, hood, rinse, done) and sits where `q.at` says; a hairdresser takes the next guest (`nextOne`: finished hoods first, then appointments, then who came first). A place belongs to a guest while `place.res` is set. The new head is written into `people.A.hair[i]` (`packHair`: cut in bits 24 to 26, colour below, valid with bit 27), drawn by `lookOf`; residents keep it in `r.hair`. Gossip: `talk()` uses the ties of folk, true things only; what is told again grows (`GROW`), event `town.gossip`. Weddings on some Fridays and Saturdays take the whole shop from ten to noon.
+**Bell School**: `attend(p, {r, now, club})` keeps a child from the gate to the gate. `DAY` = the phases, `room(c, n)` = which class is where in which lesson (never two in one room), `spotOf` = whose chair. Teachers take their own class, the head or the helper step in when one is missing. Thursday of every other week a class walks to the port and back. The caretaker rings the bell at eight and at half past three by hand. Rain: breaks inside. `club` until 17:30.
+**Tests**: `EARLY=d1,d6 node --import ./tools/blockc.mjs tools/salontest.mjs | tools/schooltest.mjs [hours] [minute] [seed]`, `WITH=all` with port and hub.
+**A trap**: a task of the staff that returns true without having taken time makes `work()` go round for ever. There is a guard now (half a second), but a task should say false when there is nothing left to do.

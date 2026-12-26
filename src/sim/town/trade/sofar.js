@@ -18,6 +18,7 @@ export const SOFAR = {
   clinic: { h: [0, 0, 12, 14, 9, 13, 15, 4, 7, 12, 15, 2], take: 8, fees: 1, per: { seen: 1, waited: 19, errands: 1 } },
   library: { h: [0, 0, 0, 6, 18, 27, 31, 21, 11, 15, 15, 21, 13, 1], take: .05, fees: 1, per: { lent: 1.55, back: .64, late: .04, errands: 1.2 } },
   gym: { h: [11, 10, 15, 11, 9, 10, 12, 7, 14, 7, 8, 6, 7, 3, 8, 2], take: 22.9, fees: .4, per: { trained: .75, errands: .75 } },
+  hair: { h: [0, 0, 0, 3, 6, 5, 6, 5, 4, 5, 5, 6, 2], take: 32, fees: 1, per: { cuts: .95, colours: .22, lovely: .07 } },
   office: { h: [0, 0, 3, 3, 3, 3, 4, 3, 2, 4, 5, 1], take: 4.2, fees: 1, per: { files: 2.2, closed: 2.6, coffee: 12, letters: 0, errands: 1 } },
 };
 // things with a fixed hour in a house: [minute, text, kind]
@@ -42,7 +43,7 @@ export const sofar = {
     const land = new Map(); for (const o of this.orders) { if (o.done || o.state == 'done') continue; const key = o.van || !o.eta ? 'van' : o.eta, e = land.get(key) || { k: 0, items: [], van: key == 'van' }; e.k += o.k; e.items.push({ item: o.item, v: o.v, n: o.n }); land.set(key, e); }
     for (const [t, e] of land) if (e.van) put(D + 1439, `${plural(e.k, 'parcel')} on the way from Magpie Parcels`, 'delivery', false, { items: e.items.slice(0, 6), open: true }); else if (t > D && t < D + 2880) put(t, `Lorry with ${plural(e.k, 'carton')}`, 'delivery', false, { items: e.items.slice(0, 6), late: t < now - 20 });
     for (const o of this.rule.orders || []) { if (this.slots.length) put(D + o.at, 'Writes the order', 'order', m > o.at + 60 || this.lastOrder == this.core.day * 10 + this.rule.orders.indexOf(o)); if (!o.van && o.due) { const t = D + o.due % 1440; if (t < now && !L.some(q => q.k == 'delivery' && q.clock == t)) put(t, 'Lorry unloaded', 'delivery', true); } }
-    if (this.today) for (const s of this.today()) put(s.at, s.film.title, 'film', now > s.at + s.film.mins, { on: now >= s.at && now < s.at + s.film.mins }); for (const q of this.bookings || []) put(q.at < 1440 ? D + q.at : q.at, `${q.name}, table for ${q.n}`, 'booking', q.state != 'waits'); return L.sort((x, y) => x.clock - y.clock); },
+    if (this.today) for (const s of this.today()) put(s.at, s.film.title, 'film', now > s.at + s.film.mins, { on: now >= s.at && now < s.at + s.film.mins }); for (const q of this.bookings || []) put(q.at < 1440 ? D + q.at : q.at, `${q.name}, ${q.what || `table for ${q.n}`}`, 'booking', q.state != 'waits'); return L.sort((x, y) => x.clock - y.clock); },
   // who works when today: [{title, from, to, on}]
   rota() { const m = this.core.minute, D = this.core.day * 1440, G = new Map(); for (const p of this.rule.posts) { const k = `${p.title}:${p.from >> 5}`, e = G.get(k); if (e) { e.n++; continue; } G.set(k, { title: p.title, from: D + p.from, to: D + p.to, on: m >= p.from && m < p.to, n: 1 }); } return [...G.values()].sort((x, y) => x.from - y.from); },
   // somebody from the town paid here: who comes often is a regular
