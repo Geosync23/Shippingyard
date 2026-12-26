@@ -10,4 +10,5 @@ import './reel.js';
 import './lovely.js';
 import './byheart.js';
 import './window.js';
+import './carry.js';
 import './turnout.js';
