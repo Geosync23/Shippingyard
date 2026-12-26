@@ -47,9 +47,26 @@ A command over about 130 KB does not start: write big files with the Write tool,
 - Told at sea (a), in the yard (b), in the van and on the round (c), at the opening (note), at home (end). The text must not contradict the simulation, and residents are never he or she.
 - `S.next(like, id)` begins a certain one.
 
+## Nobody waits seven hours (`hub/yard.js`, `hub/work.js`)
+- The van of a street is out from the morning on. A followed parcel (`N.along`, set by the view in `enter`; games do not set it) therefore goes with one of the ten vans that collect from shops: these come back, are emptied and go out again. `yard.star()` = the parcel, `early()` calls the first of them home a little sooner, its driver looks for the parcel (`work.along`), puts it into the van, and `byTheWay()` drives by way of Main Street with an ordinary courier round of one parcel. 08:20 to 18:10; at other times the old way.
+- `van(p)` in `story/sim.js` is the van a parcel really lies in, not the one of its route.
+- **Go on to the next hand**: offered whenever `pace()` is 50 or more for over a second. `flyOn()` lets time run as fast as the machine can (`E.simMs` 34 ms a frame instead of 14) until `S.hand(N)` changes; meanwhile a wider view and numbers of this minute (`S.meanwhile`). Nothing is left out.
+
+## What businesses order for themselves (`story/orders.js`, `goods/list7.js`, `m_work.js`)
+- 23 things that no shop sells (`sold=none`, `for=` the business), 13 orders with their texts. About every third story of `S.next()` is one of these, if the business is open when it will arrive (`suitsNow`). `N.tale = {h, biz, r, port, item}`, way `work`.
+- The courier hands it in (`shop.parcel`), it waits in `biz.ownQ`; somebody of the staff (`who`) opens it in the ordinary loop of `Shop.work` (`unpack`): box, slip, the thing set down where `put` says. It then stands in `biz.inUse` (at most six) and is drawn by `athome.js`. When everybody has gone home, the story ends truthfully and the parcel is opened in the morning.
+- Also without anybody following: every other container opened at the hub brings one (`byTheWay`).
+
+## A jar from the shelf ends in use
+- `H.tryOut = {r, lot}`: whoever bought the followed thing opens it the same day (`days.js`, `tryOut`): takes it out, cooks with it if it is that kind, eats. Fresh things come by road (`trade.byLand`), so their journey has no ship; the story prefers things that came by sea.
+
+## Afterwards
+- The last card: Open it, Stay with .. (follows the person), Next one, Journey.
+- `tools/storywalk.cjs` walks the whole way with real touches, one picture for each station. `sim.story.only = id` asks for a certain history or order.
+
 ## The camera sees it (`story/clear.js`)
 - `Sight.look(target, wish, o)` tests the line from the thing to the camera against shapes the simulation knows: containers (also on ships), ships, houses, the hub, shelves of the open shop, the parked van. If something is in the way it takes the nearest free direction, or comes nearer. 0.7 ms, three times a second.
-- Not known to it: cranes, lamp posts, trees, people, belts and chutes. Over belts the camera therefore looks down steeply. In a home it stands on the room's side of the thing (`roomYaw`).
+- Also: beams and legs of the quay cranes, maples of Main Street, the solar roof over the vans. Not known to it: yard cranes, lamp posts, people, belts and chutes. Over belts the camera therefore looks down steeply. In a home it stands on the room's side of the thing (`roomYaw`).
 - A long way (over 110 m) is a cut, never a flight. While it waits one looks in on the person it is for (`visit`), if they are at home.
 - To check it: pictures at every change of station and every 12 s, not only at chosen moments.
 
