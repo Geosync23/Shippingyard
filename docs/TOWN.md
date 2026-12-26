@@ -78,6 +78,7 @@ Room: the west side of Harbour Road opposite Main Street (flat ground, x 330 to 
 Order (what the town lacks most, and what makes new ties between people):
 1. **Hairdresser** (small: gossip as a trade; feeds Town talk) · 2. **School** with a yard (the children leave town every morning; now they stay) · 3. **Fire station** (rare, but everybody looks) · 4. **Pub with a small stage** · 5. **Florist** (weddings, funerals, apologies) · 6. **Vet** (dogs, hens, Mops) · 7. **Bicycle and repair shop** · 8. **Small hotel** (sailors, cruise guests, somebody without luggage) · 9. **Church hall** (choir, chess, flea market) · 10. further apartment houses, two at a time, with the people the new places need.
 Block D is drawn: `src/shared/townplan_d.js` (streets west of Harbour Road, six houses; `OPEN_D` for the streets, `READY_D` for finished houses). The streets are in use since 26 December, with six fenced plots where builders really work (docs/parts/roads.md, "Building sites"). First roads made the streets, then house by house in the order above; what is not ready is not there yet: a fenced plot with a sign says what is coming, builders and a crane at work are welcome.
+Done by 26 December: 1 to 4 (hairdresser, school, fire station, pub); florist and vet are built and being joined. Next: the small hotel, The Late Arrival (d7), opposite the west end of Main Street so that it closes the view.
 Each new place starts as a plan file like `townplan_c.js`, behind a switch, and is joined when it runs.
 
 ## If it gets too much
