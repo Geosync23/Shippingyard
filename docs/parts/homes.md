@@ -8,25 +8,26 @@ Everything is worked out in u (along the street, from the side of the stairs) an
 `household(id)`: who fits in (kind, number, children, hobby, taste, tidiness, cat). It decides beds, hobby pieces, colours and mess, and does not depend on the seed.
 
 ## The picture
-One mesh for each room, one for all glass. Building is a generator: about 18 ms at once, then 7 ms a frame; a flat has 40,000 to 50,000 triangles and took about 140 ms here.
+**Two pictures of every flat.** `far`: a simple one in a single mesh, always there, about 10,000 to 15,000 triangles. `Plain` in `bits.js` takes the same drawing calls and leaves out rounded edges, corners and everything small, so a piece of furniture is written once. `fine`: one group for each room, made when the camera first comes within `NEAR` (9.5 m) of the room; its smallest things show within `FINE` (6.5 m). While a room is drawn finely, the shader hides it in the simple mesh: the tag of a vertex is pattern + 100 * side + 1000 * room (`Tagged`). `side` 1 to 4 = upper part of the outer wall at x0, x1, z0, z1, hidden when the camera looks in from there. Shadows need the same rule: `mats.depth`.
+Building is a generator, about 7 ms a frame, first the simple picture, then room by room. `E.steps = []` times every portion (`homeroom.mjs` prints the slowest). Keep pieces small and `yield` between them.
 Pattern = tag of the vertex (`m(colour, {t: PAPER.leaves})`), drawn by the shader in world metres. Lamp light: up to 12 rooms as rectangles in the shader, each with one lamp in the middle.
-Outer walls belong to facades. Mine are sheets 1 cm in front of them; the part above 1.1 m is a mesh of its own and disappears when the camera looks in from that side.
+Outer walls belong to facades. Mine are sheets 1 cm in front of them; the part above 1.1 m disappears when the camera looks in from that side (`b.on(side)`).
 Moving: front door, fridge door, television, shower, taps, bath water, steam, washing machine, pendulum clock, lift. They look whether somebody stands at the thing's `use` spot.
 Goods: every board of a fridge, pantry, shelf or bathroom is a `place` of goods/shelf.js, filled from `home.store` and `home.placed` once in .8 s. One `Stock` for each open house.
 
 **Full rooms.** After the needed pieces `furnish` goes on with `FILL` (baskets, washing on the rack, plants in groups, floor lamps, a bench and boxes in the hall, a tent for children, the corner of the hobby) until little bare floor is left (`bare`; tidy people keep more of it). `island` puts things in the middle of a room. At the end `blocked` walks on the .3 m grid; what stands in the way goes again. `plan.spare` = places left free for large things that are bought.
 **Who lives there.** `household.hobby` has a scene of its own (`hobby` in `extra.js`), children leave toys, sharers pizza boxes, a cat its bowls and scratching post. `home.party` = today: garland and balloons.
+**`who.js`** makes a home readable from the picture: `emblem` a large thing on the wall for every hobby (living room, study, hall), `family` photographs with as many heads as people, `work` the coat of the job from `home.people`, `growth` strokes of the children, `touches` wireless and spectacles of the old, bottles and boxes of sharers. They take the first places of `plan.art` in a room.
+**The hall** follows the simulation: a white envelope in the letter box = `home.bills`, a yellow card = a parcel waits at the post office, small parcels on top = `home.post`; notices = cats that are out, birthdays, parcels, lessons and offers of real households by hobby.
 **Light.** `mats.set(room, 0..1)`; `mats.from(room, place)` moves the light from the ceiling to a small lamp: after 20:50, or when somebody has it dim. Ceiling lamps are one mesh (`hang`) that fades when the camera is above the walls; their light stays. `api.lamps`, `api.soft`, `api.party` force these for pictures.
 **When somebody is there** (within .3 to .6 m of a use spot): plates at the table, pot and pan with steam on the stove, water, shower, open fridge.
 **Bought things** (`home.placed`): small ones on side tables and shelves, pictures, clocks and mirrors on free walls, rugs beside the bed, large ones on `plan.spare`.
 
 ## Numbers
 Furnishing: median 2 to 3 ms a home, up to 40 ms for the first ones after the start; `warmHomes(ms)` does it ahead. When you change `put`, `free` or `table` for speed, compare a checksum of all `things` before and after.
-A filled flat: about 74,000 triangles, 29,000 of them small things (under 16 cm, class `Sorter`) that are drawn only within about 15 m and throw no shadow.
+n4 with floor 2 open, whole page with shadows: 182 calls and 667,000 triangles from 30 m, 213 and 830,000 from 9 m (before: 337 and 1.8 million). The four flats and the hall take about 150,000 of it, three fine rooms another 130,000. The rest was saved by `src/view/close.js`: when the camera looks down on a small piece of ground, the large meshes of the land are drawn in squares of 45 m, trees only near by, sea, boxes, port and hub not at all. `E.closeOff = true` shows the picture without it, for comparing.
 
 ## Weak or missing
-- Of 123 homes about six have been looked at closely. Not seen: most of the twelve hobby scenes, some tastes, plates on the table and pots on the stove with a real resident there.
-- A whole floor of four filled flats is above the budget in docs/TOWN.md. Next step: simple versions of furniture for the view from above.
-- Building one flat had a step of more than 200 ms twice on the busy machine: look for the largest piece of work in `work()`.
-- The lift moves for the eye only unless `sim.town.lift[b].y` exists.
-- Inner walls towards the camera are never cut, only outer ones.
+- Inner walls towards the camera are never cut, only outer ones: from a low angle they hide people.
+- Roof garden and washing lines are not used by residents yet.
+- Kitchens of cottages get no extra furniture: with it places could not be reached.
