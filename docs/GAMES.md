@@ -78,6 +78,7 @@ Run it with skill .9 (wins), .4 (gets through, not three stars), `none` (loses o
 | Oldest in front | think | `src/play/town/shelf.js` | four levels |
 | Before dawn | hands | `src/play/town/baker.js` | four levels |
 | The keys to the market | run | `src/play/town/week.js` | three levels: a day, three days, a week, in the real shop |
+| Fifteen jobs in the shops of Main Street | | `src/play/town/{lovely,byheart,window,carry,paint,radio,piano,triage,socks,still,claims,eight,torn,shelve,pile}.js` | what each is and takes: `docs/parts/games-town.md`; what was tested: `docs/parts/play.md` |
 
 | One ordinary day | live | `src/play/town/life.js`, `life/day.js`, `life/minis.js`, `rules/life.js` (folk) | three real residents a day: supper for three on a small purse, the morning before a late shift, somebody upstairs. `node tools/town/lifetest.mjs old\|shift\|heart skill seed` plays it without a page |
 ## Ideas
