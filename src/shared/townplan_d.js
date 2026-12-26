@@ -25,6 +25,6 @@ export const SHOPS_D = [
   { id: 'school', b: 'd6', name: 'Bell School', sells: [], by: 'van', staff: 7, hours: [480, 930], teaches: true }, //    three classes, bell, breaks in the yard, lunch, lost gloves
   { id: 'fire', b: 'd4', name: 'Engine 7', sells: [], by: 'van', staff: 6, hours: [0, 1440], rescues: true }, //          mostly polishing and cooking, then everything at once
   { id: 'pub', b: 'd2', name: 'The Loose Halyard', sells: [], by: 'van', staff: 5, hours: [960, 1410], stage: true }, // darts, a piano, open stage on some evenings, sailors
-  { id: 'florist', b: 'd3', name: 'Say It Twice', sells: ['garden'], by: 'van', staff: 2, hours: [510, 1110], flowers: true },
+  { id: 'florist', b: 'd3', name: 'Say It Twice', sells: ['garden'], by: 'van', staff: 3, hours: [510, 1110], flowers: true },
   { id: 'vet', b: 'd5', name: 'Paws and Claws', sells: ['pets'], by: 'van', staff: 3, hours: [510, 1080], animals: true },
 ];

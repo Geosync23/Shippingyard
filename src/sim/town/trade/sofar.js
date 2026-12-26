@@ -20,11 +20,13 @@ export const SOFAR = {
   gym: { h: [11, 10, 15, 11, 9, 10, 12, 7, 14, 7, 8, 6, 7, 3, 8, 2], take: 22.9, fees: .4, per: { trained: .75, errands: .75 } },
   hair: { h: [0, 0, 0, 3, 6, 5, 6, 5, 4, 5, 5, 6, 2], take: 32, fees: 1, per: { cuts: .95, colours: .22, lovely: .07 } },
   pub: { h: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 26, 34, 44, 50, 50, 38, 12], take: 4.6, fees: 1, per: { drinks: 1, pies: .12 } },
+  florist: { h: [0, 0, 2, 5, 6, 9, 7, 5, 5, 7, 9, 9, 3], take: 30, fees: .3, per: { bound: .6, sorry: .18, sent: .26 } },
   office: { h: [0, 0, 3, 3, 3, 3, 4, 3, 2, 4, 5, 1], take: 4.2, fees: 1, per: { files: 2.2, closed: 2.6, coffee: 12, letters: 0, errands: 1 } },
 };
 // things with a fixed hour in a house: [minute, text, kind]
 const HOURS = {
   fire: [[420, 'The day shift takes over', 'open'], [598, 'Drill: hoses, ladders, backs straight', 'class'], [750, 'Lunch at the long table', 'meal'], [1120, 'Supper, if they let us', 'meal'], [1140, 'The night shift takes over', 'open']],
+  florist: [[440, 'The grower brings flowers', 'delivery'], [640, 'The bicycle goes out', 'round'], [900, 'The bicycle goes out again', 'round']],
   pub: [[885, 'Barrels and flour', 'delivery'], [930, 'The fire is lit, the first pies go in', 'bake'], [976, 'The dock crew after the shift', 'round'], [1020, 'Dominoes. Nobody speaks', 'class'], [1380, 'Last orders', 'close']],
   school: [[480, 'The bell, by hand', 'class'], [535, 'First break', 'round'], [685, 'Lunch', 'meal'], [870, 'The little ones go home', 'round'], [930, 'School is out', 'class']],
   bakery: [[250, 'The first dough', 'bake'], [330, 'Rolls into the oven', 'bake'], [430, 'The round with the bicycle', 'round']], library: [[655, 'Story hour', 'story'], [955, 'Story hour', 'story']], gym: [[600, 'Backs that do not complain', 'class'], [1050, 'After the office', 'class'], [1140, 'Jumping for grown-ups', 'class']],
