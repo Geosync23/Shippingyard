@@ -3,7 +3,7 @@
 // true as soon as the streets of block C stand in the picture (facades): from then on buses, cars and people use them, and the arch lies at Mill Lane
 export const OPEN_C = true;
 // the businesses of block C that run. The others stand there with light in the windows and a shut door
-export const READY_C = ['diner', 'cinema'];
+export const READY_C = ['diner', 'cinema', 'clinic', 'library', 'clothes', 'gym', 'office'];
 export const AREA_C = { x0: 606, x1: 706, z0: -594, z1: -440 };
 export const STREETS_C = [
   { id: 'main', b: [697.5, -510] }, { id: 'orchard', b: [697.5, -564] }, { id: 'back', b: [697.5, -460] }, //       new ends of the old streets
@@ -22,7 +22,7 @@ export const BUILDINGS_C = [
   B('s8', 'Linnet Library', 665, 689, -498, -474, 'n', { house: 16, fl: [5.2, 4.2], flats: [0, 0], shop: 'library', shopFloors: 2, style: 'granite', roof: 'dome', yard: [665, -474, 689, -464] }), //  steps with two stone linnets, reading garden
 ];
 export const SHOPS_C = [
-  { id: 'diner', b: 'n9', name: 'The Slow Gull', sells: ['grocery'], by: 'both', staff: 9, hours: [660, 1350], meals: true }, //      kitchen with a pass, twelve tables, a window for fried fish
+  { id: 'diner', b: 'n9', name: 'The Slow Gull', sells: ['grocery'], by: 'both', staff: 14, hours: [660, 1350], meals: true }, //      kitchen with a pass, twelve tables, a window for fried fish
   { id: 'clothes', b: 'n10', name: 'Needle and Tide', sells: ['clothes', 'sports'], by: 'van', staff: 4, hours: [570, 1110] }, //     fitting rooms, alterations at a sewing machine
   { id: 'office', b: 'n11', name: 'Ledger and Pine', sells: [], by: 'van', staff: 22, hours: [480, 1050], office: true }, //          insurers of small boats: desks, meetings, post room, coffee machine, a birthday
   { id: 'clinic', b: 'n12', name: 'Quay Clinic', sells: ['pharmacy'], by: 'van', staff: 6, hours: [480, 1080], health: true }, //     waiting room with a fish tank, doctor, dentist; prescriptions go to the pharmacy
