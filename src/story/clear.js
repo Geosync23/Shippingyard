@@ -1,6 +1,6 @@
 // A CLEAR VIEW: does something stand between the camera and what the story shows? Works with the shapes the simulation knows (containers, houses, shelves, vans, blocks), not with triangles, so it costs almost nothing. No three.js.
 // new Sight(sim).look(target, {d, yaw, pitch}, {cut, skip, shop}) -> {yaw, pitch, d}: the wish itself, or the nearest direction from which one sees it. yaw in radians: the camera stands at target + (cos yaw, sin yaw) * d * cos pitch; pitch in degrees
-import { BUILDINGS, floorY } from '../shared/townplan.js';
+import { BUILDINGS, floorY } from '../shared/townplan.js'; import { HUB } from '../shared/layout.js';
 const DEG = Math.PI / 180, LEN = 12.2, HALF = 1.25, TALL = 2.95;
 // where a line from p in direction (dx, dy, dz), length 1 = t from 0 to 1, enters a turned box standing on y; 2 = never
 function hit(p, q, x, y, z, ry, hx, hz, h) { const c = Math.cos(ry), s = Math.sin(ry), ax = (p.x - x) * c - (p.z - z) * s, az = (p.x - x) * s + (p.z - z) * c, bx = (q.x - x) * c - (q.z - z) * s, bz = (q.x - x) * s + (q.z - z) * c; let a = 0, b = 1; for (const [o, e, lo, hi] of [[ax, bx, -hx, hx], [p.y, q.y, y, y + h], [az, bz, -hz, hz]]) { const d = e - o; if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) return 2; continue; } const u = (lo - o) / d, w = (hi - o) / d; a = Math.max(a, Math.min(u, w)); b = Math.min(b, Math.max(u, w)); if (a > b) return 2; } return a; }
@@ -10,8 +10,10 @@ export class Sight {
   near(t, r, o) { const L = this.L, { sim } = this, B = sim.boxes; L.length = 0;
     if (t.z > -230 && t.x < 330) { const me = o.unit?.i ?? -1; for (let i = 0; i < B.n; i++) { if (i == me || !B.alive[i]) continue; let x = B.x[i], y = B.y[i], z = B.z[i], ry = B.ry[i]; const S = B.frame[i] >= 0 && sim.ships[B.frame[i]]; if (S) { const c = Math.cos(S.ry), s = Math.sin(S.ry), x0 = x; x = S.x + x0 * c + z * s; z = S.z - x0 * s + z * c; y += S.y; ry += S.ry; } const dx = x - t.x, dz = z - t.z; if (dx * dx + dz * dz > r * r || y < -4) continue; L.push([x, y, z, ry, LEN / 2, HALF, TALL]); }
       for (const S of sim.ships) if (S && Math.abs(S.z - t.z) < r + 20 && Math.abs(S.x - t.x) < r + S.len / 2) L.push([S.x, -3, S.z, S.ry, S.len / 2, S.beam / 2, S.kind == 'ocean' ? 14 : S.kind == 'panamax' ? 11 : 8]); }
-    if (o.shop) for (const q of [...o.shop.shelves, ...o.shop.things]) { const h = q.h || 1; if (h < .9 && q.y < 1) continue; if (Math.abs(q.x - t.x) + Math.abs(q.z - t.z) > r) continue; L.push([q.x, q.y || 0, q.z, q.ry || 0, (q.w || 1) / 2, (q.d || .5) / 2, h]); }
+    if (o.shop) for (const q of [...o.shop.shelves, ...o.shop.things]) { const h = q.h || 1; if (h < .9 && q.y < 1) continue; if (Math.abs(q.x - t.x) + Math.abs(q.z - t.z) > r) continue; const wall = h > 2 && q.slots; /* a canopy hangs over it */ L.push([q.x, q.y || 0, q.z, q.ry || 0, (q.w || 1) / 2, (q.d || .5) / 2 + (wall ? .35 : 0), h + (wall ? .8 : 0)]); }
     else if (t.x > 400 && t.x < 625 && t.z < -420) for (const b of BUILDINGS) { if (o.cut == b.id) continue; if (Math.max(b.x0 - t.x, t.x - b.x1, b.z0 - t.z, t.z - b.z1) > r) continue; L.push([(b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2, 0, (b.x1 - b.x0) / 2 + .5, (b.z1 - b.z0) / 2 + .5, floorY(b, b.fl.length) + 1.5]); }
+    if (!o.hub && t.x > HUB.x0 - r && t.x < HUB.x1 + r && t.z < HUB.z1 + r && t.z > HUB.z0 - r) L.push([(HUB.x0 + HUB.x1) / 2, 0, (HUB.z0 + HUB.z1) / 2, 0, (HUB.x1 - HUB.x0) / 2, (HUB.z1 - HUB.z0) / 2, 13]);
+    for (const v of o.vans || []) L.push([v.x, 0, v.z, v.ry, 3.1, 1.15, 2.8]);
     return L; }
   free(t, d, yaw, pitch, L = this.L) { const c = Math.cos(pitch * DEG) * d, q = { x: t.x + Math.cos(yaw) * c, y: t.y + Math.sin(pitch * DEG) * d, z: t.z + Math.sin(yaw) * c }; let best = 2; for (const b of L) { const a = hit(t, q, ...b); if (a < best && a > .02) best = a; } return best > 1 ? 1 : best; }
   // the choice keeps its direction as long as it is good (this.off, this.up), so that the picture does not swing to and fro
