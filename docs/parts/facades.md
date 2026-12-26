@@ -106,3 +106,9 @@ The engine that drives is the vehicle kind `fire` (vehicles_road.js) with cream 
 Measured with the station joined (`EARLY=d4`), thousands of triangles / calls: street at 19:55 1032 / 263, its front 1035 / 284, ground floor open 520 / 263, upstairs 418 / 255, night on a phone screen 544 / 223.
 Shop panes: number 17.
 
+## Whisker house: Paws and Claws (d5) and the engine on the road
+- **d5** in `blockd.js`: clapboard in sage, a gable with a paw of light, bays 1 and 6 so that the name between them stays readable, seven bowls by size, a rail for dogs, a cat on the board (`CATU`; her tail, the drops into the bowls and the cat on the ridge move in `joys_d.js`), the wall of all sizes to the west, behind the house three runs (`plan.runs`), kennels, a tunnel, a hedge with a hole. The staff reaches Main Street through the passage between d5 and d4 (x 370.2 to 371.8, on the grid in `roads.js`).
+- **Inside** `shops/vet.js`: moulds for every animal in `BEAST`, instanced, one call per kind that is present; pictures of what was swallowed are drawn from `biz.pics` onto one canvas. The simulation is described in `trade.md`.
+- **Engine 7 on the road** (`fire` in `vehicles_road.js`) has the shape of the one in the bay: 18,800 triangles near, 2,750 in the middle, 720 far. `v.open` rolls the six shutters, `v.blue` = blue light without the horn. It leaves and comes home with open shutters, so that the change to the engine of the bay does not show.
+- Measured on 26 December, 900x560, block D with d5: Main Street from the east 254 calls and .99 million triangles, from the west 296 and .86, front of the vet 255 and .83, inside open 251 to 270 and .70 to .74, evening 262 and 1.0. Phone 412x915: 142 to 238 calls.
+
