@@ -7,7 +7,7 @@ const R = F.rnd, sin = Math.sin, cos = Math.cos, cl = (v, a = 0, b = 1) => Math.
 const inRoom = (A, r) => A.plan.things.filter(t => t.f == A.f && t.room == r), kinds = (A, ...k) => A.rooms.filter(r => k.includes(r.kind)).map(r => r.id);
 const gapTo = (t, x, z) => { const c = Math.abs(cos(t.ry)) > .7, a = (c ? t.w : t.d) / 2, e = (c ? t.d : t.w) / 2; return Math.hypot(Math.max(0, Math.abs(x - t.x) - a), Math.max(0, Math.abs(z - t.z) - e)); };
 // at the foot of a wall where nothing stands
-const foot = (A, ks, i = 0, s = .3) => { const L = [...A.plan.art, ...A.plan.hang].filter(q => q.f == A.f && ks.includes(A.rooms.find(r => r.id == q.room)?.kind) && !inRoom(A, q.room).some(t => gapTo(t, q.x, q.z) < s) && !A.plan.doors.some(d => d.f == A.f && Math.hypot(d.x - q.x, d.z - q.z) < .8)); const q = L[(A.HH.seed + i * 7) % (L.length || 1)]; return q && { x: q.x, y: 0, z: q.z, ry: q.ry, room: q.room }; };
+export const foot = (A, ks, i = 0, s = .3) => { const L = [...A.plan.art, ...A.plan.hang].filter(q => q.f == A.f && ks.includes(A.rooms.find(r => r.id == q.room)?.kind) && !inRoom(A, q.room).some(t => gapTo(t, q.x, q.z) < s) && !A.plan.doors.some(d => d.f == A.f && Math.hypot(d.x - q.x, d.z - q.z) < .8)); const q = L[(A.HH.seed + i * 7) % (L.length || 1)]; return q && { x: q.x, y: 0, z: q.z, ry: q.ry, room: q.room }; };
 // high on a wall, between the pictures
 const high = (A, ks, y) => { const L = A.plan.hang.filter(q => q.f == A.f && ks.includes(A.rooms.find(r => r.id == q.room)?.kind) && !inRoom(A, q.room).some(t => t.h > 1.7 && gapTo(t, q.x, q.z) < .3)); const q = L[L.length - 1]; return q && { x: q.x, y, z: q.z, ry: q.ry, room: q.room }; };
 // on top of a piece of furniture: u, v from its middle in parts of the half width and depth
