@@ -80,3 +80,4 @@ svg.day{width:100%;display:block;margin:0 0 8px}svg.day text{font-size:14px;fill
 .spk{width:92px;height:28px;display:block}
 .plist em{display:flex;gap:3px;margin-top:3px}.plist em svg{width:20px;height:20px}
 .bellday{position:relative;height:34px;border-radius:4px;background:var(--well);margin:0 0 8px;overflow:hidden}.bellday i{position:absolute;top:7px;bottom:0;box-shadow:inset -1.5px 0 0 #fffdf6}.bellday i.on{top:0}.bellday u{position:absolute;top:0;bottom:0;width:3px;background:#c22a2f}
+.bizp .tb+h3,.bizp .heard+h3,.bizp table+h3{margin-top:16px}.bizp td.r{white-space:nowrap}
