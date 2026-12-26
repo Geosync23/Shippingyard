@@ -5,7 +5,7 @@ const NAMES = ['Biscuit', 'Captain', 'Pickle', 'Mrs Brown', 'Anchor', 'Dumpling'
 export class Dogs {
   constructor(sim, town) { this.sim = sim; this.town = town; this.list = []; this.kids = []; this.awake = new Set(); this.n = 0; }
   start() { for (const h of HOMES) if (hash01(h.i, 417) < .2) { const d = this.make({ home: h.id }); d.b = h.b; d.f = h.floor; } this.sim.core.add(() => this.step()); }
-  make(o) { const k = hash(this.n, 33), d = { id: this.n++, name: NAMES[k % NAMES.length], col: (k >>> 5) % 5, size: .8 + (k >>> 9) % 50 / 100, home: null, o: null, x: 0, y: 0, z: 0, ry: 0, px: 0, py: 0, pz: 0, pry: 0, pose: 'lie', t: 0, b: null, f: 0, tied: null, way: null, ...o }; this.list.push(d); return d; }
+  make(o) { const k = hash(this.n, 33), d = { id: this.n++, name: NAMES[k % NAMES.length], col: (k >>> 5) % 5, size: .58 + (k >>> 9) % 42 / 100, home: null, o: null, x: 0, y: 0, z: 0, ry: 0, px: 0, py: 0, pz: 0, pry: 0, pose: 'lie', t: 0, b: null, f: 0, tied: null, way: null, ...o }; this.list.push(d); return d; }
   of(home) { return this.list.find(d => d.home == home) || null; }
   // its place at home: behind the door of the flat, a little aside. Worked out when it is needed for the first time
   basket(d) { return d.bed ||= (() => { const D = homePlan(d.home).door, dx = D.in.x - D.out.x, dz = D.in.z - D.out.z, l = Math.hypot(dx, dz) || 1; return { x: D.in.x + dx / l * .55, z: D.in.z + dz / l * .55, y: floorY(BUILDING[d.b], d.f), ry: Math.atan2(-dx, -dz), out: { x: D.out.x + dx / l * .25, z: D.out.z + dz / l * .25 } }; })(); }
