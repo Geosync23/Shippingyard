@@ -32,3 +32,10 @@ n4 with floor 2 open, whole page with shadows: 182 calls and 667,000 triangles f
 ## Weak or missing
 - Roof garden and washing lines are not used by residents yet.
 - Kitchens of cottages get no extra furniture: with it places could not be reached.
+
+## Next steps
+1. Pictures of round 5 (`shots/homes/life5_*.png`, not in the repository): birthday, television, reading, child asleep, bath were taken but not looked at.
+2. In the page the slowest portions while n2 floor 2 opened were `stock` (goods/shelf.js, up to 103 ms on the busy machine, worst frame 174 ms); building steps of the homes themselves stayed at 16 ms or less. Find out which part of `Stock.update` it is and split it, together with goods.
+3. Not seen yet: night with one lamp at half a metre, 412x915 for most scenes, a resident using the hobby corners, upper floors and gardens of cottages, letter boxes with cards and parcels, notices about birthdays and cats, bins being carried out.
+4. Roof garden and washing line: folk was asked, no answer yet.
+5. A board game appears on a table where cups may already stand: clear that spot.
