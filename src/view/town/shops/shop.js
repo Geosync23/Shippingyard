@@ -108,6 +108,6 @@ export class Shop {
 }
 import { GLSL_LAMPS as lampGLSL, LAMP_EMIS } from './light.js';
 // a shelf with its slots counted from the middle of the footprint: {.., slots: [{x, y, z, w, d, h, rx, form, o: the slot itself}]}
-const stockOpt = { key: 'shop', uniforms: LAMPS, fdecl: lampGLSL, emis: LAMP_EMIS };
+const stockOpt = { max: 270000, key: 'shop', uniforms: LAMPS, fdecl: lampGLSL, emis: LAMP_EMIS };
 const memo = new WeakMap(); export function mid(s) { let q = memo.get(s); if (!q) { q = { ...s, slots: s.slots.map(t => ({ ...t, z: t.z + t.d / 2 - s.d / 2, o: t })) }; memo.set(s, q); } return q; }
 void H2; void U; void PI;
