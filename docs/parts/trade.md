@@ -194,6 +194,7 @@ An ordinary shop (buckets, shelves, till, orders of seeds and pots by parcel) on
 - **Telephone** (`phone()`): residents who really have a quarrel, and people far away. **Bicycle** (`ride`, job `florist.ride`): up to four doors a round, `give(q)` hands over as `home.parcel` with a card. It moves the tie of the two; a quarrel ends with the second bouquet (`tie.said`). Event `town.flowers` {to, from, k, card}.
 - **`weddings()`**: Friday or Saturday, nine bouquets by eleven, bound since seven, fetched by a best man in a car (`wed` {name, at, n, done}, `done` = what stands in the cold).
 - Small: `flies` (the plant that eats, `snap`), `bees` (by day, when dry), `compost` 0 to 1, `cactusDays`, `cards` (the last 14 people really wrote).
+**Its bicycle** is a real one with a place of its own beside the door (`wheel`, `park`); the crate is drawn on it wherever it goes (`joys_d.js`).
 **Measured** (`ID=florist EARLY=d3 node --import ./tools/blockc.mjs tools/salontest.mjs 60 4745 5`, and 26 h with port and hub): 60 to 74 customers, 1,550 to 1,840 crowns, 36 to 41 bouquets, 16 to 21 of them by bicycle a day; goods and money add up to nothing missing.
 **Lost ways, people who stand**: `node tools/lostways.mjs hours minute seed` (`WITH=all`) prints every walk without a way and everybody who stands on the pavement for more than ten minutes. Found with it: the yards of the new houses had no way out; two people beside a parked car tried to walk round each other for ever (`people.round`, now they squeeze past after three tries: `p.slip`).
 
