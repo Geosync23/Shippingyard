@@ -1,9 +1,9 @@
 // BLOCK C of Main Street, being built: plain data in the shape of townplan.js, NOT YET part of it. When outside, streets and shops stand, the lead moves these lists into townplan.js; until then only facades and roads read this file.
-// The street goes on eastward: Main Street, Orchard Lane and Dray Lane reach Mill Lane (x 694), which runs from the motorway road (z about -438) north. Sailmakers' Arch moves to the east side of Mill Lane.
+// The street goes on eastward: Main Street, Orchard Lane and Dray Lane reach Mill Lane (x 697.5, so that its western pavement has its 3.5 m before the houses that end at x 689), which runs from the motorway road (z about -438) north. Sailmakers' Arch moves to the east side of Mill Lane.
 export const AREA_C = { x0: 606, x1: 706, z0: -594, z1: -440 };
 export const STREETS_C = [
-  { id: 'main', b: [694, -510] }, { id: 'orchard', b: [694, -564] }, { id: 'back', b: [694, -460] }, //       new ends of the old streets
-  { id: 'mill', name: 'Mill Lane', a: [694, -438], b: [694, -562], drive: 9, walk: 3.5 },
+  { id: 'main', b: [697.5, -510] }, { id: 'orchard', b: [697.5, -564] }, { id: 'back', b: [697.5, -460] }, //       new ends of the old streets
+  { id: 'mill', name: 'Mill Lane', a: [697.5, -438], b: [697.5, -562], drive: 9, walk: 3.5 },
 ];
 const B = (id, name, x0, x1, z0, z1, front, o) => ({ id, name, x0, x1, z0, z1, front, street: 'main', ...o });
 export const BUILDINGS_C = [
