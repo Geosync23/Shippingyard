@@ -73,3 +73,8 @@ Mistakes: a floor of a shop and a floor of the house had the same grid name, and
 1. Pictures of the offer and its price (shopview knows).
 2. The manager's `week` (seven days) has only been run up to three days.
 3. No sound of its own for steam, oven and belt. A person has not played yet, only the autopilot, with real touches of the browser too.
+
+## The day so far, today's plan, ties (`trade/sofar.js`)
+The page opens at any minute. `before()` runs once after `stock()`: customers by the hour, takings, pieces, seen, lent, plates and so on for the hours the shop has been open, from `SOFAR` (one real day measured per shop, a little different every time). Goods for it are made and booked as sold in the same breath, the money comes from `visitors`: both checks stay at zero. The people of the film that is running are left out, they really sit there. When the rules of a shop change much, measure again (24 h from 5:30) and renew the row.
+`ui().lists` of every business also has `plan` (`agenda()`), `rota` and `links` (`ties()`: only ties that exist in the simulation, and residents who paid here, counted in `known()` by `money.sale`). `trade.soldBy(item)` = the shop that sells such a thing. Look at all of them without a page: `node tools/sofar.mjs 1000`.
+
