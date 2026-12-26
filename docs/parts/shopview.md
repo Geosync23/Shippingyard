@@ -52,8 +52,8 @@ Tapping from above: a tap on the middle of a visible place on a shelf finds good
 
 ## Next steps
 1. The very first frame after opening the first building takes long; in node the shop itself needs under 10 ms for it, so look in `src/view/town/index.js` (`levels`, `refine`).
-2. 364 calls for the whole hall: racks far away could share one mesh.
-3. Large things in small places: trade is asked (`scratchpad/fit.mjs` lists them).
+2. The whole hall had 364 calls; racks far away share one mesh now (about 100 fewer in the viewer), measure again in the page.
+3. Large things have floor places now (trade); look at them in all shops.
 4. A white burning spot was seen once in the post office, cause unknown; `render.js` stops such a pixel from glowing.
 
 ## Open
