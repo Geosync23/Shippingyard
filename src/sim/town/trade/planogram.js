@@ -4,9 +4,11 @@ export const deptOf = it => it.dept || it.cat;
 // a department without goods of its own borrows from these
 const ELSE = { homeware: ['cleaning', 'paper'], tasting: ['cheese'], cafe: ['pastry'], remedy: ['bath', 'pharmacy'], lighting: ['homeware'], art: ['toys'], office: ['desk'], desk: ['office'], appliances: ['homeware'], small: ['hardware'], music: ['electronics'], garden: ['hardware'] };
 const DRY = new Set(['breakfast', 'coffee', 'spread', 'baking', 'pasta', 'tins', 'sauce', 'snacks', 'sweets', 'drinks', 'wine', 'pets', 'cleaning', 'paper', 'bath', 'homeware']);
+// does a thing fit the place at all? Either side may face the front. Hanging things only need the width
+export const fits = (it, s) => { const [w, h, d] = it.size.map(v => v / 100), hang = it.how == 'hang' || s.form == 'hang'; return (hang || h <= s.h * 1.1) && (w <= s.w * 1.1 && d <= s.d * 1.2 || d <= s.w * 1.1 && w <= s.d * 1.2 || hang && Math.min(w, d) <= s.d); };
 export function planogram(plan, items, seed = 7) {
   const depts = {}; for (const it of items) (depts[deptOf(it)] ||= []).push(it); const by = {}; for (const s of plan.shelves) if (s.items) { let k = 0; for (const q of s.slots) for (let t = 0; t < s.items.length && !q.item; t++) { const it = items.find(i => i.id == s.items[(k + t) % s.items.length]), c = it && (capOf(it, q) || 0); if (c) { Object.assign(q, { item: it.id, v: (plan.shelves.indexOf(s) + k) % it.v.length, cap: Math.min(c, s.big ? 1 : c) }); k += t + 1; } } } else (by[s.dept] ||= []).push(s); const dry = items.filter(i => !i.cold && DRY.has(deptOf(i)) && i.size[1] < 40), memo = new Map();
-  const cap = (it, s) => { const k = `${it.n}|${s.w}|${s.d}|${s.h}`; let c = memo.get(k); if (c == null) memo.set(k, c = capOf(it, s) || 0); return c; };
+  const cap = (it, s) => { const k = `${it.n}|${s.w}|${s.d}|${s.h}|${s.form}`; let c = memo.get(k); if (c == null) memo.set(k, c = fits(it, s) && capOf(it, s) || 0); return c; };
   for (const dept in by) { let L = depts[dept]; if (!L?.length) for (const e of ELSE[dept] || []) if (depts[e]?.length) { L = depts[e]; break; } if (dept == 'offer' || dept == 'season') L = dry.filter(i => hash(seed, i.n, dept.length) % 4 == 0); if (!L?.length) continue;
     const slots = []; for (const sh of by[dept]) { const q = sh.slots.map(s => ({ sh, s })); q.sort((a, b) => a.s.x - b.s.x || b.s.y - a.s.y); slots.push(...q); }
     const sku = []; for (const it of [...L].sort((a, b) => (a.cat > b.cat ? 1 : a.cat < b.cat ? -1 : a.n - b.n))) for (let v = 0; v < it.v.length; v++) sku.push({ it, v });
