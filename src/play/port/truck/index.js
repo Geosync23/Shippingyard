@@ -3,9 +3,9 @@ import { game } from '../../reg.js'; import { ride } from './run.js'; import { b
 const SAID = { good: [['Crane driver', 'You stop like a tape measure.'], ['Checker', 'Tractor seven? Never heard it.'], ['Runa, foreman', 'I had the stopwatch out. I put it away again.']], ok: [['Crane driver', 'I found you. Both times.'], ['Checker', 'It arrived. I ticked the box. Both boxes.'], ['Runa, foreman', 'Fast on the straight. We will talk about the bends.']], bad: [['Mast 14', 'Ouch.'], ['Checker', 'I have written it down. All of it.'], ['Runa, foreman', 'There are other jobs. Quieter ones.']] };
 export const LEVELS = [
   { id: 'first', name: 'First day', text: 'One box from the ship to the yard and back again', legs: 3, par: 4.8, short: true, light: 10 * 60 },
-  { id: 'hurry', name: 'The crane is waiting', text: 'Five rides, and somebody up there looks at the clock', legs: 5, par: 6.2, glass: 2, light: 15 * 60 },
-  { id: 'rain', name: 'Wet concrete', text: 'It rains. The road is a little further away than usual', legs: 5, par: 5.4, short: true, grip: 2.9, light: 17.5 * 60, wx: { kind: 'rain', amount: .8, wind: 7 } },
-  { id: 'night', name: 'The long night', text: 'Six rides under the lamps, one of them made of glass', legs: 6, par: 6.4, short: true, glass: 3, light: 23.5 * 60 },
+  { id: 'hurry', name: 'The crane is waiting', text: 'Four rides, and somebody up there looks at the clock', legs: 4, par: 5.6, glass: 2, light: 15 * 60 },
+  { id: 'rain', name: 'Wet concrete', text: 'It rains. The road is a little further away than usual', legs: 4, par: 5, short: true, grip: 2.9, light: 17.5 * 60, wx: { kind: 'rain', amount: .8, wind: 7 } },
+  { id: 'night', name: 'The long night', text: 'Five rides under the lamps, one of them made of glass', legs: 5, par: 5.8, short: true, glass: 3, light: 23.5 * 60 },
   { id: 'open', name: 'Just drive', text: 'No clock, no boss. Well, one boss', legs: 40, par: 5 },
 ];
 game({ id: 'truck', group: 'port', mood: 'steel', order: 3, name: 'Nothing is tied down', go: 'Climb in', pic: 'drag', line: 'Twenty-five tonnes behind you, held by four corners and good manners', pitch: 'You drive a yard tractor between the ship and the stacks. Fast on the straight, soft in the bends, and to the hand under the crane.',
