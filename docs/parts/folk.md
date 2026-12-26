@@ -22,7 +22,7 @@
 - **Names**: at most three residents share a first name (`FIRST2`); posts are written out for cards in `POST`.
 - **Roof** (`roof.js`, n4 only, `r.at == 'roof'`): coffee, stars, watering, washing on the line (`town.washing.n4`). No grid up there: straight lines, `P.line(p, x, z, HEIGHT, v)`, the fourth value is a height, never a direction.
 - **Bus stops for children**: `kids.stop(k, r, back)` = the stop where the bus really lets them out; `kids.back()` keeps the time before it free. Children only ride towards the town.
-- **Stories of block C** (`stories3.js`): lantern, question, novel, recipe, bookmark, fit, fever. `evening(S, mk, hint)` waits for a real table or film and says whether everybody came.
+- **Stories of block C** (`stories3.js`): lantern, question, novel, recipe, bookmark, fit, fever, lovely (after a haircut at Split Ends). `evening(S, mk, hint)` waits for a real table or film and says whether everybody came.
 - **Closed floors cost nothing**: a walk indoors is a waiting time of the same length, `r.pos` says where somebody is. Opened floors show people where they are.
 - **The game** gets the very list the simulation chooses from, adds a few cards of its own, and pumps time itself (`sim.advance`): fast while something is done, slowly while one thinks, not at all during a small game.
 
