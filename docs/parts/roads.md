@@ -34,3 +34,4 @@ seen in pictures: courier on the stairs and at the door of a flat, bins being ro
 3. Scene `courier_door` ran once alone (nobody home); tell ui after a run in which somebody opens.
 4. Pictures: dogs, tail lift at the dock, boarding the bus, night at 412x915.
 Done and proven: 24 h with all parts on cac69fd, seed 11: no errors, longest wait 238 s.
+Second pause, 26 December: nothing in the code has changed since. Point 2 was begun again and has no result yet. Quicker way for many runs: one page opened with `tools/visit.cjs`, then in the page `K.bot = {skill}`, `play.launch('courier', {option})` and `G.frame(.05)` in a loop with `G.S.render` switched off; read `K.last`. One level takes longer than 100 s that way, so give it more time.
