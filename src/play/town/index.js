@@ -11,4 +11,6 @@ import './lovely.js';
 import './byheart.js';
 import './window.js';
 import './carry.js';
+import './paint.js';
 import './turnout.js';
+import './yard.js';
