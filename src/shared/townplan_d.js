@@ -17,6 +17,8 @@ export const BUILDINGS_D = [
   // south side
   B('d4', 'Engine 7', 372, 396, -500, -480, 'n', { house: 1, fl: [5.4, 3.6], flats: [0, 0], shop: 'fire', shopFloors: 2, style: 'brick', roof: 'flat', yard: [372, -480, 396, -462] }), //  3rd: fire station with tower and pole
   B('d5', 'Whisker house', 345, 370, -500, -483, 'n', { house: 3, fl: [4, 3], flats: [0, 5], shop: 'vet', style: 'clapboard', roof: 'gable', yard: [345, -483, 370, -462] }), //           6th: vet
+  // the hotel closes the view down Main Street: its front is the east side (R), its door stands exactly on the axis (z -510)
+  B('d7', 'Lamplight house', 289, 308, -521, -499, 's', { street: 'school', house: 1, fl: [4.2, 3.4, 3.3], flats: [0, 0, 0], shop: 'hotel', shopFloors: 3, style: 'clapboard', roof: 'gable', yard: [280, -521, 289, -499] }), // 7th: The Late Arrival
   // the school: the house with the bell tower that children only seemed to go to
   B('d6', 'Bell School', 276, 306, -418, -400, 's', { street: 'school', house: 5, fl: [4.4, 3.8], flats: [0, 0], shop: 'school', shopFloors: 2, style: 'clapboard', roof: 'hip', yard: [306, -421, 325, -401] }), // 2nd: the yard lies east of it, towards the lane
 ];
@@ -26,5 +28,6 @@ export const SHOPS_D = [
   { id: 'fire', b: 'd4', name: 'Engine 7', sells: [], by: 'van', staff: 6, hours: [0, 1440], rescues: true }, //          mostly polishing and cooking, then everything at once
   { id: 'pub', b: 'd2', name: 'The Loose Halyard', sells: [], by: 'van', staff: 5, hours: [960, 1410], stage: true }, // darts, a piano, open stage on some evenings, sailors
   { id: 'florist', b: 'd3', name: 'Say It Twice', sells: ['garden'], by: 'van', staff: 3, hours: [510, 1110], flowers: true },
+  { id: 'hotel', b: 'd7', name: 'The Late Arrival', sells: [], by: 'van', staff: 6, hours: [0, 1440], sleeps: true }, // eight rooms, breakfast, a night porter
   { id: 'vet', b: 'd5', name: 'Paws and Claws', sells: ['pets'], by: 'van', staff: 3, hours: [510, 1080], animals: true },
 ];

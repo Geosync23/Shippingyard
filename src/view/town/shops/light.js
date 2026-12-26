@@ -1,7 +1,7 @@
 // LAMP LIGHT INSIDE BUILDINGS. One small map seen from above (.25 m a point) covers the whole first street; whoever opens a floor writes its lamps into it, any number of them.
 // Materials that stand inside add GLSL_LAMPS / LAMP_EMIS and the uniforms LAMPS (goods and people may do the same). A point in front of a surface is read, so sides that face a lamp are brighter.
 import * as THREE from 'three';
-import { AREA as A0 } from '../../../shared/townplan.js'; const AREA = { ...A0, x0: 340, x1: 706 }; // with blocks C and D
+import { AREA as A0 } from '../../../shared/townplan.js'; const AREA = { ...A0, x0: 284, x1: 706 }; // with blocks C and D and the hotel
 const C = .25, W = Math.ceil((AREA.x1 - AREA.x0) / C), H = Math.ceil((AREA.z1 - AREA.z0) / C), D = new Uint8Array(W * H * 4), T = new THREE.DataTexture(D, W, H); T.magFilter = T.minFilter = THREE.LinearFilter;
 export const LAMPS = { tLamps: { value: T }, uLampBox: { value: new THREE.Vector4(AREA.x0, AREA.z0, 1 / (W * C), 1 / (H * C)) }, uLampDay: { value: .5 } };
 export const GLSL_LAMPS = `uniform sampler2D tLamps;uniform vec4 uLampBox;uniform float uLampDay;

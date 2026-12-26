@@ -15,6 +15,7 @@ export const FACE = { // colours and the few words that make every house its own
   d1: { wall: '#e8a598', trim: '#fdf8ee', door: '#2a6f78', roof: '#5b4a57', shop: '#2a6f78' }, //  block D
   d5: { wall: '#8fb59f', trim: '#fbf6e8', door: '#d9902b', roof: '#4a5658', shop: '#2f5f5a' },
   d4: { wall: '#9c4634', trim: '#efe6d0', door: '#b3261d', roof: '#4b5055', shop: '#b3261d' },
+  d7: { wall: '#a9c4cf', trim: '#fdf8ee', door: '#7a2f3a', roof: '#4a4f5c', shop: '#33506a' },
   d3: { wall: '#b5654a', trim: '#f3ead6', door: '#5f7f5a', roof: '#6b7280', shop: '#5f7f5a' },
   d2: { wall: '#5a534b', trim: '#d9c9a4', door: '#8c2f2a', roof: '#3c4348', shop: '#27392f' },
   d6: { wall: '#efc95c', trim: '#fdf8ee', door: '#b8402f', roof: '#59656d', shop: '#2f5f78' },
@@ -26,7 +27,7 @@ const UP = {
   n1: { F: 4, B: 4, s: [1.05, 1.65, .75], k: 'sash', bays: [0, 3], L: 4 }, n2: { F: 6, B: 4, s: [1.0, 1.8, .65], k: 'arch' }, n3: { F: 6, B: 4, s: [.95, 1.75, .7], k: 'sash', bays: [1, 4] }, n4: { F: 6, B: 6, s: [1.15, 1.75, .7], k: 'sash', french: [1, 4], R: 4, L: 0 },
   n5: { F: 6, B: 6, s: [2.7, 1.9, .65], k: 'mill', L: 4 }, n6: { F: 4, B: 4, s: [1.05, 1.6, .75], k: 'sash', bays: [1, 2] }, n7: { F: 6, B: 4, s: [1.0, 1.8, .65], k: 'arch' }, n8: { F: 6, B: 4, s: [1.0, 1.6, .75], k: 'sash', bays: [0, 5], R: 4 },
   n9: { F: 6, B: 4, s: [1.05, 1.6, .75], k: 'sash', bays: [1, 4], L: 4 }, n10: { F: 4, B: 4, s: [1.05, 1.7, .7], k: 'sash', bays: [0, 3] }, n11: { F: 6, B: 6, s: [1.35, 2.1, .6], k: 'arch' }, n12: { F: 6, B: 4, s: [1.05, 1.6, .75], k: 'sash', bays: [1, 4], R: 4 }, s7: { F: 6, B: 4, s: [2.5, 2.2, .6], k: 'mill' }, s8: { F: 2, B: 4, s: [1.6, 2.4, .9], k: 'arch', L: 4 },
-  d3: { F: 4, B: 4, s: [1.05, 1.65, .7], k: 'sash', bays: [1, 2], L: 4 }, d5: { F: 8, B: 6, s: [1.05, 1.6, .7], k: 'sash', bays: [1, 6] }, d4: { F: 6, B: 6, s: [1.5, 1.9, .75], k: 'arch', R: 4 }, d2: { F: 6, B: 4, s: [1.0, 1.4, .7], k: 'sash', bays: [1, 4] }, d6: { F: 8, B: 8, s: [1.5, 2.05, .75], k: 'sash', L: 4, R: 4 }, d1: { F: 4, B: 4, s: [1.05, 1.6, .75], k: 'sash', bays: [0, 3], R: 4 }, s1: { F: 6, B: 4, s: [1.0, 1.6, .75], k: 'sash', R: 4, bays: [2, 3] }, s2: { F: 4, B: 4, s: [1.9, 1.7, .7], k: 'steel', L: 4 }, s5: { F: 6, B: 6, s: [2.3, 2.1, .6], k: 'mill', R: 4 } };
+  d7: { s: [1.2, 1.8, .7], k: 'sash' }, d3: { F: 4, B: 4, s: [1.05, 1.65, .7], k: 'sash', bays: [1, 2], L: 4 }, d5: { F: 8, B: 6, s: [1.05, 1.6, .7], k: 'sash', bays: [1, 6] }, d4: { F: 6, B: 6, s: [1.5, 1.9, .75], k: 'arch', R: 4 }, d2: { F: 6, B: 4, s: [1.0, 1.4, .7], k: 'sash', bays: [1, 4] }, d6: { F: 8, B: 8, s: [1.5, 2.05, .75], k: 'sash', L: 4, R: 4 }, d1: { F: 4, B: 4, s: [1.05, 1.6, .75], k: 'sash', bays: [0, 3], R: 4 }, s1: { F: 6, B: 4, s: [1.0, 1.6, .75], k: 'sash', R: 4, bays: [2, 3] }, s2: { F: 4, B: 4, s: [1.9, 1.7, .7], k: 'steel', L: 4 }, s5: { F: 6, B: 6, s: [2.3, 2.1, .6], k: 'mill', R: 4 } };
 // ground floors: d = [u, width, leads to], w = shop windows [u, width]. Second number of `sh` = height of the glass, first = sill
 const G = {
   n1: { d: [[-6.7, 1.1, 'stair'], [.2, 1.7, 'shop']], w: [[-3.3, 4], [4.4, 5.4]], sh: [.55, 2.5], L: [[4.6, 3.6]] }, n2: { d: [[7.7, 1.1, 'stair'], [-.6, 1.8, 'shop']], w: [[-5.1, 5.4], [3.6, 5]], sh: [.5, 2.6] },
@@ -42,6 +43,7 @@ const G = {
   // gate = the big doors of the engine, drawn and moved by blockd.js and joys_d.js
   d4: { d: [[-4.75, 1.3, 'shop']], w: [], sh: [.8, 2.4], more: [['F', 7.85, 0, 4.1, 4.2, 'gate'], ['F', 1.95, 0, 4.1, 4.2, 'gate'], ['F', -8.75, .8, 3.8, 2.4, 'mill'], ['R', -5, .9, 1.6, 2.4, 'arch'], ['R', 5, .9, 1.6, 2.4, 'arch']] },
   d5: { d: [[11.2, 1.1, 'stair'], [2.8, 1.6, 'shop']], w: [[7, 4.4], [-.6, 3.8], [-7.4, 4]], sh: [.75, 2.35] },
+  d7: { d: [], w: [], sh: [.7, 2.3] },
   d3: { d: [[-6.2, 1.1, 'stair'], [4.2, 1.6, 'shop']], w: [[-1.2, 6.6], [6.25, 1.7]], sh: [.5, 2.55] },
   d2: { d: [[-9.2, 1.1, 'stair'], [.6, 1.7, 'shop']], w: [[-4.6, 5.4], [5.9, 6.2]], sh: [.95, 1.7] },
   d1: { d: [[-6.2, 1.1, 'stair'], [.9, 1.6, 'shop']], w: [[-2.6, 4.2], [4.6, 4.6]], sh: [.6, 2.4], R: [[-4.4, 4]] },
@@ -56,6 +58,7 @@ export function openings(id) { if (cache[id]) return cache[id]; const b = HOUSE[
   if (b.cottage) { const W = 11; add(0, 'F', -1.2, 0, 1.05, 2.1, 'door', { to: 'home' }); for (const u of [-4, 1.6, 4.1]) add(0, 'F', u, .75, 1.05, 1.45, 'sash'); for (const u of [-3.9, -.6, 3.6]) add(0, 'B', u, .8, 1.0, 1.35, 'sash'); add(0, 'B', 1.5, 0, 1, 2.1, 'door', { to: 'yard' }); for (const s of ['L', 'R']) { add(0, s, -2.2, .8, .95, 1.35, 'sash'); add(0, s, 2.2, .8, .95, 1.35, 'sash'); add(1, s, -1.6, .6, .95, 1.35, 'sash'); add(1, s, 1.6, .6, .95, 1.35, 'sash'); } for (const u of [-3, 3]) { add(1, 'F', u, .6, .95, 1.35, 'sash'); add(1, 'B', u, .6, .95, 1.35, 'sash'); } void W; return cache[id] = L; }
   for (const [u, w, to] of g.d) add(0, 'F', u, 0, w, to == 'shop' ? 2.5 : 2.35, 'door', { to }); for (const [u, w] of g.w) add(0, 'F', u, g.sh[0], w, g.sh[1], 'shop', g.arch ? { arch: 1 } : undefined); for (const s of ['L', 'R']) for (const [u, w] of g[s] || []) add(0, s, u, g.sh[0], w, g.sh[1], 'shop');
   for (const [s, u, y, w, h, k] of g.more || []) add(0, s, u, y, w, h, k);
+  if (id == 'd7') { L.length = 0; add(0, 'R', 0, 0, 1.9, 2.5, 'door', { to: 'shop' }); add(0, 'L', 7.8, 0, 1.1, 2.2, 'door', { to: 'yard' }); add(0, 'L', -7.6, 0, 1.6, 2.3, 'door', { to: 'goods' }); for (const u of [-8.9, -6.2, -2.7, 2.7, 6.2, 8.9]) add(0, 'R', u, .7, 1.7, 2.3, 'sash'); for (const u of [1, 4, 7]) add(0, 'F', u, .8, 1.5, 2.1, 'sash'); add(0, 'F', -5.5, 1.1, 1.3, 1.6, 'sash'); for (const u of [-1, -4, -7]) add(0, 'B', u, .8, 1.5, 2.1, 'sash'); add(0, 'L', 2.5, 1.1, 1.2, 1.7, 'sash'); for (const f of [1, 2]) { for (const u of [-8.2, -4.4, 4.4, 8.2]) add(f, 'R', u, .7, 1.25, 1.8, 'sash'); add(f, 'R', 0, .35, 1.4, 2.2, 'sash'); for (const u of [-5.5, 1.05, 6.5]) add(f, 'F', u, .75, 1.25, 1.75, 'sash'); for (const u of [-6.5, -1.05, 5.5]) add(f, 'B', u, .75, 1.25, 1.75, 'sash'); for (const u of [-7.4, 1.4, 7.4]) add(f, 'L', u, .8, 1.1, 1.7, 'sash'); } return cache[id] = L; }
   if (id == 'd6') { add(0, 'B', -1.6, 0, 1.2, 2.2, 'door', { to: 'goods' }); add(0, 'R', .5, 0, 1.8, 2.3, 'door', { to: 'yard' }); }
   if (id == 'd4') { add(0, 'B', -2.15, 0, 1.8, 2.3, 'door', { to: 'goods' }); add(0, 'B', 9.85, 0, 1.1, 2.2, 'door', { to: 'yard' }); add(0, 'B', 5, 1.5, 1.3, 1.1, 'small'); }
   if (id == 's6') { add(0, 'B', -9, 0, 1.8, 2.3, 'door', { to: 'goods' }); add(0, 'B', 9, 0, 1.6, 2.2, 'door', { to: 'yard' }); return cache[id] = L; }
