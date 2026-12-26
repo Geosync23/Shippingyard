@@ -65,7 +65,7 @@ A real phone, real thumbs, the sound. Teaching sheets are skipped by the automat
 
 ## State
 All six are in the menu. Played by real touches: every game at both shapes at least once, first or later levels, with good, average and clumsy hands; sheets, finishing and leaving through the break sheet. Results in the table of balance come from the node tests.
-- **Tug** was too slow by touch (four minutes and not half way). Now the ship answers: more push, 48 to 66 m at the start, the line is made fast by itself after a moment of pushing, the yellow shadow on the board shows where she will lie in eight seconds, chevrons run into the hull while you push. First level by touch: 1:16 for a good hand; node test: 73 to 90 s good, 2:15 to 3:35 clumsy.
+- **Tug** was too slow by touch (four minutes and not half way). Now the ship answers: more push, 48 to 66 m at the start, the line is made fast by itself after a moment of pushing, the yellow shadow on the board shows where she will lie in eight seconds, chevrons run into the hull while you push. First level by touch: 1:16 for a good hand, 3:40 for a clumsy one; last level (two tugs, wind) 3:14; node test: 73 to 90 s good, 2:15 to 3:35 clumsy.
 - **Crane** explains itself in the picture (`hud.hint`: text and a moving thumb, at most twice in a life) and never stops for a sheet. Arrows at the hook for the first two boxes.
 
 ## Next
