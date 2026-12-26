@@ -14,7 +14,7 @@ export const FILMS = [
   { id: 'clockmaker', title: 'Ten to Four', year: 1953, mood: 'thrill', pull: 1.05, mins: 97, reels: 5, line: 'Every clock in the hotel shows the same time' },
 ];
 export const FILM = Object.fromEntries(FILMS.map(f => [f.id, f]));
-// shows of a day: minute at which the film itself begins. late = only on Friday and Saturday
-export const SHOWS = [{ at: 930 }, { at: 1090 }, { at: 1245 }, { at: 1385, late: true }], DOORS_OPEN = 22, ADVERTS = 7, CREDITS = 4;
+// shows of a day: minute at which the film itself begins, and how full the ninety seats get from Monday to Sunday. The main one is at eight
+export const SHOWS = [{ at: 900, kids: true, full: [.24, .22, .4, .24, .3, .62, .66] }, { at: 1042, full: [.3, .3, .34, .36, .5, .6, .5] }, { at: 1200, full: [.52, .55, .58, .64, .92, 1, .7] }, { at: 1340, late: true, full: [.1, .1, .12, .14, .42, .48, .1] }], DOORS_OPEN = 28, ADVERTS = 6, CREDITS = 4;
 // two films a week: the new one starts on Thursday and stays for a week in the evening, the one from last week goes to the afternoon
 export const programme = (week, seed = 0) => { const n = FILMS.length, k = (week * 5 + seed * 7) % n; return { evening: FILMS[(k + n) % n], matinee: FILMS[(k - 5 + 2 * n) % n] }; };
