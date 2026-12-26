@@ -1,7 +1,7 @@
 // THE INSIDE OF A SHOP: make(E, plan, state) builds everything from the plan (rooms, walls, shelves, machines, tills); each business adds its own world (floors, lamps, signs, a hundred small things) in its own file.
 // The work is cut into steps (generator), a few milliseconds a frame, so that opening never stutters. State: sim.town.biz[id]; without one it stands there tidy and at rest.
 import * as THREE from 'three';
-import { Builder, Signs, U } from '../../../kit.js'; import { BUILDING, floorY } from '../../../shared/townplan.js'; import { windowsOf } from '../../../shared/town/fronts.js';
+import { Builder, Signs, U } from '../../../kit.js'; import { floorY } from '../../../shared/townplan.js'; import { windowsOf, HOUSE as BUILDING } from '../../../shared/town/fronts.js';
 import { mats, P, S as T, m, CUT, SIDE, BOX, LOCAL } from './mats.js'; import { T as TOWN } from '../mats.js'; import { Offer } from './offer.js'; import { LAMPS, lampSteps, lampsOff } from './light.js'; import { LOOK, drawShelf } from './fixtures.js'; import { THINGS, till } from './things.js'; import { Tags } from './tags.js'; import { Live } from './live.js'; import { Acts } from './acts.js'; import { Stock } from '../../../goods/shelf.js';
 const PI = Math.PI, H2 = PI / 2, CELL = 13, V = new THREE.Vector3(), M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), EU = new THREE.Euler(), ONE = new THREE.Vector3(1, 1, 1);
 export const ROOMS = { // floor, lower wall, its height, upper wall

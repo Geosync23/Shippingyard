@@ -1,14 +1,14 @@
 // TOOLS FOR THE PLANS OF THE SHOPS. Plain data, no three.js. World coordinates in metres; heights are above the floor of the storey.
 // A shelf stands at x, z (middle of its footprint) and faces ry: ry = 0 looks south (+z), PI north, PI/2 east (+x), -PI/2 west, as with people.
 // Its slots are local: x along the front (-w/2 to w/2), z from the back edge (0) to the front (d), y above the floor; rx = tilt towards the customer; form 'row' | 'pile' | 'tray' | 'hang'.
-import { DOORS } from '../fronts.js'; import { BUILDING } from '../../townplan.js'; import { groundPlan } from '../homes.js';
+import { DOORS, DOORS_C, HOUSE as BUILDING } from '../fronts.js'; import { groundPlan } from '../homes.js';
 export const PI = Math.PI, S = 0, N = PI, E = PI / 2, W = -PI / 2;
 export const r3 = v => Math.round(v * 1000) / 1000;
 // local (x along the front, z forward from the middle of the footprint) to the world
 export const out = (s, lx, lz) => ({ x: r3(s.x + lx * Math.cos(s.ry) + lz * Math.sin(s.ry)), z: r3(s.z - lx * Math.sin(s.ry) + lz * Math.cos(s.ry)) });
 export const turn = a => a > PI ? a - 2 * PI : a <= -PI ? a + 2 * PI : a;
 export class Plan {
-  constructor(id, b, o = {}) { Object.assign(this, { id, b, rooms: [], walls: [], doors: [], things: [], shelves: [], tills: [], posts: [], stock: [], dock: null, ...o }); this.n = {}; for (const d of DOORS) if (d.b == b && ['shop', 'goods', 'dock', 'yard'].includes(d.to) && !(o.f1 && d.y > 1)) this.doors.push({ id: d.to + (this.n['door' + d.to] = (this.n['door' + d.to] || 0) + 1), to: d.to == 'shop' ? 'street' : 'yard', k: d.to, x: (d.x + d.ix) / 2, z: (d.z + d.iz) / 2, ry: d.ry, w: d.w, f: 0, out: [d.x, d.z], in: [d.ix, d.iz], front: d.id }); }
+  constructor(id, b, o = {}) { Object.assign(this, { id, b, rooms: [], walls: [], doors: [], things: [], shelves: [], tills: [], posts: [], stock: [], dock: null, ...o }); this.n = {}; for (const d of [...DOORS, ...DOORS_C]) if (d.b == b && ['shop', 'goods', 'dock', 'yard'].includes(d.to) && !(o.f1 && d.y > 1)) this.doors.push({ id: d.to + (this.n['door' + d.to] = (this.n['door' + d.to] || 0) + 1), to: d.to == 'shop' ? 'street' : 'yard', k: d.to, x: (d.x + d.ix) / 2, z: (d.z + d.iz) / 2, ry: d.ry, w: d.w, f: 0, out: [d.x, d.z], in: [d.ix, d.iz], front: d.id }); }
   key(k) { return k + (this.n[k] = (this.n[k] || 0) + 1); }
   room(id, kind, x0, z0, x1, z1, o) { this.rooms.push({ id, kind, x0, z0, x1, z1, f: 0, ...o }); return this; }
   wall(x0, z0, x1, z1, o) { this.walls.push({ x0, z0, x1, z1, f: 0, h: 3.4, d: .16, ...o }); return this; }
@@ -31,7 +31,7 @@ export function gondola(P, x, z1, bays, west, east, north, south, no) {
 export const COLD = { gaps: [.36, .33, .3, .28, .3], parts: 3, depths: [.65, .5, .46, .42, .38] }, CL = [.25, .65, 1.02, 1.36, 1.68];
 // ---- small shops of Main Street, about 15 x 16 m with a strip for the stairs. Own frame: u from the west inner wall, v from the street wall inwards. dir: 'st' faces the street, 'in' faces the back, 'e', 'w'
 export class Small extends Plan {
-  constructor(id, b, o) { const B = BUILDING[b], g = groundPlan(b), R = g.shop[0], north = B.front == 's'; super(id, b, { x0: Math.min(...g.shop.map(r => r.x0)), z0: R.z0, x1: Math.max(...g.shop.map(r => r.x1)), z1: R.z1, f: 0, h: B.fl[0] - .2, strip: g.strip, small: true, ...o }); this.R = R; this.north = north; this.U = R.x1 - R.x0; this.V = R.z1 - R.z0; const s = g.strip, xi = s.x0 > R.x0 ? s.x0 : s.x1; this.wall(xi, s.z0, xi, s.z1, { h: this.h }); const ze = north ? s.z0 : s.z1; this.wall(s.x0, ze, s.x1, ze, { h: this.h }); this.solid = [s]; this.enter = this.exit = 'shop1'; }
+  constructor(id, b, o) { const B = BUILDING[b], g = groundPlan(b), R = g.shop[0], north = B.front == 's'; super(id, b, { x0: Math.min(...g.shop.map(r => r.x0)), z0: R.z0, x1: Math.max(...g.shop.map(r => r.x1)), z1: R.z1, f: 0, h: B.fl[0] - .2, strip: g.strip, small: true, ...o }); this.R = R; this.north = north; this.U = R.x1 - R.x0; this.V = R.z1 - R.z0; const s = g.strip; this.enter = this.exit = 'shop1'; this.solid = []; if (!s) return; const xi = s.x0 > R.x0 ? s.x0 : s.x1; this.wall(xi, s.z0, xi, s.z1, { h: this.h }); const ze = north ? s.z0 : s.z1; this.wall(s.x0, ze, s.x1, ze, { h: this.h }); this.solid = [s]; }
   X(u) { return r3(this.R.x0 + u); } Z(v) { return r3(this.north ? this.R.z1 - v : this.R.z0 + v); }
   dir(d) { return typeof d == 'number' ? d : d == 'e' ? E : d == 'w' ? W : (d == 'st') == this.north ? S : N; }
   sh(k, dept, u, v, d, w, dp, h, levels, o) { return this.shelf(k, dept, this.X(u), this.Z(v), this.dir(d), w, dp, h, levels, o); }
