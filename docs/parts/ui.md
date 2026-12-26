@@ -59,3 +59,13 @@ Shelf (`slot`), machine, till or furniture (`fixture`, words in `src/ui/fixtures
 **Every business is a place.** `shell.js` puts each entry of `town.biz` into Places (`biz:<id>`). The card (`place.js`, `shop`) has a way up for `shopFloors`, a street view from the side the house faces, the homes of its people, and, when it is closed, who works there and what they do now. Play shows games with `place: '<shop id>'` (`'home'` for homes) in their `game({...})`; the page of such a game opens the shop behind it (`Menu.house`). A parked car says whose it is; a tap on the ground names street, green or yard (`areaName`).
 
 **First look into a business** (by shopview): `firstLook(ui, b, at)` in place.js picks the floor and the corner with the most people (back rooms do not count); `BEST` is where to look when nobody is there. Used by the card's `look`, `enter` and "Look inside".
+
+## Every business and home from the inside (26 December)
+- `src/ui/bizpage.js`: the door "Inside". `bizPage(ui, b)` = figures, floor plan, one picture of its own (`OWN[id]`: tables and card, programme and seats, waiting room, beds and fever curves, loans by due day, machines, files, drums, ovens, parcels to fetch), tills, shelves by department, the day (`dayStrip`: customers by the hour, plan, who works when), what runs low, what happened. Data: `b.ui()` (`lists.plan`, `rota`, `links` from trade) and plain fields. A new business works without a line here; its own picture is one function in `OWN`.
+- `src/ui/plan.js`: `planMap(o)`, the live floor plan (rooms, shelves by how full, machines that run, tables, seats, everybody as a dot, floors as buttons, the street always at the bottom). A tap leads to the person or the thing. Homes use the same (`homeMap`).
+- `src/ui/moments.js`: hours at which a business or a home is at its best (`m`, optional floor and spot). They stand behind Watch; those with `main: true` also in the menu under Watch the port. The camera looks for the people itself (`firstLook` in place.js).
+- `src/ui/pages/town.js`: control room pages Main Street (street from above, what comes next, all businesses, couriers, customers by the hour) and Homes (every window a home, lit when somebody is in).
+- Film goes to town as well: `Film.street()`; shots with `inside` open a floor behind the curtain and wait until it is furnished.
+- News says where it comes from when it is not the port ("Main Street:", "Parcel hub:"); town news without a thing of its own leads to Town talk.
+- Tests: `tools/doorstest.cjs` (five doors of all businesses with real taps, `long=1` = whole page in one picture).
+
