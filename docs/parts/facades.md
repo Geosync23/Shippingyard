@@ -112,3 +112,12 @@ Shop panes: number 17.
 - **Engine 7 on the road** (`fire` in `vehicles_road.js`) has the shape of the one in the bay: 18,800 triangles near, 2,750 in the middle, 720 far. `v.open` rolls the six shutters, `v.blue` = blue light without the horn. It leaves and comes home with open shutters, so that the change to the engine of the bay does not show.
 - Measured on 26 December, 900x560, block D with d5: Main Street from the east 254 calls and .99 million triangles, from the west 296 and .86, front of the vet 255 and .83, inside open 251 to 270 and .70 to .74, evening 262 and 1.0. Phone 412x915: 142 to 238 calls.
 
+## The Late Arrival (d7)
+Closes Main Street in the west (x 289 to 308, axis z -510). Plan front 's' like every house, but the door to the street is on side `R` (`fronts.js` openings, special case like d6; `open()` in `BLOCKD.d7` draws it as a house door). When d7 is in `READY_D`: `mainW` ends at 318, pavement `mainH` in front, path `innS` to the yard, no round corner and no asphalt patch west of it (`west.js`), the old street begins at x 279 and the neighbours keep their distance (`north.js`). The railing of the veranda blocks walkers (`roads.js`). The lamp under the gable burns day and night; at dusk two moths come (`joys_d.js`).
+
+## Fewer calls, and houses cut open (26 December, afternoon)
+- **Cut-open houses** (`inside.js`): a shop is now drawn there by its own furniture functions (`shops/far.js`: `Rough` drops what is smaller than a hand, `farShop()` floors, lower walls, things, tills; `far(K, floor)` in the file of a business adds what is otherwise only in `dress`, for example the engine). One mesh of 11 to 30 thousand triangles, made in about half a second in portions of 3 ms. A row of houses is cut so that no neighbour with lower floors shows the boards of its next storey.
+- **`unite()`** (`sight.js`): standing pieces of one material get one common list of points at the start; `together()` in `close.js` draws those that are seen in one call (hill town, roads, hub outside).
+- **`Swarm`** (`swarm.js`): all small moving parts of the scenes in the street (tails, gates, bells, ropes) in one mesh; what moved is written anew. A scene that replaces its geometry needs `own: true`.
+- Main Street from Harbour Road to the west 254 -> 192 calls, from the east end 281 -> 238, both with the hotel in place.
+
