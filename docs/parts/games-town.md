@@ -26,6 +26,7 @@ Eight games (and those of others) in the menu group `town`, `src/play/town/*`, o
 | Counts to eight (The Second Half) | `eight` | remember a row of directions and give it back, later mirrored | swipe, tap for a jump | `gym.class`: three classes a day (10:00, 17:30, 19:00); the people who came do upstairs what the player swipes (`biz.course.pose`) |
 | The torn card (Say It Twice) | `torn` | put a sentence together again out of pieces, some of which belong to another | tap in, tap out | `florist.bind`: whoever waits for the bouquet has torn the card up (`q.card`). It is written new, pinned to the wall, and does good between the two if it is for somebody who lives here |
 | The right shelf (Linnet Library) | `shelve` | find the place in an ordered row again and again; the order gets less obvious, and the row itself cannot be trusted | drag between two, tap one out | `library.shelve`: the colleague with the trolley puts the real books away as fast as the player sorts |
+| The tallest pile (Lantern Books and Toys) | `pile` | drop at the right moment; not the last mistake counts but the sum of all: whatever lies above a book must have its middle above it | tap | no claim: what is piled up is what people ask for afterwards (`biz.shown`, as with the windows) |
 
 What a player made is followed until closing time (`biz.follow`, `biz.evening`): the news says how much of it was sold.
 

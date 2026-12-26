@@ -21,5 +21,6 @@ import './claims.js';
 import './eight.js';
 import './torn.js';
 import './shelve.js';
+import './pile.js';
 import './turnout.js';
 import './yard.js';
