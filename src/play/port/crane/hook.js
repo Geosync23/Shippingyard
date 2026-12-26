@@ -36,7 +36,7 @@ export class Hook {
       if (b0 >= o.top - .16) { if (!touch || o.top > touch.top) touch = o; continue; } // came from above
       const right = Z > (o.a + o.b) / 2, out = right ? o.b + hw - Z : o.a - hw - Z, v = this.vs + this.vz; if (Math.abs(out) > .05 && (right ? v < 0 : v > 0)) { const hit = Math.abs(v); this.s += out; this.vs = -this.vz - v * .3; if (hit > .35) { this.hits++; this.emit('bump', { v: hit, o }); } } else this.s += out; }
     if (!touch) { this.rest = false; this.held = 0; return; }
-    const v = -this.vy, g = this.goal, off = g ? this.Z - g.z : 9, right = g && Math.abs(touch.top - g.top) < .3 && Math.abs(off) <= g.tol; this.y = touch.top + h; if (!this.rest) { this.rest = true; this.emit(right ? 'land' : 'edge', { v, off: right ? g.aim ?? off : off, drift: Math.abs(this.vs + this.vz), o: touch }); if (!right) this.edge++; } if (this.vy < 0) this.vy = 0;
+    const v = -this.vy, g = this.goal, off = g ? this.Z - g.z : 9, right = g && Math.abs(touch.top - g.top) < .3 && Math.abs(off) <= g.tol; this.y = touch.top + h; if (!this.rest) { this.rest = true; this.emit(right ? 'land' : 'edge', { v, off: right ? Math.abs(g.aim ?? off) > g.tol ? Math.sign(g.aim) * g.tol * .6 /* slid in sideways, low over its place: clean, not perfect */ : g.aim ?? off : off, drift: Math.abs(this.vs + this.vz), o: touch }); if (!right) this.edge++; } if (this.vy < 0) this.vy = 0;
     // lying down, the load no longer swings; the trolley can still drag the ropes a little
     this.vs = -this.vz * .2; this.s = right ? g.z - this.z + off * Math.exp(-9 * dt) : this.s; if (right) { this.held += dt; if (this.held > .32 && !g.done) { g.done = true; this.emit('lock', {}); } } }
 }
