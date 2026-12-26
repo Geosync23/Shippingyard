@@ -57,18 +57,19 @@ In the browser: `DIST=dist-you tools/slot.sh node tools/play.cjs crane:hold 412x
 Finishing is worth one star.
 
 ## Real touches
-`DIST=dist-you tools/slot.sh node tools/play/touch.cjs crane:first 412x915 shots/you/x_ "t=600&run=20" skill=.8 secs=90` plays with fingers of the browser, sheets and buttons included. `skill=lazy` presses only the buttons of sheets, `quit=30` leaves through the break sheet. A game says where fingers belong through `K.wish()` while `K.probe` is set. **Run it after every change of controls or sheets**: the automatic player of `play.cjs` skips teaching sheets, and so a sheet that froze the game stayed unseen until this test.
+`DIST=dist-you tools/slot.sh node tools/play/touch.cjs shots/you/x "t=600&due=F1.feeder" tug:small@412x915@secs=240 crane:hold@915x412@skill=.5@quit=30 ...` plays many games in one page load, with fingers of the browser, sheets and buttons included. `skill=lazy` presses only the buttons of sheets, `quit=30` leaves through the break sheet. A game says where fingers belong through `K.wish()` while `K.probe` is set. **Run it after every change of controls or sheets**: the automatic player of `play.cjs` skips teaching sheets, and so a sheet that froze the game stayed unseen until this test.
 A new game stays hidden (`mood: '_'`) until it has been played this way; `play.cjs` and `touch.cjs` can start it all the same.
 
 ## Not tested
 A real phone, real thumbs, the sound. Teaching sheets are skipped by the automatic player.
 
 ## Paused here: exact next steps
-1. Touch tests still open (`tools/play/touch.cjs`, see above; build first). Played so far, first level at 412x915 only: crane, stowage and truck work. The **tug** hardly moved her ship in that test (probably the test lifted the thumb when it tapped "Make fast"; the test is changed, the repeat is open).
-   Open runs: `tug:small 412x915` with `t=600&due=F1.feeder`; `crane:hold`, `stow:weight`, `truck:hurry` and `tug:night` (`due=B1.ocean`) at 915x412; `crane:first skill=lazy`; one run with `quit=30` for each game.
+1. Touch tests: `touch.cjs` now takes many games in one page load and prints what was reached (`K.info`). The first such run was stopped by a pause. Repeat it: `tug:small@412x915@secs=240 crane:first@412x915@skill=lazy@secs=25 crane:hold@915x412@skill=.5@secs=100 truck:hurry@915x412@skill=.5@secs=90@quit=85 stow:weight@915x412@secs=60` with `t=600&due=F1.feeder`; then `tug:night@915x412` with `due=B1.ocean`, clumsy players, `customs` and `lead`.
+   Known from before: crane, stowage and truck work at 412x915 (first level). In the first touch test of the **tug** the ship hardly moved.
 2. `customs` and `lead` are hidden (`mood: '_'` in their index.js). Never seen: any picture of `lead`, `customs` after the picture got brighter, both by touches. If they are good: customs `mood: 'people'`, lead `mood: 'run'`.
 3. Truck: look at the higher camera with a box on (new, not seen).
-4. Then the list below.
+4. First minute of the crane, idea: no sheets that stop the game, but short hints in the picture (a moving thumb) at the moment they matter; begin with the empty hook just above the first box; more reward for a good landing (dust, a horn from the truck).
+5. Then the list below.
 
 ## Next
 1. Truck: queues at the crane are skipped behind a curtain. Better: fewer trucks sent ahead of the player.
