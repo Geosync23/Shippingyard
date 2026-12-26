@@ -31,5 +31,11 @@ A day: about 550 meals, 700 packs, 750 trips, 60 visits, 600 real pieces of news
 ## Next
 Roof garden and washing lines of Linnet Court, illness, clothes that wear out, more stories (a lodger, a garden prize).
 
+## Checked on 26 December
+- One ordinary day, node (`lifetest.mjs`, three or four seeds each), average score for clumsy / average / good: old .59 / .60 / .77 (the good autopilot ignores the budget), shift .51 / .72 / .86, heart .53 / .69 / .92. `day.js` offers a hot lunch or the shopping for it from 10:40 in *shift*.
+- Children: `kids.coats(r)` before every door: either nobody small stays behind, or the grown-up stays too. A child holds one hand only.
+- `days.mjs` prints STAYED for every child whose school day overlapped with a child that really stayed at home; the number that counts is `stayed` in the last line.
+- Not looked at in a picture: the lift from inside. Not tested: a real phone, sound.
+
 ## Changed by trade while folk was paused
 - `days.js`: whoever did not find something in a shop does not go there for it again for seven hours (`H.none[shop + item]`). Before that one resident asked for flat bread 77 times in five hours.
