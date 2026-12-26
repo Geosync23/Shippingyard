@@ -5,7 +5,7 @@ const o1 = {};
 export class CraneJob {
   // o: {unit (only the move of this box), tol, assist, wind, cones (hold still for the pinmen), rng}
   constructor(sim, crane, o = {}) { Object.assign(this, { sim, c: crane, o: { tol: .55, assist: 1, wind: 0, cones: true, ...o }, on: true, M: null, auto: true, touch: false, last: null, log: [], out: [], taken: false, idle: 0, moved: 0, wt: 0 }); const me = this, core = sim.core; this.rng = o.rng || Math.random; this.T = sim.terminal.T;
-    const work = function* (M) { if (!me.on) return; if (!me.taken) { if (me.o.near && !M.stage && M.aim()) { /* the machine brings the empty hook over the first box, the player begins there */ const a = M.aim(); yield* to(me.c, a.x, a.z - 1.6, a.y + 5, me.T.quay.obs(me.c)); if (!me.on) return; } me.take(); } me.begin(M); yield () => !me.on || M.stage == 2; if (me.M == M) me.M = null; };
+    const work = function* (M) { if (!me.on) return; if (!me.taken) { if (me.o.near && !M.stage && M.aim()) { /* the machine brings the empty hook over the first box, the player begins there */ const a = M.aim(); me.coming = true; yield* to(me.c, a.x, a.z - 1.6, a.y + 5, me.T.quay.obs(me.c)); if (!me.on) return; } me.take(); } me.begin(M); yield () => !me.on || M.stage == 2; if (me.M == M) me.M = null; };
     this.back = ['crane.move', 'crane.cover'].map(kind => core.claim({ kind, once: false, test: s => me.on && s.crane == me.c && (!o.unit || s.unit == o.unit), work })); }
   take() { const c = this.c; this.taken = true; this.K = new Hook({ z: c.trolley, y: c.hoist, s: 0, assist: this.o.assist }); c.pilot = this; this.auto = false; c.vt = c.vh = c.sv = 0; this.out.push({ k: 'yours' }); }
   // called by the terminal ------------------------------------------------
