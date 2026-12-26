@@ -22,6 +22,11 @@ const LIST = [
   { id: 'fuse', biz: 'electronics', name: 'It worked yesterday', line: 'The repair corner has heard that before', m: 985 },
   { id: 'sofa', biz: 'furniture', name: 'Trying out sofas', line: 'Nobody sits at home as straight as here', m: 900 },
   { id: 'pan', biz: 'homewares', name: 'A pan for life', line: 'It is lifted, turned and knocked on', m: 1005 },
+  { id: 'hood', biz: 'hair', name: 'Under the hood', line: 'What is said here is all over the street by evening', m: 895 },
+  { id: 'bell', biz: 'school', name: 'The bell', line: 'Two minutes early, as every day', m: 474, main: true },
+  { id: 'yard', biz: 'school', name: 'The big break', line: 'Somebody hangs upside down', m: 612 },
+  { id: 'hatch', biz: 'school', name: 'Lunch through the hatch', line: 'Thirty-six spoons', m: 700 },
+  { id: 'out', biz: 'school', name: 'School is out', line: 'One glove stays behind', m: 926 },
   { id: 'syrup', biz: 'pharmacy', name: 'Three times a day', line: 'After meals, says the voice behind the counter', m: 1025 }];
 // as the menu wants them: with a shot, which is only made on arrival, when the people are there
 const shot = m => ui => { const b = ui.sim.town?.biz?.[m.biz], h = BUILDING[SHOP[m.biz].b], P = b?.plan, at = ui.E.posOf({ kind: 'shop', id: m.biz }) || { x: (h.x0 + h.x1) / 2, z: (h.z0 + h.z1) / 2 }; let q = firstLook(ui, b, at); if (m.f != null && q.f != m.f || m.u != null) { const f = m.f || 0, y = h.fl.slice(0, f).reduce((a, v) => a + v, 0); q = { at: [m.u != null && P?.X ? P.X(m.u) : (h.x0 + h.x1) / 2, y + 1.2, m.v != null && P?.Z ? P.Z(m.v) : (h.z0 + h.z1) / 2], d: 30, yaw: 78, pitch: 48, f }; } ui.E.view.town?.open?.(h.id, q.f || 0); return q; };
