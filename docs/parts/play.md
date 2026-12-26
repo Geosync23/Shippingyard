@@ -27,10 +27,15 @@ The playable story of the package. `index.js` leads one real parcel (`sim.story`
 - A scene can be tried alone: `node tools/play.cjs story_xray ..` (also story_lash, story_wall).
 
 ## How hard is it (tools/playmany.cjs)
-Many plays without a picture for four kinds of player: good (.95), average (.7), clumsy (.35), lazy (takes the first thing at hand). Wanted: good 3 stars, average 2, clumsy 1, lazy 0. RESULTS
+Many plays without a picture for four kinds of player: good (.95), average (.7), clumsy (.35), lazy (takes the first thing at hand). Wanted: good 3 stars, average 2, clumsy 1, lazy 0. Measured six runs each: `label:none` good 2.5, average 1.5, clumsy 1, lazy 0; `label:first` and `label:rush` were made kinder afterwards, `jam` harder: both not measured again. `van` not measured yet.
 
 ## Weak
 Sounds of the games were never heard. Nobody but the autopilot has played: how hard the levels are is a guess (stars: `score` limits in each file). Handwriting depends on the fonts of the phone. No game yet uses the walking figure for more than the test.
 
-## Next
-a shift at the hub that strings the three jobs together · stars shown on the cards of the places.
+## Next, exactly
+1. `tools/playsmoke.cjs` (all games, both ways of holding the phone): everything passed upright; sideways "A week at the market" is still to be run (`sizes=915x412 t=1085 games=week`).
+2. `tools/playmany.cjs`, ten runs each: jam, van, label first/rain/old/rush, `parcel:door` (t=925, secs=700). Then tune the `score` lines.
+3. Real touches, `tools/play/touch.cjs`: jam:one, label:first, van:calm, parcel:door. The kit now lends `touched()` (town/stage.js) to every scene called `hub_*` or `story_*`, and sheets appear for this player too: built, never run.
+4. Story: play glass, gift and the customs officer inside a whole story; look at the first cut (`story_open`) and the choice of a place at home; `courier_door` of roads may replace `story_door`.
+5. Cards: tap "See its journey" (shelf, kitchen) and "Follow something from the shelf" once in the page: written, not seen.
+6. A shift at the hub that strings the three jobs together · stars on the cards of the places.
