@@ -125,6 +125,29 @@ What the picture reads, all optional: `biz.lessons[i]` {title, line, sub} (order
 How I imagine the day: line up on the coloured dots, bell, boots under the hooks, three lessons with a break in the yard, lunch in two sittings through the hatch, the little ones go home first. One child a week in the sick bay with nothing that a teddy cannot fix. The middle ones move the red pins on the map: it shows the ships that are really there. Every lost glove hangs on the line in the hall.
 All clocks of the school are two minutes fast, inside and on the tower.
 
+## Engine 7 (d4, plan and pictures by facades)
+Plan: `src/shared/town/shops/fire.js` (every list explained at its top); inside `src/view/town/shops/fire.js`; outside, tower and yard in `src/view/town/blockd.js`, gates, nose of the engine and weather cat in `joys_d.js`. `EARLY=d4` opens it. x 372 to 396, z -500 to -480, front to the north; yard behind it to z -462.
+
+| Field | What |
+|---|---|
+| `engine` {ride 4, polish 6, panel, back} | it stands in the east bay, nose to the street; `biz.out` hides it |
+| `gates` 2, by `id` | 0 the engine's (x 382.05), 1 the other (x 376.15); leaves swing over the pavement |
+| `turnout` 6, `pole` {top, foot}, `bell` | `biz.boots[i] === false` = boots, jacket and helmet are being worn |
+| `drill` 6, `hose` {wash, tower, roll}, `bench` | west bay, trough, tower, workshop |
+| `watch` {desk, visit, map}, `waiting` 2, `thanks` | radio, town map, wall of thanks |
+| `seats` 10, `cook` {stove, island, sink, fridge}, `club` 3, `checkers` 2, `bunks` 6 (lie), `gym` 3, `chief` {desk, visit}, `lookout` | upstairs (`lv` 1) |
+| `dog` 5 | where she lies: basket, in front of the engine, under the desk, the forbidden sofa, by the stove |
+| `yard`, `sun` 2 | practice house, target and nozzle, tomatoes, grill, bench; `sun` = bench at the street front |
+
+What the picture reads, all optional: `gates` [0..1, 0..1], `out`, `boots` [6], `alarm` {t, what, where}, `dogAt`, `hoses` 0..1, `thanks` [texts], `order` {title, line, sub} (board in the bay), `pot` {title, line} (kitchen), `call` {x, z} (lamp on the town map).
+
+How I imagine the day (and the night)
+- *Quiet*, most of it: six people, one always at the radio. Polish the engine until somebody sees their face in it. Hoses: washed in the trough, pulled up in the tower, dry after some hours, rolled. Drill at ten in the yard, with the painted fire. Soup at half past twelve at the long table, everybody sits; whoever cooked does not wash up (board on the landing).
+- *Visitors*: a school class (the pedal engine, a badge each), somebody with a cake, somebody whose cat has done it again.
+- *Alarm*: spoons stay where they are. Pole, boots, jackets, gate, lamp, out: two minutes from the bell to the street. The table waits with ten plates on it, the pot simmers. The dog runs to the gate and lies down in the empty bay.
+- *Out there*: a cat on a roof, burnt toast, a door that fell shut, a cellar full of water, now and then something real. An hour later they are back: hoses wet, engine dirty, soup still warm, one more line on the wall of thanks and in Town talk.
+- *Night*: five sleep under six quilts, one listens to the harbour choir on the radio. The scarf grows by a hand's breadth.
+
 ## Split Ends (`salon.js`) and Bell School (`school.js`), block D
 **Split Ends**: `visit(p, {r, k: 'cut'|'trim'|'colour'|'child'|'wedding', dye, style})` -> `{done, k, style, colour, word, lovely, paid}`. The guest follows `q.stage` (wait, on, hood, rinse, done) and sits where `q.at` says; a hairdresser takes the next guest (`nextOne`: finished hoods first, then appointments, then who came first). A place belongs to a guest while `place.res` is set. The new head is written into `people.A.hair[i]` (`packHair`: cut in bits 24 to 26, colour below, valid with bit 27), drawn by `lookOf`; residents keep it in `r.hair`. Gossip: `talk()` uses the ties of folk, true things only; what is told again grows (`GROW`), event `town.gossip`. Weddings on some Fridays and Saturdays take the whole shop from ten to noon.
 **Bell School**: `attend(p, {r, now, club})` keeps a child from the gate to the gate. `DAY` = the phases, `room(c, n)` = which class is where in which lesson (never two in one room), `spotOf` = whose chair. Teachers take their own class, the head or the helper step in when one is missing. Thursday of every other week a class walks to the port and back. The caretaker rings the bell at eight and at half past three by hand. Rain: breaks inside. `club` until 17:30.

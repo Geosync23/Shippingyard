@@ -93,7 +93,14 @@ Longest steps by the clock of the thread itself (a busy machine does not falsify
 - `taps.js`: `Taps.L` = everything small that answers (kind `sight`), `mark()` = shade and line round the flat of the open card (`E.sel`).
 - Shadows: near houses more than 31 m away throw the shadow of their plain form, all in one call (`plainShade`, third slot of `Joined`).
 - Evening: windows of closed shops stay lit until 23:30, every shop window lights the pavement, small lamps round the trunks on Main Street and the eaves of the bandstand.
-- Measured at 19:55, the dearest hour (low sun, long shadows), 900x560, thousands of triangles / calls: Main Street to the west 1169 / 281, block C to the west 1098 / 333, across to the market 1197 / 370, crossing to the east 1050 / 270. The calls are above 300 where port and hub show over the roofs.
+- Measured at 19:55, the dearest hour (low sun, long shadows), 900x560, thousands of triangles / calls: Main Street to the west 1169 / 281, block C to the west 1098 / 333, across to the market 1197 / 370, crossing to the east 1050 / 270. See below for the calls.
+- **Port and hub behind the roofs** (close.js, `thin()`): from the town, pieces that would be smaller than about five points and pieces the houses hide are left out. `Skyline` now also works from above the eaves (up to 22 m); a house that is cut open hides nothing. Boxes are measured at the start (`userData.stand`), because the points later lie only on the graphics card. The small groups of town trees are drawn together again (a wrong name had kept them out of `Pools`: 45 calls). Same hour, with block D: across to the market 281 calls and 1.03 million, block C west 273 and 1.08, Main Street west 291 and 1.16, crossing south 254 and .94.
 Bell School: own roof with tower; `X.clock(.., turn, fast)` = a clock that is fast; hands disappear while their house is open. The bell is a scene in `joys_d.js`, seen from 420 m.
 
 The Loose Halyard (d2): hip roof, a slate pent roof along the whole ground floor, small panes, window look 16 (amber lamps, bottles, dark ceiling; `F.show` = colour of the cheeks behind the shop windows), a mast before the door. The halyard (seven pieces, each hung on the end of the one before), the swinging sign and a gull are scenes in `joys_d.js`. When d2 is joined it covers the combed sea on the west wall of d1.
+
+## Engine 7 (block D)
+`d4` in blockd.js. Openings of kind `gate` are left open by the wall; behind them a short bay in `X.show` and, for the engine's gate, its nose (joys_d.js), which goes when `biz.out` is set. In the gates' own logic a station without anybody who runs it opens them by itself on fine days. Inside: the engine is one piece of its own with its own lettering (`dress` in shops/fire.js), so that it can leave; `bare: true` on a thing = no shadow box.
+Small things to find: the cat in the sixth helmet, another in the spare tyres, the scarf that goes from the club round the pole, a soapbox racer in the workshop, a pedal engine 7 1/2, the bear in the third bed, a duck with a helmet in the tub, a cat of iron on the tower that nobody fetches down.
+Shop panes: number 17.
+
