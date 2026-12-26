@@ -34,4 +34,4 @@ export const OUTSIDE = [...[['produce', 517.3, -500.75, 5.4, 1.1], ['produce', 5
 export const BENCHES = BENCH.flatMap(b => [-.45, .45].map(u => ({ x: b.x + u * Math.cos(b.ry), z: b.z - u * Math.sin(b.ry), ry: b.ry })));
 // maples on the pavements of Main Street: between the houses, never before a sign or a door (picture draws them, people walk round them)
 export const TREES = [...[[475, -516.8], [539, -516.8], [556, -516.8], [573, -516.8], [440, -503.2], [470.6, -503.2], [488.5, -503.2], [521.5, -503.2], [530.6, -503.2], [556.5, -503.2], [587.4, -503.2]].map(([x, z]) => ({ x, z })), ...(OPEN_C ? TREES_C : [])];
-if (OPEN_D) TREES.push(...[[336, -516.8], [350.6, -516.8], [368, -516.8], [385, -516.8], [334, -503.2], [354, -503.2], [380, -503.2]].map(([x, z]) => ({ x, z })));
+if (OPEN_D) TREES.push(...[[336, -516.8], [350.6, -516.8], [368, -516.8], [385, -516.8], [334, -503.2], [354, -503.2], [386, -503.2]].map(([x, z]) => ({ x, z })));
