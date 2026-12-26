@@ -108,3 +108,20 @@ People alone are enough for most of it: seats that turn once more when left, hoo
 - *Goods*: shampoo and towels from the hub by van; one shelf and the round table sell.
 - *A job for players*: a cut by feeling: the customer says what they want in their own words, the mirror shows what comes of it.
 
+## Bell School (d6, plan and pictures by shopview, waiting for whoever runs it)
+Plan: `src/shared/town/shops/school.js`; inside `src/view/town/shops/school.js`; outside, tower and yard in `src/view/town/blockd.js`, bell and swing in `joys_d.js`. `EARLY=d1,d6` opens it. The house is x 276 to 306, z -418 to -400, front to the south; the yard lies east of it (306 to 325), its gate at (325, -410) towards Schoolhouse Lane. The old house in `view/world/north.js` goes when `READY_D` has d6. The foot portal `bell` (streetplan.js) lies in front of the door.
+
+| Field | What |
+|---|---|
+| `classes` 3 | `little` (16 tiny chairs at round tables, `circle` 8 on the carpet), `middle` (18, desks for two), `big` (18, upstairs). Each: `teacher`, `helper`, `board`, `seats`, `door`, `lv` |
+| `lab` 12, `labteacher`, `labboard` | stools at three benches, upstairs |
+| `music` {piano, seats 10}, `turn` {mats 10, bench}, `library.seats` 6 | upstairs |
+| `attic.rope` | where one stands to ring the bell |
+| `lunch` {seats 36, queue 8, serve}, `hatch` | posts `cook`; the hatch opens between kitchen and lunch room |
+| `staff` {seats 6, desk}, `books`, `sick` {bed, by}, `wash` 3, `hooks` 48, `gloves` | |
+| `yard` | world coordinates, grid `town`: `hop` 9, `climb` 4, `swings` 2, `slide`, `bench` 2, `garden` 3, `bikes` 8, `line` 16 in front of the door, `ball`, `gate`, `tree` |
+
+What the picture reads, all optional: `biz.lessons[i]` {title, line, sub} (order of `classes`, then the lab as 3) · `biz.bell` = core time of the last ring (11 s: the bell in the tower swings, the rope moves; without it at 07:55, 09:40, 10:00, 11:55, 12:40, 15:20) · `biz.gloves` · `biz.books` (up to 170 lie on the mountain) · `biz.menu` {title, line, sub} or a list.
+How I imagine the day: line up on the coloured dots, bell, boots under the hooks, three lessons with a break in the yard, lunch in two sittings through the hatch, the little ones go home first. One child a week in the sick bay with nothing that a teddy cannot fix. The middle ones move the red pins on the map: it shows the ships that are really there. Every lost glove hangs on the line in the hall.
+All clocks of the school are two minutes fast, inside and on the tower.
+

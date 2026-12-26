@@ -94,4 +94,4 @@ Longest steps by the clock of the thread itself (a busy machine does not falsify
 - Shadows: near houses more than 31 m away throw the shadow of their plain form, all in one call (`plainShade`, third slot of `Joined`).
 - Evening: windows of closed shops stay lit until 23:30, every shop window lights the pavement, small lamps round the trunks on Main Street and the eaves of the bandstand.
 - Measured at 19:55, the dearest hour (low sun, long shadows), 900x560, thousands of triangles / calls: Main Street to the west 1169 / 281, block C to the west 1098 / 333, across to the market 1197 / 370, crossing to the east 1050 / 270. The calls are above 300 where port and hub show over the roofs.
-
+Bell School: own roof with tower; `X.clock(.., turn, fast)` = a clock that is fast; hands disappear while their house is open. The bell is a scene in `joys_d.js`, seen from 420 m.

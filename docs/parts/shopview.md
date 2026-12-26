@@ -76,6 +76,9 @@ Opening, eleven floors, processor time of the longest step: 15 ms (library galle
 ## Split Ends (block D, first house)
 Outside in `blockd.js` and `joys_d.js` (striped pole that turns, a sparrow on the long lock), inside `hair.js`; the day is described in trade.md. `EARLY=d1` in front of a build or test opens it (tools/early.mjs). To find: heads that listen, the cat on the warm hood, twelve haircuts nobody dared, the board of things heard, a tug as a seat for children.
 
+## Bell School (block D)
+Two floors, eleven rooms and an attic; the only plan with a yard in world coordinates. `chalk()` = blackboards that follow the lesson, the map of the port is painted from `sim.ships` every four seconds. To find: paper dragon that swims under the ceiling, hamster that never arrives, marble run, a mouse with a crumb between the lunch tables, a mountain of exercise books that sways, teddies with bandages, a truck on the bridge of noodles, a volcano that does what it was told (every 43 s), two arguing socks, bats in the attic (one is awake), last year's dragon.
+
 ## Next steps
 1. Right over the fruit the page now draws 880,000 triangles and 215 calls (the market from 28 m: 756,000 and 244).
 2. The town without an open shop: see facades.md, costs.
