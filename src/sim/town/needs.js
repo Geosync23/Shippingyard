@@ -55,7 +55,7 @@ export class Needs {
   // how tidy the home is: dishes, washing, dust and the bin
   order(H) { const D = this.dirt(H); return clamp(1 - .045 * D.dishes - .3 * Math.min(1, D.laundry) - .25 * Math.min(1, D.dust) - .025 * D.bin); }
   dirt(H) { const D = H.dirt, c = this.core.clock, d = c - H.dt; if (d > 0) { H.dt = c; D.laundry += d / 1440 * .16 * H.people.length; D.dust += d / 1440 * (.1 + .04 * H.people.length); } return D; }
-  mood(r, N = this.now(r)) { if (r.asleep) return 'Asleep'; let low = 'food'; for (const k of NEEDS) if (N[k] < N[low]) low = k; const a = (N.food + N.rest + N.wash * .6 + N.fun + N.company + N.order * .5) / 5.1; if (N[low] < .18) return { food: 'Very hungry', rest: 'Dead tired', wash: 'In need of a shower', fun: 'Bored', company: 'Lonely', order: 'Cross about the mess' }[low]; return a > .78 ? 'Cheerful' : a > .62 ? 'Content' : a > .48 ? 'All right' : 'Out of sorts'; }
+  mood(r, N = this.now(r)) { if (r.asleep) return 'Asleep'; let low = 'food'; for (const k of NEEDS) if (N[k] < N[low]) low = k; const a = (N.food + N.rest + N.wash * .6 + N.fun + N.company + N.order * .5) / 5.1; if (N[low] < (low == 'food' ? .13 : .16)) return { food: 'Very hungry', rest: 'Dead tired', wash: 'In need of a shower', fun: 'Bored', company: 'Lonely', order: 'Cross about the mess' }[low]; return a > .78 ? 'Cheerful' : a > .62 ? 'Content' : a > .48 ? 'All right' : 'Out of sorts'; }
   // ---- lots and cupboards
   lot(l) { return typeof l == 'object' ? l : this.town.trade?.lot?.(l) || null; }
   make(item, v, from, n) { return this.town.trade?.make ? this.town.trade.make(item, v, from, n) : { id: -(++this.lotN), item, v, from }; }
