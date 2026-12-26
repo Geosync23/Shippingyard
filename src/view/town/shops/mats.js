@@ -54,7 +54,7 @@ export const P = {
   white: m('#f1efe8', { r: .4 }), cream: m('#efe4cb', { r: .6 }), black: m('#1c1f22', { r: .5 }), rubber: m('#2a2c2e', { r: .9 }), paper: m('#f6f1e4', { r: .9 }), card: m('#bf9560', { r: .92 }), cardD: m('#9c7545', { r: .92 }), chalk: m('#25302d', { r: .85 }),
   green: m('#2f6b52', { r: .5 }), marigold: m('#eaa125', { r: .55 }), red: m('#bf3b2f', { r: .5 }), blue: m('#2f6694', { r: .5 }), teal: m('#2a7d78', { r: .45 }), pink: m('#e79aa8', { r: .6 }), mint: m('#a9d3bd', { r: .5 }), sky: m('#9cc7dd', { r: .5 }), plum: m('#6c3f5e', { r: .5 }),
   leaf: m('#4f8f45', { r: .7 }), leafD: m('#2f6a3b', { r: .7 }), soil: m('#4a3526', { r: .95 }), terra: m('#b9633f', { r: .8 }), linen: m('#e6d9bd', { r: .95, t: S.burlap }), burlap: m('#b8935f', { r: .95, t: S.burlap }), denim: m('#3f5f7f', { r: .95, t: S.burlap }),
-  glass: m('#dcecee', { g: 1, a: .16, r: .04 }), glassD: m('#9fc0c4', { g: 1, a: .3, r: .04 }), frost: m('#eef8fc', { g: 1, a: .42, r: .3 }), amber: m('#d8923a', { g: 1, a: .5, r: .08 }), greenGlass: m('#3f7a4e', { g: 1, a: .55, r: .06 }),
+  glass: m('#dcecee', { g: 1, a: .16, r: .04 }), glassD: m('#9fc0c4', { g: 1, a: .3, r: .04 }), frost: m('#eef8fc', { g: 1, a: .2, r: .18 }), amber: m('#d8923a', { g: 1, a: .5, r: .08 }), greenGlass: m('#3f7a4e', { g: 1, a: .55, r: .06 }),
   lampW: m('#ffe2ae', { e: 3.2, r: .4 }), lampC: m('#e9f6ff', { e: 2.4, r: .4 }), lampR: m('#ff8a4a', { e: 2.6, r: .4 }), screen: m('#8fd6c4', { e: 1.2, r: .3 }), ice: m('#dcecf4', { r: .2, t: S.ice }), oven: m('#2a1510', { r: .8, t: S.oven }),
 };
 export { m };

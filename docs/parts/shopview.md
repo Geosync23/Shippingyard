@@ -37,12 +37,24 @@ Ten shops, each its own small world. Plans come from trade (`src/shared/town/sho
 ## With the real simulation, still without the port
 `T0=640 tools/slot.sh node tools/shopview/shot.mjs grocery ...` runs the whole simulation from minute 640 with its people; `G.run(n)` lets n frames of .05 s pass, `SIM` is the simulation, `SH` the shop.
 
+## Measured (26 December, port page, 900x560, everything with shadows)
+| View | Triangles | Calls |
+|---|---|---|
+| Grocery, over the market, 28 m | 800,000 | 251 |
+| Grocery, whole hall | 590,000 (before the last cuts) | 364 |
+| Grocery, right over the fruit, 11 m | 968,000 (before goods went from 220,000 to 170,000) | 226 |
+| Grocery inside, in the aisle, rush hour | 960,000 (same) | 263 |
+| Laundry, books, post office from above | 400,000 to 550,000 | 193 to 258 |
+| Electronics, pharmacy, bakery inside at night | 640,000 to 840,000 | 192 to 279 |
+
+Longest script of the town in one frame while opening (busy machine, picture switched off): first frame 244 ms (not the shop, see below), then 62; second time 25; Mole End upstairs 33; a floor with homes 43.
+Tapping from above: a tap on the middle of a visible place on a shelf finds goods or furniture of the shop, or a person in front; never the building.
+
 ## Next steps
-1. Measure the whole port page again with the grocery open from above (market close up, whole hall) and the laundry and book shop: last figures there are 850,000 and 600,000 triangles, 257 and 356 calls (plan: 900,000 and 260), taken before the last changes.
-2. Look in the port page at: tapping goods and machines, price tags of the day and offers, prices on the rim of the freezers, colour of the loaves. All of it builds, none of it was looked at there.
-3. `Stock.update` works in small portions now (docs/parts/goods.md); measure the opening in the page.
-4. The other shops at night in the port page; so far only in the viewer.
-5. A white burning spot was seen once in the post office, cause unknown; `render.js` now stops such a pixel from glowing.
+1. The very first frame after opening the first building takes long; in node the shop itself needs under 10 ms for it, so look in `src/view/town/index.js` (`levels`, `refine`).
+2. 364 calls for the whole hall: racks far away could share one mesh.
+3. Large things in small places: trade is asked (`scratchpad/fit.mjs` lists them).
+4. A white burning spot was seen once in the post office, cause unknown; `render.js` stops such a pixel from glowing.
 
 ## Open
 - Goods in the bag after the till are not drawn one by one.
