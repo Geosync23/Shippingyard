@@ -40,3 +40,9 @@ The followed thing is one item in one colour from ship to unpacking: `sim.story.
 
 ## Mistakes worth remembering
 A command over about 130 KB does not start: write big files with the Write tool, one at a time. The box's history goes on after it was emptied: cut it where the parcel begins. Surfaces built from u, v face the wrong way when one direction is reversed: v must run downwards.
+
+## Next steps (paused here)
+1. Look at the pictures again after the last camera change (`story/view.js`: south pavement seen from the north, `stands()` = where a thing stands in a home). Not seen since: the walk home from the shop, a parcel at a south door, the closing view with the thing in its place, the bathroom.
+2. Not run yet: sideways (915x412) to a home (seed 11) and from a shop (seed 7); a jar in a kitchen backwards in the page (`ui.story.open({kind: 'lot', id})`; good in node); somebody staying in for a followed parcel (`H.expects`, seeds 7 and 21); shop story in node with seeds 3, 11 and the bakery (seeds 5 and 7: 47 s and 159 s from shelf to used).
+3. Upright, seed 5, both ways reached the end before that change.
+4. Fish counter close up looks ragged; market seen from above was 954,550 triangles before the shops' limit of 270,000 for goods: measure again.
