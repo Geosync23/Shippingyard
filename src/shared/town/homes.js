@@ -1,16 +1,16 @@
 // THE HOMES OF THE FIRST STREET: rooms, walls, doors, windows and furniture of all 123 homes, and the parts of the houses that everybody shares (hall, stairs, lift, corridors, roof).
 // Plain data, no three.js, the same result every time. Contract: docs/TOWN.md. How it works: docs/parts/homes.md. Outside openings: fronts.js
 // World metres. A thing stands with its back to a wall: `ry` turns it, its front (where one uses it) is local +z, w runs along local x, d along local z. `ry` of a use spot = where the person looks (0 = +z, PI/2 = +x).
-import { BUILDINGS, BUILDING, HOMES, HOME, floorY } from '../townplan.js'; import { hash, hash01 } from '../../sim/rng.js'; import { windowsOf, WALL, DOORS } from './fronts.js';
+import { BUILDINGS, BUILDING, HOMES, HOME, floorY } from '../townplan.js'; import { hash, hash01 } from '../../sim/rng.js'; import { windowsOf, WALL, DOORS, HOUSE } from './fronts.js';
 const PI = Math.PI, r3 = v => Math.round(v * 1000) / 1000, cl = (v, a, b) => Math.max(a, Math.min(b, v));
 export const T_IN = .12, T_OUT = WALL; //   thickness of inner walls and of the outer walls (these lie inside the outline)
 export const CORE = { w: 2.5, run: 3.2, land: 1.1, half: .7, lift: 1.6 }; // stairwell: width, length of a flight, depth of the landing; half width of the corridors; lift shaft
-const MID = new Set(['n4', 's5']), EAST = new Set(['n2', 'n5', 'n6', 's1']); // houses with hall and lift in the middle; houses with the stairs at the east wall. All others: at the west wall
+const MID = new Set(['n4', 's5']), EAST = new Set(['n2', 'n5', 'n6', 's1', 'n9', 'n10', 'n12', 's7']); // houses with hall and lift in the middle; houses with the stairs at the east wall. All others: at the west wall
 // ---- the frame of a house: u from the side of the stairs, v from the street front inwards
 export function frame(b) { const flip = EAST.has(b.id), W = b.x1 - b.x0, D = b.z1 - b.z0, s = b.front == 's', x = u => r3(flip ? b.x1 - u : b.x0 + u), z = v => r3(s ? b.z1 - v : b.z0 + v);
   return { b, W, D, flip, x, z, u: X => flip ? b.x1 - X : X - b.x0, v: Z => s ? b.z1 - Z : Z - b.z0, c0: MID.has(b.id) ? W / 2 : 0, rect: (u0, v0, u1, v1) => ({ x0: Math.min(x(u0), x(u1)), x1: Math.max(x(u0), x(u1)), z0: Math.min(z(v0), z(v1)), z1: Math.max(z(v0), z(v1)) }) }; }
 // ---- what the hall and the stairs take from the ground floor of a shop house: `strip`; `shop` = the rectangles that are left for the shop. The flight to the first floor fills the back of the strip
-export function groundPlan(id) { const b = BUILDING[id], all = { x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 }; if (b.cottage || id == 's4' || MID.has(id)) return { strip: null, shop: b.shop ? [all] : [] }; const F = frame(b), v1 = F.D / 2 + CORE.half + CORE.run + CORE.land; return { strip: F.rect(0, 0, CORE.w, v1), shop: [F.rect(CORE.w, 0, F.W, F.D), F.rect(0, v1, CORE.w, F.D)] }; }
+export function groundPlan(id) { const b = HOUSE[id], all = { x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1 }; if (b.cottage || id == 's4' || MID.has(id) || ['s6', 's8', 'n11'].includes(id)) return { strip: null, shop: b.shop ? [all] : [] }; const F = frame(b), v1 = F.D / 2 + CORE.half + CORE.run + CORE.land; return { strip: F.rect(0, 0, CORE.w, v1), shop: [F.rect(CORE.w, 0, F.W, F.D), F.rect(0, v1, CORE.w, F.D)] }; }
 // ---- households: who fits into a home. folk fills them with people; the furniture follows
 export const HOBBIES = ['music', 'plants', 'books', 'clocks', 'sea', 'cycling', 'painting', 'baking', 'sewing', 'games', 'models', 'yoga'], TASTES = ['harbour', 'warm', 'bright', 'dark', 'pastel', 'plain', 'botanic', 'retro'];
 const memo = {};
