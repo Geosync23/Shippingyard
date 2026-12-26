@@ -26,3 +26,10 @@ Newest first. Not a commit log: only what somebody should know before touching t
 - **Stand-in and real part collided**: the stand-in's ships lacked fields that the real harbour expects. Stand-ins switch themselves off when the real part is present.
 - **Gridlock with random trips.** Causes: junctions too close together for a truck with trailer, and vehicles entering a junction without room behind it. Cure: links of at least 22 m (row pitch 40 m), no second quay road, in-gate north of the out-gate, and booking of the whole chain of junctions up to the next long lane, older requests first.
 - Trade sites could not be opened from the building machine; the research comes from search extracts and is marked as sourced, trade knowledge or own design.
+- **A view file asked for a house that was not joined yet**, and the page stopped for everybody although the build was fine. Lesson: `tools/opens.cjs` before every save, without `EARLY`.
+- **A task that repeats without using time freezes the world for good.** Found once in a teacher's afternoon, by a long run with another seed. Every loop of a task waits at least one tick.
+- **Staff left by a back door into a yard without a way out**, and up to ten walks a day found no way. Cure: a gate in the plan, not an exception in the code. `tools/lostways.mjs` finds such places.
+- **Following somebody into a closed house showed the middle of the port**, because the crowd only knew the people it was drawing. Positions come from the simulation, never from the picture.
+- **Flats cost up to 1.6 million triangles seen from inside**, most of it land and houses behind walls. `src/view/town/peep.js` draws only what doors and windows let one see.
+- **Every shop in the street showed plain blocks when it was cut because it stood in the way**; nobody noticed until the check looked across the street. Look at things from the wrong side as well.
+- **Every visit opened with the same three stories**, since everything started from one seed. What a visitor meets first needs a seed of its own.

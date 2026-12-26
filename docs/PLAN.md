@@ -40,7 +40,7 @@ Kit and hub jobs: ui (`src/play/kit.js`). Port jobs: terminal (`src/play/port/*`
 
 ## Phase 3b: the first street
 Owners, contract and time table in docs/TOWN.md.
-[x] roads and first vans · [x] first residents · [x] grocery runs · [x] one thing from the ship to a kitchen · [x] all businesses · [x] all homes · [x] whole days counted · [~] close-up beauty · [x] town jobs · [x] block C joined · [x] insides of block C · [x] critical visit · [~] its points · [~] block D, one place at a time
+[x] roads and first vans · [x] first residents · [x] grocery runs · [x] one thing from the ship to a kitchen · [x] all businesses · [x] all homes · [x] whole days counted · [~] close-up beauty · [x] town jobs · [x] block C joined · [x] insides of block C · [x] critical visit · [~] points of the second visit · [x] block D: seven places, one at a time
 
 ## Phase 3: the town (the way beyond the first street)
 Starts when phase 2 is done. See docs/CITY.md; the way beyond it is in docs/ROADMAP.md.
