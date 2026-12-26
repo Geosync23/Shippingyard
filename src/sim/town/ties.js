@@ -17,7 +17,7 @@ export class Ties {
   warm(r, o, d) { const t = this.tie(r, o); t.v = clamp(t.v + d, -1, 1); return t; }
   met(r, o, k = 1) { const t = this.warm(r, o, (this.suit(r, o) - .3) * .06 * k); t.n++; t.last = this.core.clock; return t; }
   // ---- memory
-  remember(r, kind, text, w = .5, o = {}) { const M = r.mem; if (!M) return; const old = M.find(m => m.text == text && this.core.clock - m.clock < 3 * DAY); if (old) return old; const m = { clock: this.core.clock, kind, text, w, told: [], ...o }; M.push(m); if (M.length > 26) { let q = 0; for (let i = 1; i < M.length; i++) if (this.worth(M[i]) < this.worth(M[q])) q = i; M.splice(q, 1); } return m; }
+  remember(r, kind, text, w = .5, o = {}) { const M = r.mem; if (!M) return; const old = M.find(m => m.text == text && this.core.clock - m.clock < 3 * DAY); if (old) return old; const m = { clock: this.D.then ?? this.core.clock, kind, text, w, told: [], ...o }; M.push(m); if (M.length > 26) { let q = 0; for (let i = 1; i < M.length; i++) if (this.worth(M[i]) < this.worth(M[q])) q = i; M.splice(q, 1); } return m; }
   worth(m) { return m.w * Math.max(.05, 1 - (this.core.clock - m.clock) / KEEP * 1.6); }
   // what r would tell o now
   news(r, o) { let b = null, s = .1; for (const m of r.mem) { if (this.core.clock - m.clock > KEEP || m.told.includes(o.k) || m.from == o.k || m.about == o.k || m.about2 == o.k || m.who === o.k || m.secret && (this.of(r, o)?.v ?? 0) < .4) continue; const v = this.worth(m) * (o.H == r.H && m.home ? .1 : 1); if (v > s) { s = v; b = m; } } return b; }
@@ -28,7 +28,7 @@ export class Ties {
   // ---- words for the card
   words(r, t, used) { return tieWords(this, r, t, used); }
   // what really happened between the two, for the card: seen from the side of whoever did it, and from the other
-  fact(r, o, mine, theirs) { const t = this.tie(r, o), L = t.facts ||= []; L.push({ clock: this.core.clock, a: r.k, mine, theirs }); if (L.length > 5) L.shift(); }
+  fact(r, o, mine, theirs) { const t = this.tie(r, o), L = t.facts ||= []; L.push({ clock: this.D.then ?? this.core.clock, a: r.k, mine, theirs }); if (L.length > 5) L.shift(); }
   top(r, n = 4) { const L = []; for (const k in r.ties) { const t = r.ties[k], o = this.F.list[k]; if (t.why == 'family' && !t.kind) continue; L.push([Math.abs(t.v) + (t.kind ? 1 : 0) + Math.min(.2, t.n * .02) + (t.facts?.length ? .15 : 0) + (t.note ? .2 : 0), t, o]); } const seen = new Set([r.first]); return L.sort((a, b) => b[0] - a[0]).filter(q => !seen.has(q[2].first) && seen.add(q[2].first)).slice(0, n).map(([, t, o], i, A) => ({ k: o.k, i: o.i, name: o.name, v: t.v, kind: t.kind, text: this.words(r, t, A.said ||= new Set()) })); }
   friends(r) { const L = []; for (const k in r.ties) { const t = r.ties[k]; if (t.kind != 'quarrel' && t.v > .08) L.push(this.F.list[k]); } return L; }
   report() { let q = 0, c = 0, p = 0; for (const r of this.F.list) for (const k in r.ties) if (k > r.k) { const t = r.ties[k]; if (t.kind == 'quarrel') q++; if (t.kind == 'crush') c++; if (t.kind == 'pair') p++; } return { ...this.n, quarrels: q, crushes: c, pairs: p }; }
