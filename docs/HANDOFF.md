@@ -2,10 +2,11 @@
 Read this first if you are new here, in another session, or if your memory has just been shortened. It says where things stand and points to the rest. Keep it short and true: a wrong handoff is worse than none.
 
 ## Where things stand (25 December, 14:10 UTC)
-**Going on since 26 December, 00:35 UTC.** Phase 3 (jobs and the first street, docs/PLAN.md 3a and 3b, docs/TOWN.md), second round, nine helpers and the lead. A usage limit can cut everybody off at any moment: save working steps at least every ten minutes, never leave a shared file that does not build.
+**Pause since 26 December, 01:25 UTC, asked for by the owner; go on only when the owner says so.** Phase 3 (jobs and the first street) is in its second round. This time everybody stopped cleanly: everything is saved, the page builds, exact next steps stand in `docs/parts/` (trade, facades, shopview, homes, play, games-port, roads, folk, goods).
 
-- **What each was doing**: trade: barista, shelf filler, baker and week on the REAL shop (rule one of GAMES.md). ui: hub games honest, playable story (first version in). games: crane, tug, stowage, tractor in, customs and shift leader next. roads: tests of the courier game. homes: lighter floors, unseen scenes. facades: every house up close, join to the old streets. shopview: lighter shops, then the other shops at night. folk: friendships, "One ordinary day" played through. goods: last runs of the story to the real end.
-- **Then**: check triangles (at most 900,000 with a building open), whole page by real touches, 48 h of everything, third preview with the town. After that block C (docs/TOWN.md, x 609 to 690).
+- **The third preview is live: commit `c1c3419`, port, hub, Main Street and 16 games.** Checked on it: opened like a phone (menu, Play, street, grocery, flat: no errors, 0.5 to 1.0 million triangles, 460 MB script memory), an hour of simtest; 24 h of everything on `cac69fd` clean. Newer than the preview: camera of the package story, floors opening in smaller portions.
+- **First things next time**: what the owner reports; every game by REAL touches in both shapes (automatic players skip the teaching sheets and hid a freeze); difficulty with lazy, clumsy and good players; tug (the ship hardly moved in the touch test); courier level 4; handing over by touch; 48 h of everything; script memory (the town's geometry could be let go like the port's, see `drop` in engine.js); houses, yards and roofs up close at dusk and in rain.
+- **Then** customs officer and shift leader out of hiding, friendships and stories of the residents, block C (docs/TOWN.md, x 609 to 690).
 - Measured before the pause: .7 to .8 ms a tick with port, hub and town; 48 h with two seeds clean.
 
 The second preview (port and hub only) is still what the owner has. The table below is the state of port and hub before phase 3.
