@@ -30,3 +30,4 @@ body.menu #top,body.menu #dock,body.menu #news,body.menu #hint,body.menu #sheet,
 @media(orientation:landscape) and (max-height:619px){body.menu.bars #top{left:calc(min(450px,54vw) + 12px + var(--sl))}}
 @media(max-height:480px){.wb .fl2{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;margin-bottom:9px}.wb .fl2 div:nth-child(3),.wb .fl2 div:only-child{grid-column:auto}.wb .fl2 div{font-size:15px;padding:4px 8px 2px}}
 .wb .ft{flex:1;font-size:15px;font-weight:700;color:var(--mut);line-height:1.2}#menu .pnote{position:absolute;left:12px;right:12px;top:calc(12px + var(--st));z-index:3;background:var(--ink);color:#fff;padding:10px 14px 7px;border-radius:5px;font-weight:700;text-align:center}
+.wb footer .go{padding-left:16px;padding-right:16px}
