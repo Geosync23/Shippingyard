@@ -23,6 +23,8 @@ const LIST = [
   { id: 'sofa', biz: 'furniture', name: 'Trying out sofas', line: 'Nobody sits at home as straight as here', m: 900 },
   { id: 'pan', biz: 'homewares', name: 'A pan for life', line: 'It is lifted, turned and knocked on', m: 1005 },
   { id: 'hood', biz: 'hair', name: 'Under the hood', line: 'What is said here is all over the street by evening', m: 895 },
+  { id: 'halyard', biz: 'pub', name: 'An evening at the Loose Halyard', line: 'The fire is lit, the pies are counted', m: 1205, main: true },
+  { id: 'lastorders', biz: 'pub', name: 'Last orders', line: 'Everybody has just remembered a story', m: 1379 },
   { id: 'bell', biz: 'school', name: 'The bell', line: 'Two minutes early, as every day', m: 474, main: true },
   { id: 'yard', biz: 'school', name: 'The big break', line: 'Somebody hangs upside down', m: 612 },
   { id: 'hatch', biz: 'school', name: 'Lunch through the hatch', line: 'Thirty-six spoons', m: 700 },
