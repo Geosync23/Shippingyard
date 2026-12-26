@@ -235,7 +235,8 @@ const p = st.place({x, y, z, ry, w, d, boards: [{x, y, z, w, d, h}]});  p.fill([
 const h = st.loose(item, v);  h.at(x, y, z, ry, rx, rz, size) | h.matrix(m) | h.show(on) | h.free();        in a hand, on the belt of a till: all of them one call
 st.dispose();
 ```
-One drawing call for each shelf (and its shadow). Near 2.3 m: about 420 triangles a piece, to 8.5 m about 100, beyond plain shapes. `st.ms` (5) = time it may take per frame. Look at it alone: `tools/goodsshelf.cjs`.
+One drawing call for each shelf. Steps: near 2.3 m the full thing (mean 314 triangles), to 8.5 m a simple one (115), to 24 m painted fronts and mounds, beyond that blocks. `st.max` (350,000) = triangles of all goods in view together, `st.ms` (5) = time it may take per frame. `plan.fine` multiplies the distance of one shelf, `plan.shadow` lets it cast a shadow (off by default), `slot.rx` tilts a board. Look at it alone: `tools/goodsshelf.cjs`; every thing in every step: `tools/goodscheck.cjs`.
+**The journey of a thing**: `sim.story.timeline({kind: 'lot', id})` = from the ship to the kitchen, also for what stood there at the start; `ui.story.open({kind: 'lot', id})` opens it; `ui.story.beginLot('grocery')` follows something from a shelf. The followed lot has `lot.follow`: residents prefer it, strangers take another (`shop.js`, `where`). A home that waits for the followed parcel has `H.expects` (`days.js`: somebody stays in).
 
 ## town, insides of the businesses (`src/view/town/shops/`; owner: shopview)
 ```
