@@ -102,5 +102,7 @@ The Loose Halyard (d2): hip roof, a slate pent roof along the whole ground floor
 ## Engine 7 (block D)
 `d4` in blockd.js. Openings of kind `gate` are left open by the wall; behind them a short bay in `X.show` and, for the engine's gate, its nose (joys_d.js), which goes when `biz.out` is set. In the gates' own logic a station without anybody who runs it opens them by itself on fine days. Inside: the engine is one piece of its own with its own lettering (`dress` in shops/fire.js), so that it can leave; `bare: true` on a thing = no shadow box.
 Small things to find: the cat in the sixth helmet, another in the spare tyres, the scarf that goes from the club round the pole, a soapbox racer in the workshop, a pedal engine 7 1/2, the bear in the third bed, a duck with a helmet in the tub, a cat of iron on the tower that nobody fetches down.
+The engine that drives is the vehicle kind `fire` (vehicles_road.js) with cream roof, brass seven and bell; it is simpler than the one that stands in the bay.
+Measured with the station joined (`EARLY=d4`), thousands of triangles / calls: street at 19:55 1032 / 263, its front 1035 / 284, ground floor open 520 / 263, upstairs 418 / 255, night on a phone screen 544 / 223.
 Shop panes: number 17.
 
