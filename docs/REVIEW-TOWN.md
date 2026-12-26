@@ -76,7 +76,7 @@ Block D's shops inside, the pub at night, the sentences ("Question 1: How many g
 ## The new games, first minute
 14:35 to 15:00, 412x915, start button, first note and the break sheet by real touches; the page of each game was opened by a command. Seen: what stands on the screen when one may begin, not whether the levels are fair. Not seen: The tallest pile (still being made).
 
-Clear within ten seconds: **Turnout** (five things to put on, "What goes on first?"), **Lovely**, **By heart**, **Behind glass**, **The other sock**, **Round the corner**, **Counts to eight**, **One key is wrong**, **The torn card**, **The right shelf**, **Hold still**. The things to touch are big in all of them, and the break sheet with "Leave" always works.
+Clear within ten seconds: **Turnout** (five things to put on, "What goes on first?"), **Lovely**, **By heart**, **Behind glass**, **The other sock**, **Round the corner**, **Counts to eight**, **One key is wrong**, **The torn card**, **The right shelf**, **Hold still**. The things to touch are big in all of them, and leaving through the break sheet worked wherever it was tried (everywhere but in Yard duty, where the note still lay on top).
 
 Mended: **It crackles**, **A colour in mind** and **What happened here** explained themselves over an empty table, before there was a radio, a wish or a file to look at; the note now comes with the first customer. The small words on the buttons of **Yard duty** are larger.
 
