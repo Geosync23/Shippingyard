@@ -16,7 +16,7 @@ export const manage = {
   // goods that nobody buys any more: thrown away, burnt, broken
   bin(l, n, how) { this.lots.used(l, n, how); this.day.waste += n; this.day.lost += n * this.costOf(l); },
   // ---- help for some hours, paid by the shop
-  help(post, from, to) { this.day.wages += HELP; this.trade.town.money?.move?.(this.id, 'employers', HELP); const title = post == 'till' ? 'Help at the till' : 'Help at the shelves', self = this; this.core.run((function* () { if (self.core.minute < from) yield self.core.until(from); yield* self.trade.temp(self, { title, post, from, to }); })(), 'help'); this.say(`${title} is asked to come at ${from / 60 | 0} o'clock`); },
+  help(post, from, to) { if (from && from < this.core.minute) this.nextWages += HELP; else this.day.wages += HELP; this.trade.town.money?.move?.(this.id, 'employers', HELP); const title = post == 'till' ? 'Help at the till' : 'Help at the shelves', self = this; this.core.run((function* () { if (self.core.minute < from) yield self.core.until(from); yield* self.trade.temp(self, { title, post, from, to }); })(), 'help'); this.say(`${title} is asked to come at ${from / 60 | 0} o'clock`); },
   // ---- what the team does first: 'till', 'fill', 'rest' or nothing special. People get tired in the rush and slower with it
   slow() { return 1 + .55 * this.tired; },
   *pulse() { for (; ;) { yield 24; if (!this.open) { this.tired = Math.max(0, this.tired - .012); continue; } const q = this.waiting(), d = this.day; d.qs += q; d.qn++; this.tired = Math.max(0, Math.min(1, this.tired + (this.focus == 'rest' ? -.011 : (q > 9 ? .007 : q > 4 ? .0035 : .0012)))); } },
