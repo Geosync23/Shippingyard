@@ -66,7 +66,10 @@ A real phone, real thumbs, the sound. Teaching sheets are skipped by the automat
 ## State
 All six are in the menu. Played by real touches: every game at both shapes at least once, first or later levels, with good, average and clumsy hands; sheets, finishing and leaving through the break sheet. Results in the table of balance come from the node tests.
 - **Tug** was too slow by touch (four minutes and not half way). Now the ship answers: more push, 48 to 66 m at the start, the line is made fast by itself after a moment of pushing, the yellow shadow on the board shows where she will lie in eight seconds, chevrons run into the hull while you push. First level by touch: 1:16 for a good hand, 3:40 for a clumsy one; last level (two tugs, wind) 3:14; node test: 73 to 90 s good, 2:15 to 3:35 clumsy.
-- **Crane** explains itself in the picture (`hud.hint`: text and a moving thumb, at most twice in a life) and never stops for a sheet. Arrows at the hook for the first two boxes.
+- **Crane** explains itself in the picture (`hud.hint`: text and a moving thumb, at most twice in a life) and never stops for a sheet. Arrows at the hook for the first two boxes. Most levels begin with the empty hook a few metres above the first box (`near`: the machine brings it there behind the curtain).
+- **Every hand finishes** (one star): who struggles with one box gets a wider mark and less wind (`mercy`), the pinmen take the locks out on the ground after the second try, the quay catches a line when one end of the ship lies alongside and a winch helps (`winch`), wind on the ship dies down late, the bow tug acts by herself until she gets an order.
+- **Twists**: a cat on the trailer (`halt`), the line parts (`snap`), two ports trade places (`swap`), a box full of glasses (`glass`), somebody is at the dentist (`dentist`).
+- **Coming back**: `after.js`: best result per level and a word from somebody one worked with.
 
 ## Next
 1. Truck: queues at the crane are skipped behind a curtain. Better: fewer trucks sent ahead of the player.
