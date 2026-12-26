@@ -36,11 +36,11 @@ Seven helpers instead of twelve. Five finish their piece, write their notes for 
 
 ## Phase 3a: jobs (from 25 December, 19:30 UTC)
 Kit and hub jobs: ui (`src/play/kit.js`). Port jobs: terminal (`src/play/port/*`). List and rules in docs/GAMES.md.
-[x] kit, Play menu · [x] quay crane · [x] tug · [x] stowage planner · [x] tractor · [x] customs · [x] shift leader · [x] label reader · [x] van loader · [x] jam · [x] courier · [x] barista, till, shelf filler, baker, manager · [x] one ordinary day · [x] one parcel, everybody · [x] locker nineteen · [ ] cook · [ ] projectionist (all played by real touches of a script, by no person yet)
+[x] kit, Play menu · [x] quay crane · [x] tug · [x] stowage planner · [x] tractor · [x] customs · [x] shift leader · [x] label reader · [x] van loader · [x] jam · [x] courier · [x] barista, till, shelf filler, baker, manager · [x] one ordinary day · [x] one parcel, everybody · [x] locker nineteen · [x] cook · [x] projectionist (all played by real touches of a script, by no person yet)
 
 ## Phase 3b: the first street
 Owners, contract and time table in docs/TOWN.md.
-[x] roads and first vans · [x] first residents · [x] grocery runs · [x] one thing from the ship to a kitchen · [x] all businesses · [x] all homes · [x] whole days counted · [~] close-up beauty · [x] town jobs · [x] block C joined · [~] insides of block C · [ ] critical visit
+[x] roads and first vans · [x] first residents · [x] grocery runs · [x] one thing from the ship to a kitchen · [x] all businesses · [x] all homes · [x] whole days counted · [~] close-up beauty · [x] town jobs · [x] block C joined · [x] insides of block C · [x] critical visit · [~] its points · [~] block D, one place at a time
 
 ## Phase 3: the town (the way beyond the first street)
 Starts when phase 2 is done. See docs/CITY.md; the way beyond it is in docs/ROADMAP.md.
