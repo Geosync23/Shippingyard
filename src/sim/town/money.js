@@ -14,7 +14,7 @@ export class Money {
   put(a, n) { if (typeof a == 'object') a.purse = c2(a.purse + n); else if (a in this.cash) this.cash[a] = c2(this.cash[a] + n); else this.out[a] = c2(this.out[a] + n); }
   move(a, b, n) { n = c2(n); if (!(n > 0)) return 0; if (typeof a == 'object') n = Math.min(n, Math.max(0, a.purse)); this.put(a, -n); this.put(b, n); return n; }
   // ---- shops
-  sale(biz, n, p, r) { r ||= p && this.town.folk?.of(p.i); if (r) r.paidNow = (r.paidNow || 0) + n; if (r && r.purse < n) { this.move(r, biz, r.purse); this.owe(r, n - r.purse, biz); this.book[biz].sales += n; return n; } this.move(r || 'visitors', biz, n); this.book[biz].sales = c2(this.book[biz].sales + n); return n; }
+  sale(biz, n, p, r) { r ||= p && this.town.folk?.of(p.i); if (r) this.town.biz?.[biz]?.known?.(r, n); if (r) r.paidNow = (r.paidNow || 0) + n; if (r && r.purse < n) { this.move(r, biz, r.purse); this.owe(r, n - r.purse, biz); this.book[biz].sales += n; return n; } this.move(r || 'visitors', biz, n); this.book[biz].sales = c2(this.book[biz].sales + n); return n; }
   // a few coins short at the till: the shop writes it down, it is paid at the next visit
   owe(r, n, biz) { n = c2(n); if (n > 0) (r.debts ||= []).push({ to: biz, n, clock: this.core.clock }); }
   goods(biz, n) { this.move(biz, 'suppliers', n); this.book[biz].goods = c2(this.book[biz].goods + n); }
