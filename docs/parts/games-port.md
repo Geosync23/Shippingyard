@@ -63,6 +63,13 @@ A new game stays hidden (`mood: '_'`) until it has been played this way; `play.c
 ## Not tested
 A real phone, real thumbs, the sound. Teaching sheets are skipped by the automatic player.
 
+## Paused here: exact next steps
+1. Touch tests still open (`tools/play/touch.cjs`, see above; build first). Played so far, first level at 412x915 only: crane, stowage and truck work. The **tug** hardly moved her ship in that test (probably the test lifted the thumb when it tapped "Make fast"; the test is changed, the repeat is open).
+   Open runs: `tug:small 412x915` with `t=600&due=F1.feeder`; `crane:hold`, `stow:weight`, `truck:hurry` and `tug:night` (`due=B1.ocean`) at 915x412; `crane:first skill=lazy`; one run with `quit=30` for each game.
+2. `customs` and `lead` are hidden (`mood: '_'` in their index.js). Never seen: any picture of `lead`, `customs` after the picture got brighter, both by touches. If they are good: customs `mood: 'people'`, lead `mood: 'run'`.
+3. Truck: look at the higher camera with a box on (new, not seen).
+4. Then the list below.
+
 ## Next
 1. Truck: queues at the crane are skipped behind a curtain. Better: fewer trucks sent ahead of the player.
 2. Twin lifts are not in the simulation, so not in the crane game either.
