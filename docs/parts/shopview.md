@@ -51,8 +51,8 @@ Tapping from above: a tap on the middle of a visible place on a shelf finds good
 
 ## Next steps
 1. Right over the fruit the page was 27,000 triangles above the plan, and some views have 5 to 20 calls more than 260; measure again after the finer furniture and the packs of thin things.
-2. The view over the town with nothing opened is heavy: 1.5 to 2.5 million triangles, 290 to 650 calls (900x560, shadows included). Landscape and port take most of it.
-3. The street cuts away a house that stands in the line of sight (`clear` in `src/view/town/index.js`). The market then looks hollow; a plain floor with a few shelves would help.
+2. The town without an open shop: see facades.md, costs.
+3. The lamp map is written in portions (`lampSteps`); `light(true)` = slowly.
 4. A white burning spot was seen once in the post office, cause unknown; `render.js` stops such a pixel from glowing.
 
 Worth knowing: `closeWorld` hides port and landscape while the camera is inside a shop. A shop that is closed from inside gets no more updates, so the street gives them back (before `opening(dt)` in `V.update`).

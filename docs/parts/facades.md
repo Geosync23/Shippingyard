@@ -18,13 +18,36 @@ Owner: facades. Contract: docs/TOWN.md. What others can call: INTERFACES.md, "to
 - **Panes**: one draw call. Behind each pane the shader draws a small room (walls, furniture, lamp, curtains, a plant, now and then a cat). `aL` = light: `town.folk.light(home)`, for shops their opening hours.
 - **Doors** are instances with hinges. They open when somebody is within 1.5 m; shop doors stay open in fine weather.
 - **Opening**: `open(bId, floor)` moves a cut down to 2.6 m above the floor; the walls towards the camera sink to 1.05 m. Rooms come from `makers.js`, one building site a frame; three floors are kept. While the camera itself stands in a room nothing is cut.
-- **A house in the way** of the view (nearer than 90 m) is cut down to where one can look over it (`uTB2`, `uTC2`).
+- **A house in the way** of the view (nearer than 90 m) is cut down to where one can look over it (`uTB2`, `uTC2`). `inside.js` then lays out the storey one looks into: rooms, low inner walls, furniture and shelves from the plans, goods as blocks in the numbers of that moment. Made in portions of 3 ms, thrown away after 40 s.
+- **Near version in portions**: `Slow` (pieces.js) only notes what `build` asks for and draws it in slices of a few milliseconds. New houses and street pieces need no thought about that.
 - **Light at night** comes from `TOWN_LAMPS` in hublights.js; everything that calls `hubLight()` gets it, people and cars too.
 - **Ground**: `SITES.town` in worldplan.js is a hole in the land; `ground()` fills it with a grid made of all rectangles of the plans. Carriageways lie at 0, everything else at `KERB`.
 - **Trees**: grown one by one, sprigs cut out in the shader, from 96 m on the crowns of the wide world.
 
 ## Costs
 Built in about .25 s at the start (this machine, quiet), a house near by 10 to 40 ms. Triangles near: 9,000 to 49,000 a house, street 150,000 in squares of 38 m. Far version of everything: 46,000.
+
+**What is drawn when** (`levels` in index.js): further than 165 m, or from above with nothing near, the whole town is one mesh. Near versions within 115 m, small things of houses within 56 m, of the street within 38 m, displays behind shop windows within 80 m. The landscape round about: `src/view/close.js` draws large meshes in squares, leaves out the sea when none is in the picture, and the containers with their shadows when none stand in the picture or in the lit square.
+
+Whole page, 900x560, shadows included, thousands of triangles / calls (26 December, no shop open):
+| View | Before | After |
+|---|---|---|
+| Bell Lane to the north | 1588 / 269 | 806 / 230 |
+| Orchard Lane | 669 / 201 | 645 / 193 |
+| From behind the orchard | 1572 / 336 | 866 / 302 |
+| Past Hobb's to the west | 1683 / 342 | 940 / 318 |
+| Over the market to the north | 1215 / 305 | 814 / 284 |
+| From the green to Mole End | 1725 / 306 | 990 / 274 |
+| Goods yard of the market | 1071 / 276 | 699 / 257 |
+| Over the roofs, Main Street | 1364 / 384 | 963 / 362 |
+| From above, Mole End | 719 / 204 | 666 / 192 |
+| Whole town from 240 m | 1009 / 367 | 615 / 258 |
+| Standing in Main Street | 1930 / 467 | 1223 / 451 |
+| Orchard Lane at night | 1844 / 310 | 1044 / 275 |
+| From the hill over town and port | 2166 / 689 | 1900 / 669 |
+| Main Street to the east | 1274 / 463 (not the first state) | 1233 / 453 |
+
+Longest steps by the clock of the thread itself (a busy machine does not falsify it, scratchpad/cpu.mjs): street 16 ms a picture, opening the market 16, homes 23.
 
 ## Pitfalls
 - Hashes in the pane shader need `flat` varyings, or windows flicker in dots.
@@ -36,8 +59,11 @@ Built in about .25 s at the start (this machine, quiet), a house near by 10 to 4
 - Houses near by are built in steps (`steps(b, X)`), some milliseconds a picture. While a floor is open the street takes its plain form, water and ships are not drawn, and rooms rise from the floor, nearest first.
 - Test without a browser: a scene in node builds everything, opens six floors and prints the longest steps (scratchpad/hubview/nodetown.mjs, not in the repository).
 
-## Next steps (stopped here)
-1. Look at pictures nobody has seen yet: back yards, roofs, the eight cottages from Orchard Lane, side walls, the join at Harbour Road and east of the arch, dusk and rain (scratchpad/hubview/round.sh makes thirty in one run).
-2. Seen but open: thin bright edges of cornices still look dotted from 40 m. The shop names of Hobb's Hardware and Bell Lane Pharmacy were moved to the left of the bays; not looked at since.
-3. Measure again in the browser: steps while a floor opens (shops and homes were changed after the last measurement), triangles with goods complete.
+## Yards
+`YARDS` in yards.js has one entry for each house: hens behind the bakery, a glasshouse, a reading garden with a hammock, the shared garden of Linnet Court, a basket behind the furniture house and the sardine works, a pond with herbs, a bicycle shelter at the post office, washing and swings, a saw bench, table tennis. `V` = {a, c: free strip in x, at(v): metres from the back wall, len, flat(material, x0, x1, v0, v1)}. The strip of the lorry stays free. Hens and other things there do not move.
+
+## Next steps
+1. Still above the goal of 1.2 million and 300 calls: standing in Main Street (trees of the hills: about 100 calls) and the view from the hill over town and port (port 260,000, ships 160,000, Signal lane 140,000 right beside the camera). There the port needs a plain far version.
+2. Thin bright edges of cornices and of a cut wall look dotted from 40 m.
+3. Close to the hillside the front plane of the camera cuts into the ground and the sky shows below.
 4. The meadow east of the arch is bare: it waits for block C.
