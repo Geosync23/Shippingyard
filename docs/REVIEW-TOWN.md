@@ -18,7 +18,9 @@ Owner in brackets. Order: how much it disturbs.
 12. **Resident card: "Things that are theirs" was a list of empty lines.** **Done.**
 13. **"Car 116, parked, 0 km/h".** **Done**: whose car it is. Ground was "Port Linnet, the town" everywhere, cut off at the edge: **done**, streets, green and yards have names.
 14. **Small words**: "1 plates ordered" (diner) [trade]; "Lantern Picture House ... 0 at work" style sentences for places without staff at that hour (laundry: "3 customers in the shop, 0 at work") [trade]; "Work: Popcorn" [folk].
-15. **The first news line is a riddle.** On opening, "Sixpence did not come home for breakfast" hangs over the port for minutes, without a hint that Sixpence belongs to the town, and it cannot be tapped although other news can. Lead to the story in Town talk. (interface, paused)
+15. **The first news line is a riddle.** On opening, "Sixpence did not come home for breakfast" hangs over the port for minutes, without a hint that Sixpence belongs to the town, and at first it could not be tapped; later in the day the line carried an arrow. Say "Main Street:" in front. (interface, paused)
+
+16. **The first look into a business often misses its life.** The library says "12 people" and shows an empty reading table; Ledger and Pine has 12 at their desks and opens on the bare hall, the desks are one floor up; the gym opens on its shop, the machines are upstairs; the market opens on shelf backs. Each business needs its best floor and best corner for the first picture (upper half of the screen, the card covers the rest). See: `?t=700`, Places, Linnet Library. [shopview]
 
 ## Not yet "like the port, scaled"
 | Door | What is there | What is missing |
@@ -42,4 +44,4 @@ Eggs last and Oldest in front explain themselves with one note. **The morning qu
 No errors, and every game left cleanly when stopped. The test finger did not manage Before dawn, The morning queue and Three floors up, so these were seen, not played through.
 
 ## Not looked at
-Follow a package beyond the gate of the hub this time; the film in town; a real phone, sound; rain and snow in the street; the later levels of the games. In the evening clinic, library, clothes shop and office were closed: their working day was not seen.
+Follow a package beyond the gate of the hub this time; the film in town; a real phone, sound; rain and snow in the street; the later levels of the games.
