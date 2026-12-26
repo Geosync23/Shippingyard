@@ -28,3 +28,9 @@ A day: about 550 meals, 700 packs, 750 trips, 60 visits, 600 real pieces of news
 
 ## Next
 Roof garden and washing lines of Linnet Court, illness, clothes that wear out, more stories (a lodger, a garden prize).
+
+## Paused on 26 December: exact next steps
+1. "One ordinary day" by real touches (`tools/town/lifetouch.cjs`): only `heart` at 915x412 is played to the end (3 stars, clean leaving), on a build before the shorter waits. Still to do: `old`, `shift`, `heart` at 412x915, `old`, `shift` at 915x412, and leaving half way (`quit=5`). `shift` has not been played in a page at all.
+2. Look at the pictures: walls in front of the person (now lowered through `E.rig.t`), street view outdoors, the lift, a child led by the hand.
+3. After the last changes (new stories, cards, shorter waits, rest in the morning) run 48 h with everything again, two seeds: `SEED=7 COST=1 STORY=1 node tools/town/days.mjs 48 360 1 full`. The last full runs (seeds 7 and 23) were clean before them.
+4. Difficulty: `lifetest.mjs` with skill .2, .5, .9 for all three; aim: one star, two, three.
