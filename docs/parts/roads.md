@@ -28,3 +28,9 @@ Four whole days with all parts (seeds 5 and 61 from 05:00, 303 and 42 from 07:00
 At an artificial overload (tools/trafficsoak.mjs with 60 public cars) the old bottleneck H0, P0, H1 on Harbour Road jams somewhat more easily than before (up to 10 stuck at the end, before 1).
 ## Open
 seen in pictures: courier on the stairs and at the door of a flat, bins being rolled and tipped, sweeper by night, courier with two parcels on the crossing, van open at the yellow bay, markings against the bays, bus at the stop with a passenger, a car reversing into its bay, lorry in a yard; not seen: tail lift and pallets close up, people getting on the bus from the pavement side, dogs, a phone. The bus stop and the bay in front of it were changed after the last whole day.
+## Next steps (paused 26 December)
+1. "Three floors up": play the end of a round by real touch at 412x915 (lift or stairs and the beat work; a resident who opens and handing over not yet by touch), leave by the pause button, then all of it at 915x412 (`tools/visit.cjs`, `press`/`slide`/`lift`).
+2. Level "Back by twelve": the autopilot (.9) did not end within 360 s; since then the ride to the next bay and the start are quicker. Run it again and judge whether it is fair: `DIST=.. tools/slot.sh node tools/play.cjs courier:twelve 412x915 shots/you/ "t=500&run=5" skill=.9 secs=420`. Results of older versions: names .9 = 3 stars (.87), stack .4 = 2 stars (.72), names .4 = 2 stars (.65).
+3. Scene `courier_door` ran once alone (nobody home); tell ui after a run in which somebody opens.
+4. Pictures: dogs, tail lift at the dock, boarding the bus, night at 412x915.
+Done and proven: 24 h with all parts on cac69fd, seed 11: no errors, longest wait 238 s.
