@@ -18,8 +18,19 @@ How to write a game: docs/GAMES.md. This page is what the code does not say.
 | Nothing moves (`jam.js`) | pick-up sticks: which few pieces lie on the wedged one | glass must not fall, new parcels keep landing | what breaks goes to the repacking bench |
 `riddle()` makes riddles and throws away every one that does not have exactly one answer (`agrees()` is the test for it). `found()` = longest row of stops in the order of the shelves.
 
+## One parcel, everybody (`src/play/story/`)
+The playable story of the package. `index.js` leads one real parcel (`sim.story`, goods) from the ship to a shelf on Main Street and gives the player whoever has it in their hands. Every job is a scene; what it returns decides about the next ones.
+- **Jobs in order**: lasher or customs officer (turn about, `extra.js`), quay crane (terminal's `shift(K, {crane, unit, moves: 1})`), yard tractor with a full cup of tea, unloader, label desk (only if the unloader laid it label down), van loader, courier at the bells, the one who waited: first cut, a place for the thing. Options: whole way, last mile from the hub, glass, birthday.
+- **What stays** (`F`): `rough` of a job becomes `dent` 0 to 3 (`fate.js`; glass suffers sooner), shown on the box and the thing at the end (`ui.unbox({state})`). Label down: the flag "unreadable" is set in the real parcel, so six real cameras fail. Wrong name typed: `astray`. Bad place in the van: the courier climbs. Nobody at the door: a real card, the resident walks to the post office. Locks forgotten: the box comes off with a jerk. `echo` is the sentence the next job begins with.
+- **Work is claimed before it is due**: `K.want('hub.unload', {test: this parcel})`, then `K.nap(until)` runs the simulation at full speed behind a sheet with clock, stations and facts of `sim.story`. A piece of work that somebody else already did is simply skipped; the story never waits for something that cannot come.
+- **Hours**: Main Street has rounds about 13:15 and 17:30. Started at 11:30 the parcel is there about 18:00; the last mile starts at 15:25. Options may have their own `time`.
+- A scene can be tried alone: `node tools/play.cjs story_xray ..` (also story_lash, story_wall).
+
+## How hard is it (tools/playmany.cjs)
+Many plays without a picture for four kinds of player: good (.95), average (.7), clumsy (.35), lazy (takes the first thing at hand). Wanted: good 3 stars, average 2, clumsy 1, lazy 0. RESULTS
+
 ## Weak
 Sounds of the games were never heard. Nobody but the autopilot has played: how hard the levels are is a guess (stars: `score` limits in each file). Handwriting depends on the fonts of the phone. No game yet uses the walking figure for more than the test.
 
 ## Next
-Courier and shop jobs on Main Street (figure, doors, `shop.*` jobs of trade) · a shift at the hub that strings the three jobs together · stars shown on the cards of the places.
+a shift at the hub that strings the three jobs together · stars shown on the cards of the places.

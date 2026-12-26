@@ -72,6 +72,7 @@ Run it with skill .9 (wins), .4 (gets through, not three stars), `none` (loses o
 | Stop by stop | hands | `src/play/hub/van.js` | four levels; job `hub.shelve`; 05:00 to 06:55; the parcels stand in the real van where the player put them |
 | Nothing moves | hands | `src/play/hub/jam.js` | four levels; job `hub.jam`; while it waits for a jam the belts jam more often; what breaks goes to the repacking bench |
 | Three floors up | run | `src/play/town/courier.js` | four levels; jobs `courier.drive`, `courier.trip`; 07:42 to 12:00; the parcels, the names on the bells and who opens are real; scene `courier_door` for one parcel |
+| One parcel, everybody | live | `src/play/story/` | four ways; one real parcel, up to nine jobs, what you do to it stays; notes in `docs/parts/play.md` |
 | The morning queue | people | `src/play/town/barista.js` | four levels; notes on all five in `docs/parts/games-town.md` |
 | Eggs last | people | `src/play/town/till.js` | four levels; job `shop.till`, real customers |
 | Oldest in front | think | `src/play/town/shelf.js` | four levels |

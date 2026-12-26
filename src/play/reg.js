@@ -10,6 +10,6 @@ export const MOODS = [
   { id: 'run', pic: 'plan', color: '#43525e', name: 'Be in charge', line: 'Plan it in the evening, watch it happen in the morning', shot: { at: [-30, 0, -60], d: 560, yaw: 118, pitch: 38 } },
 ];
 // a game: see docs/GAMES.md. `options` is a list (then the next one opens with one star) or a function K -> [{id, name, text, stars?, locked?}]
-export const game = o => { if (GAMES.some(g => g.id == o.id)) console.warn('game twice', o.id); const g = { mood: 'hands', group: 'port', order: 50, go: 'Start', pic: 'look', line: '', pitch: '', steps: [], options: [], ...o }; GAMES.push(g); GAMES.sort((a, b) => a.order - b.order); return g; };
+export const game = o => { if (GAMES.some(g => g.id == o.id)) console.warn('game twice', o.id); const g = { mood: 'hands', group: 'port', order: 50, go: 'Start', pic: 'look', line: '', pitch: '', steps: [], options: [], ...o }; if (g.ready === false) g.mood = '_'; /* not shown until it is good: ready: false */ GAMES.push(g); GAMES.sort((a, b) => a.order - b.order); return g; };
 // a short piece of real work that several games can use: {id, name, role, line, *play(c, K, H) -> {score 0..1, note}}
 export const scene = o => { if (SCENES[o.id]) console.warn('scene twice', o.id); return SCENES[o.id] = o; };
