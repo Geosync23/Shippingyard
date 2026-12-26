@@ -69,3 +69,4 @@ Shelf (`slot`), machine, till or furniture (`fixture`, words in `src/ui/fixtures
 - News says where it comes from when it is not the port ("Main Street:", "Parcel hub:"); town news without a thing of its own leads to Town talk.
 - Tests: `tools/doorstest.cjs` (five doors of all businesses with real taps, `long=1` = whole page in one picture).
 
+- **Sound in town** (`src/sound_town.js`): an opened house plays what goes on in it (voices by the number of guests, pans, drums, projector, pages, keys, thumps in the gym, till beeps, the bell over a small door), the pavement steps, sparrows, the clock of the post office on the hour and whoever plays on the green. The street outside is turned down while a house is open; parked cars are silent. `tools/soundlevel.cjs` measures how loud every place is (quay about -19 dB, street -21, inside about -28): it finds silence and noise, nobody has listened.
