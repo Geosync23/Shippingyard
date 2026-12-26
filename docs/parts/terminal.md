@@ -22,6 +22,7 @@
 - First in the lane is served. A loaded truck that is too early drives round (`turn`), a surplus one goes to another crane or back to the yard (`away`). A crane that holds an import always gets an empty tractor (`hang`).
 - Every yard bay keeps 3 free slots (reservations count), so digging works inside the bay.
 - **A crane that breaks down sends its queue away** (`F.clear(c)`, called from `office.js`): trucks waiting under it or on the way get `k.park`, drive to a lay-by (`aside`) and come back when the fault is over. Before that they stood on the quay for up to 600 s. Left alone: a truck a player drives, a box just being set down, a truck still loading in the yard.
+- **Front row for the ships**: `Y.reserve` sends what leaves by ship to the export blocks first (transship blocks +18, others +44), so that the yard beside the ships is not the emptiest. Import may go to transship blocks (+9).
 - Nobody stops on a road without work: lay-by, or keep driving. Nobody waits in the short links of the aisles: the tail stands in a junction.
 - Trucks set out for the depot only when a stop or the waiting place there will be free.
 - A big ship is emptied first: loading starts when two thirds are off or a crane finds nothing more to take off (`loads`, `w.loadOk` in quay.js).

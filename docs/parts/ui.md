@@ -75,3 +75,7 @@ Shelf (`slot`), machine, till or furniture (`fixture`, words in `src/ui/fixtures
 What the interface needs for a new business, all in `src/ui`: a picture of its own in `OWN` (`bizpage.js`; without one the general page with plan, day, shelves and rota still works), a line per kind of thing (`fixtures.js`; `'hair:dryer'` when a word means something else in one house), moments (`moments.js`; they show only when the house is open). Done: hairdresser, school (open), pub (waits for READY_D, tried with `EARLY=d2`). Fire station: only the words for its things. Florist and vet: nothing yet.
 The map on the page Main Street cuts itself into strips between houses; a house away from the street gets its own strip with its name.
 `uitest` reports `cannot tap #film .end`: that is the tool waiting for the button to stand still on a slow machine. A direct tap ends the film (tried 26 December).
+
+**The port's houses are places too** (`src/ui/portparts.js`, kind `part`): quay, yard, reefers, gate, rail, customs, workshop, ops. One description each from `ctl.data(...)` and the crew (jobs in `JOBS`). `ui.go` of such a place opens the card.
+
+**Following a person** (`shell.js`): `fold()` makes the card a strip (`ui.slim`; a `sub()` may show what somebody does), `indoors()` opens the house on their floor and closes it again, `aside()` turns the view when a house stands in between. **Taps**: `near()` in engine.js looks up to 18 px round about the finger when it meets nothing; a tap on land from more than 260 m flies there.

@@ -45,3 +45,34 @@ No errors, and every game left cleanly when stopped. The test finger did not man
 
 ## Not looked at
 Follow a package beyond the gate of the hub this time; the film in town; a real phone, sound; rain and snow in the street; the later levels of the games.
+
+# Second visit
+26 December, 12:20 to 13:30 UTC, from commit `3fcbf8e`. The first ten minutes of somebody who knows nothing (412x915; opening, How it works, taps into the picture, Follow a package to the door, Main Street, one person followed); block D at 10:30, 20:30 and 22:10; all places of port and hub by day, the main ones at 21:40. Buttons, drags, pinches and the tour through How it works were real touches; most later views were opened by a command. Pictures were looked at, not kept (`shots/` is not saved).
+
+## The ten worst
+1. **Following somebody showed everything but them.** "Follow" left a card over two thirds of the screen; at home and in a shop the picture was brown planks, sometimes for an hour; on the pavement the camera stood inside the house next door. **Done** (interface): the card becomes a strip with name and what they do (a tap on its head opens it), the house opens on their floor and closes behind them, the view turns to a side from which one sees them. Works for the port's crew too.
+2. **The port's own houses had no doors.** Every hairdresser has Watch, Inside, People, Links, Play; Quay, Yard, Gate, Railway, Customs, Workshop, Reefers and Control building had a camera position and one of them a card saying "Part of the port". **Done**: `src/ui/portparts.js`.
+3. **The first picture of the port was water between two ships**, with no crane at work, and How it works showed a crane leg and a dark, closed restaurant. **Done**: the ship being worked, the crane through its portal, a shop that is open.
+4. **"Tap anything" often answered with the name of the ground.** From the opening distance cranes and trucks are smaller than a finger. **Done**: a tap looks round about the finger, and a tap on land from far away flies there.
+5. **The yard next to the biggest ship stood three quarters empty** while the blocks behind were full. **Done**: what leaves by ship stands in the front row, about twice as many boxes there.
+6. **The port at night was evenly grey**, with Main Street's lamps beside it. **Done**: pools of light under the masts. Still poorer than the town: machine lamps leave no light on the ground, the gate has no lamps of its own, no lit windows in the gate houses. [vehicles, portside]
+7. **Block D is deserted in the evening.** 20:28 and 22:10, Main Street west of Harbour Road and Schoolhouse Lane: one person, although twelve guests sit in The Loose Halyard. `?t=1228`, look at 372, -510. [folk, resting]
+8. **Follow a package waits seven clock hours beside a bag** ("Waiting for its van", 11:40 to 18:30, about three minutes): the same two sentences in turn. "It has missed the evening round" just before it was delivered was simply wrong: **done**. The hours themselves need something to see, or a jump. [goods, resting]
+9. **First look into a place that is closed or changing.** Bell School in the evening opens on the back of a staircase and a grey floor; Engine 7 at 10:32 on an empty bay with four people standing in it, the engine out of the picture; Split Ends is "closed" with every light on. `?t=1330` and `?t=632`, Places. [shopview]
+10. **The hub looks unfinished beside the shops**: at 10:46 bare belts, a hundred empty square metres of lilac floor, nobody in the break garden (10:50), "Van docks" is a car park with a solar roof. It needs what the shops have: things left lying, notices, plants, carts in use, people who sit down. [hubview, resting]
+
+## Smaller
+- Fields behind block D are bare lawn, the houses there have few windows and no gardens. [facades]
+- Job names that are things: "59, Pump", "31, Popcorn", "Ladder". Say "pump operator", "sells popcorn". (`src/sim/town/trade/rules.js`) [trade]
+- Somebody "looks into the window of Split Ends" while standing before the fence of the building site next door (350, -519). [trade or facades]
+- Customs: the hall is bare for its size; the life is at one long table in the shed. Workshop: a tractor on the lift, and nobody in sight although four mechanics are on duty (they work outside). [portside, crew, resting]
+- Gate, first minute after opening: "0 trucks inside". [landside, resting]
+- "How it works" says "Out and about 0" at half past seven: **done**, it now counts who is at work or out.
+- "Pick one for me" may begin with one of the hardest games. For a first visit choose among the short ones. [ui]
+
+## What is very good
+Block D's shops inside, the pub at night, the sentences ("Question 1: How many gulls sit on the clock of the town hall? Now?"), the end of Follow a package (Hugo reads two hundred postcards), somebody's evening at home once one can see it.
+
+## Not looked at
+The new games beyond their first page and two short test runs; the florist and the vet (not open); rain, snow, sound, a real phone.
+
