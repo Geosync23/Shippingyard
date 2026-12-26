@@ -11,7 +11,7 @@ export const MODELS = {
   reach: { len: 11.6, w: 4.2, wb: 6 }, empty: { len: 7.6, w: 4, wb: 4.5 }, forklift: { len: 3.6, w: 1.3, wb: 1.7 }, //  forklift: with its forks, x = 0 is the fork tip
   pallet: { len: 2.4, w: .8, wb: 1.4 }, picker: { len: 3.1, w: 1, wb: 1.5 }, sweeper: { len: 4.6, w: 1.9, wb: 1.9 }, //  electric pallet truck, order picker, road sweeper
   crew: { len: 5.6, w: 2, wb: 3.3 }, service: { len: 7.5, w: 2.4, wb: 4.2 }, bucket: { len: 7.5, w: 2.4, wb: 4.2 }, customs: { len: 6.6, w: 2.1, wb: 3.9 }, // crew bus, workshop van with ladder, bucket truck, customs van with scanner
-  fire: { len: 8.2, w: 2.5, wb: 4.4 }, ambulance: { len: 6.2, w: 2.1, wb: 3.7 }, police: { len: 4.6, w: 1.85, wb: 2.75 },
+  fire: { len: 8.2, w: 2.5, wb: 4.5 }, ambulance: { len: 6.2, w: 2.1, wb: 3.7 }, police: { len: 4.6, w: 1.85, wb: 2.75 },
   car: { len: 4.4, w: 1.85, wb: 2.6 }, bus: { len: 11.5, w: 2.5, wb: 6 }, moto: { len: 2.1, w: .8, wb: 1.4 }, bike: { len: 1.8, w: .6, wb: 1.05 } };
 // inside of what can be loaded, measured from the REAR end (r = distance of the inner back edge from the tail, then L long towards the front), floor height, inner width and height
 export const INSIDE = {
@@ -49,7 +49,7 @@ export const SEATS = {
   tractor: { drive: [1.43, 1.01, -.7] }, jockey: { drive: [1.58, 1.11, 0] }, truck0: pair(1.25, 1.14, .62), truck1: pair(1.25, 1.14, .62), truck2: pair(2.77, 1.14, .62), truck3: pair(1.25, 1.14, .62),
   van: pair(1.95, .89, .5), vansmall: pair(1.95, .65, .46), customs: pair(1.95, .65, .46), ambulance: pair(1.95, .65, .46), lorry: pair(1.12, .97, .52), tipper: pair(1.12, .97, .52), flatbed: pair(1.12, .97, .52), service: pair(1.12, .97, .52), bucket: pair(1.12, .97, .52),
   crew: { drive: [1.95, .65, -.46], ride: [[1.95, .65, .46], [2.95, .65, -.62], [2.95, .65, -.16], ...[1, 2].flatMap(r => [-.62, -.16, .52].map(z => [2.95 + r * .92, .65, z]))] },
-  fire: { drive: [1.12, .97, -.52], ride: [[1.12, .97, .52], [2.3, .97, -.6], [2.3, .97, 0], [2.3, .97, .6]] },
+  fire: { drive: [1.12, 1.14, -.55], ride: [[1.12, 1.14, .55], [2.5, 1.14, -.6], [2.5, 1.14, 0], [2.5, 1.14, .6]] },
   bus: { drive: [1.35, .77, -.6], ride: Array.from({ length: 44 }, (_, k) => [2.6 + (k >> 2) * .78, .56, [-.98, -.52, .52, .98][k & 3]]).filter(s => !(s[2] > 0 && Math.abs(s[0] - 6.1) < .7)) },
   reach: { drive: [6.5, 1.87, 0] }, empty: { drive: [4.5, 1.82, 0] }, forklift: { drive: [2.52, .68, 0] }, sweeper: { drive: [1.6, .73, 0] }, pallet: { drive: [2.1, .17, 0], stand: true }, picker: { drive: [1.7, .19, 0], stand: true, lift: true },
   car0: auto(2.14, .3, .4), car1: auto(2.37, .3, .4), car2: auto(2.34, .3, .4), police: auto(2.34, .3, .4), car3: auto(2.17, .39, .41), car4: { drive: [2.37, .03, -.41], ride: [[2.37, .03, .41]] }, car5: auto(1.82, .3, .36),
