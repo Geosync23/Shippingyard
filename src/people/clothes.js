@@ -39,7 +39,7 @@ export function lookOf(seed, acc, role, out, o, off = 0, hd = 0) {
   let ts = r(5) * 8 | 0, top = f[0], bot = f[1], und = f[2], accC = f[3], bits = acc & 16383, vest = 0, hat = 0, gear = 0; const job = TABLE[role];
   if (acc & BIT.suitcase && r(6) < .7) accC = CASE[r(7) * CASE.length | 0];
   if ((acc & BIT.hat) && r(9) < .45) bits = bits & ~BIT.hat | BIT.beanie;
-  if (!(acc & BIT.longHair) && r(10) < .12) bits |= BIT.bun; if (!(acc & (BIT.longHair | BIT.hat)) && !(bits & BIT.bun) && r(11) < .07) bits |= BIT.bald;
+  if (!(acc & BIT.longHair) && r(10) < .12) bits |= BIT.bun; if (!(acc & (BIT.longHair | BIT.hat)) && !(bits & BIT.bun) && !(acc & BIT.child) && r(11) < .07) bits |= BIT.bald;
   const cut = hd >>> 24 & 7; if (cut) { bits &= ~(BIT.longHair | BIT.bun | (cut > 1 ? BIT.bald : 0)); if (cut == 2) bits |= BIT.longHair; if (cut == 3) bits |= BIT.bun; }
   if (acc & BIT.coat && ts == 0) ts = 2;
   if (job && !(off & 1 << 30)) { bits &= ~(BIT.hat | BIT.coat | BIT.uniform | BIT.hivis | BIT.beanie); top = pk(job.top, 23); ts = job.ts; bot = job.bot ? pk(job.bot, 21) : top; vest = job.vest || 0; hat = job.hat || 0; gear = job.on; und = job.und ? pk(job.und, 24) : top == TEAL ? SUN : 0xe6e2d8; let k = 30; for (const b in job.may) if (r(k++) < job.may[b]) gear |= G[b]; if (job.jacket && r(29) < job.jacket) gear = gear & ~G.vest | G.jacket; if (job.acc) bits |= job.acc; gear &= ~off; if (gear & HATS) bits &= ~BIT.bun; if (gear & G.net) bits &= ~BIT.longHair; }
