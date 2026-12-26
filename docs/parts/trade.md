@@ -49,11 +49,15 @@ About 540 customers a day in the grocery (residents and visitors), 5,600 pieces,
 1. The picture does not show the price of the offer by itself (`biz.price(lot)`, `biz.run.offer`).
 2. A shop's own manager never changes prices.
 
-## Paused here (26 December, second time): next steps in this order
-Done since the first pause: `week:day` played to the end by the autopilot (2 stars, .74), `queue:milk` too (2 stars, .80). New: a shop's own manager looks at every group each morning and moves price and quantity a little (`think()` in manage.js, 4 per cent a day at most, not when the player's ways are kept). It has run for one day only (seed 3), nothing wrong seen.
-1. Real touches: `tools/play/touch.cjs eggs:small 412x915 ...` stopped with "Cannot read properties of undefined (reading 'split')"; cause not looked for yet. The bridge is `touched()` in `stage.js`. Then `oldest:dates`, `dawn:two`, `queue:first`, `week:day`.
-2. Every town game with skill=.4 and quit=30, upright and sideways (`tools/play.cjs`), many in one page load with `tools/playmany.cjs`.
-3. `think()` over four days and a Sunday (stocktaking), all shops.
-4. 48 hours with port, hub and town, two seeds, one after the other: `WITH=weather,harbour,crew,terminal,gate,customs,rail,road,hub,story,promenade,town tools/slot.sh node tools/tradetest.mjs 48 420 301` (then `48 900 302`). The runs before the first pause were stopped, there is no result for this code.
-5. Manager: `three` and `week` with `tools/play/weektest.mjs`; the marks in `rate()` come from two seeds and two days.
-6. Pictures of the offer and its price (shopview knows).
+## Large things and shelves
+`fits()` in planogram.js: a thing stands only where it fits (1.1 wide and high, 1.2 deep, sides may change places). Large pieces have a place on the floor (`big()` in shops/main.js, kind `stage`).
+
+## Mistakes worth remembering, second part
+- The average number of people at the tills says nothing: when tills work faster, more guests come. Measure the waiting time (`day.ws / day.wn`).
+- A made thing (bread) on a shelf without `bread: true` is never refilled. The flag now follows from the goods.
+- Quick goods were ordered by what was sold last: sold out means it would have been more, and Saturday is not Sunday. `sku.avg` is counted for an ordinary weekday, 1.3 times when the shelf was empty at closing.
+
+## Next steps
+1. Pictures of the offer and its price (shopview knows).
+2. The manager's `week` (seven days) has only been run up to three days.
+3. No sound of its own for steam, oven and belt. A person has not played yet, only the autopilot, with real touches of the browser too.

@@ -20,6 +20,9 @@ What a player made is followed until closing time (`biz.follow`, `biz.evening`):
 - Leaving half way: the kit hands the open job back and the staff does the rest (`shop.bake`: only trays that are not done; `shop.night`: what is left on the cage goes back into the stock). While a game waits it may ask for more guests (`biz.rush`), a wish on their lists (`biz.wish`), more trays (`biz.batch`) or lanes (`biz.nightN`); `finally` clears all of them.
 - A finger hides what it holds: things in the hand are drawn 26 to 34 px above it, not for the autopilot.
 
+## How they were tested
+Real touches (`tools/play/touch.cjs`, helper `touched()` in stage.js), one page load for games of the same time of day. A game that starts earlier in the day than the clock reloads the page and ends the run: dawn first, then oldest, queue; eggs, week in a second run. Quit through the break sheet and clumsy players sideways: nothing left over.
+
 ## Weak, next
 1. The manager's score rests on five marks (money, found, waste, queue, team) whose limits in `rate()` come from a few test days; watch them when the shop changes.
 2. A game day of the manager takes about four minutes here, longer on a slow phone.
