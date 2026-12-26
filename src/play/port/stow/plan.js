@@ -9,6 +9,8 @@ export class Bay {
   can(c) { return c >= 0 && c < this.cols && this.st[c].length < this.high; }
   // from: 0 = the box on the hook, k >= 1 = the k-th kept aside
   put(c, from = 0) { if (!this.can(c)) return false; const b = from ? this.aside.splice(from - 1, 1)[0] : this.queue.shift(); if (!b) return false; this.st[c].push(b); this.order.push({ b, c }); this.done = !this.queue.length && !this.aside.length; return true; }
+  // a change of route: two ports trade places, for everything that is here or still comes
+  swap(a, b) { for (const s of [this.queue, this.aside, ...this.st]) for (const q of s) q.port = q.port == a ? b : q.port == b ? a : q.port; }
   keep() { if (!this.queue.length || this.aside.length >= this.spares) return false; this.aside.push(this.queue.shift()); return true; }
   // what is wrong with putting box b on column c: words for the player
   wrong(b, c) { const s = this.st[c], t = s[s.length - 1], w = []; if (t && s.some(q => q.port < b.port)) w.push('dig'); if (t && b.wt > t.wt + HEAVY) w.push('heavy'); if (b.cool && !(this.plugs.includes(c) && s.length < this.plugHigh)) w.push('warm'); return w; }
