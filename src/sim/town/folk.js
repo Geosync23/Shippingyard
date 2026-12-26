@@ -8,7 +8,7 @@ const looksOld = seed => rnd(seed & 0xffffff, 3) < .16, sizeOf = seed => rnd(see
 const seedFor = (key, test) => { let s = 0; for (let i = 0; i < 400; i++) { s = hash(key, i, 613); if (test(s)) return s; } return s; };
 // minutes to work on foot: the stairs, and the street at one's own pace
 const way = (r, biz) => { const s = SHOPS.find(q => q.id == biz); if (!s) return 14; const a = BUILDING[s.b], b = BUILDING[r.H.plan.b]; return Math.round(9 + (Math.abs(a.x0 + a.x1 - b.x0 - b.x1) + Math.abs(a.z0 + a.z1 - b.z0 - b.z1)) / 2 / r.pace / 8); };
-const CHILD = 1024, LATER = ['diner', 'cinema', 'clinic', 'library', 'clothes', 'gym', 'office', 'hair', 'school'], late = H => BUILDING[H.plan.b].x0 > 606 || H.plan.b[0] == 'd'; // block C came later: the first 232 people keep their jobs, its businesses take its own people first, then those who worked out of town
+const CHILD = 1024, LATER = ['diner', 'cinema', 'clinic', 'library', 'clothes', 'gym', 'office', 'hair', 'school', 'pub', 'fire'], late = H => BUILDING[H.plan.b].x0 > 606 || H.plan.b[0] == 'd'; // block C came later: the first 232 people keep their jobs, its businesses take its own people first, then those who worked out of town
 export class Folk {
   constructor(sim, town) { this.sim = sim; this.town = town; this.core = sim.core; this.list = []; this.byBody = new Map(); this.jobs = {}; this.visits = 0; this.bought = 0; this.lost = 0; this.needs = new Needs(this); this.days = new Days(this); }
   start(o) { this.needs.start(); this.days.start(o); }
