@@ -11,8 +11,8 @@ Owner in brackets. Order: how much it disturbs.
 5. **"From the street" showed the back wall** of every shop on the south side. **Done.**
 6. **A shop opened in the afternoon has sold nothing.** At 16:40 the bookshop says "Customers today 5, taken today 0, pieces sold 0", the bakery at 10:40 the same; the "customers by the hour" are empty too. The port starts in the middle of its day, the shops start at zero. Give each a believable day so far: takings, pieces, customers by the hour, log. See: `?t=1000`, any shop, Inside. [trade: done]
 7. **Nobody is out in the evening.** 21:40, lamps, lit windows, the finest light of all, and not one person on Main Street or on the green, although cinema and diner are open (259 of 274 residents at home). Some walkers, a dog, guests on the way home, somebody on the bench. See: `?t=1300`, Main Street. **Done**: about 10 to 28 people until 23:15: walkers, dogs, somebody on the step (folk).
-8. **Houses stand in the way.** Turn the view on Main Street by a quarter and the roof of the other side covers half of the picture; the camera also goes into roofs and trees. What lies between the eye and the point one looks at should fade or be cut, as the hub does with its roof. [facades]
-9. **Which flat is mine?** "Look in" opens the whole floor, eight flats at the same brightness, and only a small flag marks the right one, often on a bathroom wall. Darken the neighbours a little, or draw the outline of the flat. [facades]
+8. **Houses stand in the way.** Turn the view on Main Street by a quarter and the roof of the other side covers half of the picture; the camera also goes into roofs and trees. **Done**: a whole row of houses in the way is cut at once, low enough to see the street, with its rooms; a camera inside a house opens it; leaves in the line of sight make way. Five full turns in the street: nothing opened and closed again.
+9. **Which flat is mine?** "Look in" opens the whole floor, eight flats at the same brightness, and only a small flag marks the right one, often on a bathroom wall. **Done**: the others lie in the shade, a warm line runs round the flat, the camera goes to the flat and not to the middle of the house.
 10. **Too many people share a first name**: 12 called Ada, 9 Olga, 9 Emil among 274; "One ordinary day" offers two different women called Farah on the same page, and Town talk uses first names only. At most three of each, and never two in one story or one choice. **Done** (folk).
 11. **Offers that lead nowhere.** "Follow something from the shelf" stood in the cinema and answered "The shelves are empty just now"; "in whose kitchen it ends" for books and sofas. Text **done**; the offer now needs goods on a shelf.
 12. **Resident card: "Things that are theirs" was a list of empty lines.** **Done.**
@@ -32,9 +32,9 @@ Owner in brackets. Order: how much it disturbs.
 | Play | grocery 3, bakery 2, post 1, homes 1; the diner has one in the making | the other businesses have none |
 
 ## Wished to do and could not
-- Tap a lamp, a bench, a bicycle, a tree, the bandstand: no answer beyond the name of the street. [facades]
+- Tap a lamp, a bench, a bicycle, a tree, the bandstand: no answer beyond the name of the street. **Done**, also for the bandstand, the pond, what shops put out and the small scenes; a bench says who sits on it. Single bicycles still do not answer.
 - See the port from the town, or go on foot from one to the other. [later]
-- Look at a home from the street and know who lives behind the lit window: the house card lists the flats, the window itself does not answer. [facades]
+- Look at a home from the street and know who lives behind the lit window: the house card lists the flats, the window itself does not answer. **Done**: a tap on a window within 75 m opens the card of that flat.
 
 ## What is already very good
 Interiors, night light, the card of a passer-by (portrait, needs, mood, what comes next), Town talk, and the journey of a pat of butter from Vesterholm to the fridge, 34 days, with every hand on the way.

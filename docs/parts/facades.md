@@ -86,3 +86,12 @@ Longest steps by the clock of the thread itself (a busy machine does not falsify
 **Library, open to the dome** (by shopview): `slabs()` leaves a hole for s8, `parapet()` takes `hole`, the dome stands 10.2 m behind the front, over the well of the hall.
 
 **Block D** (by shopview): `blockd.js` in the way of `blockc.js`, one entry per house; `joys_d.js` for its scenes. Comb house: a lock of hair falls from the gable through a comb to the door; the bare west wall carries a picture until d2 stands next to it.
+
+## What makes way, what answers (26 December, after the review)
+- `clear()` in index.js: from the camera run lines to the point looked at, to the street in the lower part of the picture and to both sides. Houses under them are cut as a row (`hide`, `V.hidden()`), one box with moving edges; a house that is cut stays cut a little longer (margin 1.3 m instead of .3). `insides.update(dt, ids, y)` shows the rooms of several houses.
+- Leaves between eye and target: `SEE` in trees.js. Leaf shadows: only the first third of the sprigs, larger; the sprigs are mixed for that.
+- `taps.js`: `Taps.L` = everything small that answers (kind `sight`), `mark()` = shade and line round the flat of the open card (`E.sel`).
+- Shadows: near houses more than 31 m away throw the shadow of their plain form, all in one call (`plainShade`, third slot of `Joined`).
+- Evening: windows of closed shops stay lit until 23:30, every shop window lights the pavement, small lamps round the trunks on Main Street and the eaves of the bandstand.
+- Measured at 19:55, the dearest hour (low sun, long shadows), 900x560, thousands of triangles / calls: Main Street to the west 1169 / 281, block C to the west 1098 / 333, across to the market 1197 / 370, crossing to the east 1050 / 270. The calls are above 300 where port and hub show over the roofs.
+
