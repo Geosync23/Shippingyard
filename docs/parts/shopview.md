@@ -40,7 +40,11 @@ Ten shops, each its own small world. Plans come from trade (`src/shared/town/sho
 ## Next steps
 1. Measure the whole port page again with the grocery open from above (market close up, whole hall) and the laundry and book shop: last figures there are 850,000 and 600,000 triangles, 257 and 356 calls (plan: 900,000 and 260), taken before the last changes.
 2. Look in the port page at: tapping goods and machines, price tags of the day and offers, prices on the rim of the freezers, colour of the loaves. All of it builds, none of it was looked at there.
-3. Opening the grocery: one step may still pass 40 ms (see `goods()`, first fine shelves after `done`).
+3. **Splitting `Stock.update` (src/goods/shelf.js), in hand of this part while goods is paused. Nothing of it is written yet.** Measured in node on a busy machine: the time does not go into the big buffers (at most 17 ms a rack) but into two single things: `sprite()` (paints the front of a thing out of its full model: up to 128 ms) and `model()` (`piece()` melts one model: up to 155 ms). Plan:
+   - `models.js`: `paint` becomes a generator that rests after the model, after every few hundred triangles, and draws into a small canvas of its own; for the fronts the model with `detail` .45.
+   - `lod.js`: `melt` tries the grids by halving instead of one after the other (at most 4 passes instead of 10), numbers instead of words as keys, rests after every pass; copy the labels out of the art sheet before the first rest.
+   - `shelf.js`: one unfinished job at a time, `warm()` goes on with it until the time is up; a shelf keeps its simpler form until everything is there. Also for shelves whose goods change (`dirty`), and for `Loose`: a thing in a hand begins in the simplest form.
+   - Goal: nothing above 10 ms at once on a quiet machine. Then a note in docs/parts/goods.md.
 4. The other shops at night in the port page; so far only in the viewer.
 5. A white burning spot was seen once in the post office, cause unknown; `render.js` now stops such a pixel from glowing.
 
