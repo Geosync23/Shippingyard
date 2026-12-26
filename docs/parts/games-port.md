@@ -71,6 +71,18 @@ All six are in the menu. Played by real touches: every game at both shapes at le
 - **Twists**: a cat on the trailer (`halt`), the line parts (`snap`), two ports trade places (`swap`), a box full of glasses (`glass`), somebody is at the dentist (`dentist`).
 - **Coming back**: `after.js`: best result per level and a word from somebody one worked with.
 
+## Locker nineteen: a working life (`life/`, id `portlife`)
+- **What it is**: one shift a day. In the morning a board with two or three cards, written from the real port (`facts`: longest queue of trucks, ship with most boxes to come off, next arrival, papers waiting, alarms, wind) and from yesterday (what went badly comes back as a second chance). A colleague says a word, the shift is one of the six games, in the evening a word more, now and then a small thing for the locker.
+- **What it is not**: no money, no points, nothing locked: all six games stay open in the menu. Jobs come one after the other only so that nobody has to choose from six on the first morning (`after` in `JOBS`: shifts until somebody asks).
+- **People remember**: first meeting, a good or bad last time, or how many days you were away (`greet`). They never say the same line twice in a row.
+- **Locker**: `THINGS`: 18 real goods from the list of goods, each with a line and a condition. At most one per shift and not on two days running, except for three stars. A cactus for a bad day.
+- **Level**: the first one not yet done well; wind, rain and night choose theirs (`level`).
+- **Tug**: the page opens again for it (`pending` in the saved life), then the shift goes on where it was. Leaving in the middle of a shift costs nothing: the day has not happened.
+- **To add a job from the hub or the town**: a line in `JOBS`, `WHY`, `AFTER`, `MEET`, `GOOD`, `BAD`, `FINE`. `node tools/play/lifetest.mjs 40` plays two lives and lists doubles and the rhythm of the locker.
+
+## Twists, second round
+Wrong box (`check` in a level: the yard really sends one, `T.mixup`; the player compares two numbers on the radio), a captain in a hurry (`dare`: two boxes in 80 s), and in customs a telephone voice, a cat that walks through the x-ray picture (tap it), a cousin of the minister, a fuse (`twist` in `customs/levels.js`).
+
 ## Next
 1. Truck: queues at the crane are skipped behind a curtain. Better: fewer trucks sent ahead of the player.
 2. Twin lifts are not in the simulation, so not in the crane game either.
