@@ -8,3 +8,5 @@ import './life.js';
 import './pass.js';
 import './reel.js';
 import './lovely.js';
+import './byheart.js';
+import './turnout.js';
