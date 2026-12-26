@@ -18,3 +18,4 @@ body.unboxing #ui>*:not(#unbox){visibility:hidden}
 #story .go{display:block;background:var(--sig);box-shadow:0 0 0 2px var(--ink);color:var(--ink);width:calc(100% - 24px);margin:2px 12px 9px;height:48px;padding:3px 13px 0;font-size:17px;font-weight:800;border-radius:5px;flex:none}#story.open .go{margin-top:8px}
 #story.end footer{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px}#story.end footer button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-height:560px){#story.end.open .sum{display:none}#story.end.open .say h2{font-size:18px}#story.end footer{gap:6px 8px;padding:6px 10px 7px}#story.end footer button{height:40px}}
+#story.end footer button:last-child:nth-child(odd){grid-column:1/-1}
