@@ -14,6 +14,10 @@
 - **Things of a story** in a home: `H.tokens` = [{id, k, at, from}], pushed by `Stories.token()`, drawn by homes (letter, note, dish, cake, soup, eggs, bag, parcel; at doormat, outside, table, hall, bed). Real lots in `H.placed` are never listed.
 - **Another day**: `pack()` / `resume()` for followed threads. The task runs again, without waiting, over the steps already told, with the same people (`S.cast`, chosen values in `S.v`), and goes on from there. `today` (engine.js) changes which stories a day has; 0 with `?test=1`.
 - **A new kind**: `cast_x()` -> `{who, title, v}` or null, `*tell_x(S)`, a line in `KINDS2` and `WAITS`, the number of people of the cast in `resume()`. Values drawn by chance that appear in a sentence belong into `S.v`, people who join later go through `join(S, f)`.
+- **Block C, people**: homes with x0 > 606 are small flats (couples, singles, few old ones). `employ()`: the first 232 people keep their jobs; the businesses of block C (`LATER`) take the new residents first, then those who worked out of town. Three new residents work at home (`HOMEWORK_C`), one of them on a novel.
+- **Evenings out** (`outings.js`): planned on opening, at 10:10 and at 16:40. O = {kind two | birthday | film | solo, who, at, end, why, book or show, came, res}, emitted as `town.outing` when over. `free()` looks at work, way and bed, `reason()` at what is really so (anniversary, dishes, empty cupboard, Friday). `r.outs` = plans of a person, `outings.ui(r)` = the sentence on the card. `next/leave/due` keep the time free in `choose()`. Birthdays sit at the long table (`book.long`). Who was alone at the pictures may meet somebody in front of the posters (`home2`).
+- **Body, books, sport** (`habits.js`): `r.ill` = {k, what, name, bad, until, rx, seen, off}; accidents come from what one does (`look()`), clinic, pharmacy, sofa. `r.loans` = [{lot, n, due}]: lots stay the library's, are carried in `r.carry` on the way back; some are late when the page opens. `r.fit`: those who like to run, and those with good intentions, who lose heart day by day; many more of them when the real month is January.
+- **Stories of block C** (`stories3.js`): lantern, question, novel, recipe, bookmark, fit, fever. `evening(S, mk, hint)` waits for a real table or film and says whether everybody came.
 - **Closed floors cost nothing**: a walk indoors is a waiting time of the same length, `r.pos` says where somebody is. Opened floors show people where they are.
 - **The game** gets the very list the simulation chooses from, adds a few cards of its own, and pumps time itself (`sim.advance`): fast while something is done, slowly while one thinks, not at all during a small game.
 
@@ -33,7 +37,7 @@ A day: about 550 meals, 700 packs, 750 trips, 60 visits, 600 real pieces of news
 Roof garden and washing lines of Linnet Court, illness, clothes that wear out, more stories (a lodger, a garden prize).
 
 ## Checked on 26 December
-- One ordinary day, node (`lifetest.mjs`, three or four seeds each), average score for clumsy / average / good: old .59 / .60 / .77 (the good autopilot ignores the budget), shift .51 / .72 / .86, heart .53 / .69 / .92. `day.js` offers a hot lunch or the shopping for it from 10:40 in *shift*.
+- One ordinary day, node (`lifetest.mjs`, three or four seeds each), average score for clumsy / average / good: old .44 / .62 / .99 (cooking and purse decide; the good autopilot now looks at the budget), shift .51 / .72 / .86, heart .53 / .69 / .92. `day.js` offers a hot lunch or the shopping for it from 10:40 in *shift*.
 - Children: `kids.coats(r)` before every door: either nobody small stays behind, or the grown-up stays too. A child holds one hand only.
 - `days.mjs` prints STAYED for every child whose school day overlapped with a child that really stayed at home; the number that counts is `stayed` in the last line.
 - Not looked at in a picture: the lift from inside. Not tested: a real phone, sound.
