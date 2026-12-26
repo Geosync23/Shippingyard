@@ -1,4 +1,5 @@
 // THE LIST OF GOODS, part 6: what belongs to the season (the town stands in autumn, and thinks of midwinter already), and things nobody needs and somebody wants.
+// sold=none: no shop has it and no container is filled with it by chance; it only travels when somebody orders it (filmreel: the picture house).
 // Format: top of list1.js and list5.js. say= (the rest of the line) is what is told about it when it travels, like why= of the odd ones, but these are ordinary goods and stand in shops.
 export const LIST6 = String.raw`
 # grocery | Food and drink | 2106.90 | grocery | pantry | life=200
@@ -35,4 +36,6 @@ backclock | Clock that runs backwards | ohm | 31x31x5 | .8 | 45 | 6 | wallclock 
 deskduck | Duck to explain things to | tumble | 10x9x9 | .06 | 6 | 60 | duck | white/orange/ink | home=study sold=toys+office say=It listens. Most problems are solved by the second sentence.
 bustcousin | Plaster bust of somebody's cousin | umber | 24x42x22 | 4.8 | 85 | 2 | bust | pink/stone | hs=9703.90 marks=fragile+heavy box=1 sold=art+household say=Nobody knows whose. That is why it was cheap.
 leftmugs | Four cups that do not get along | heron | 24x10x9 | .7 | 19 | 12 | cupset | coral/teal | hs=6912.00 marks=fragile home=kitchen sold=kitchen say=All the handles want to be on the left.
+# art | Art supplies | 3706.10 | none | study | life=0
+filmreel | Film in a tin | none | 38x4x38 | 3.2 | 180 | 5 | filmtin | steel/cream/ink;Green=moss/cream/ink;Red=red/cream/ink | pop=0 how=lie say=Two hours of somebody else's life, wound up very tightly.
 `;
