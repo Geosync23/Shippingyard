@@ -22,6 +22,6 @@ export const PLOTS = P.filter(p => !READY_D.includes(p.id)).map(p => { const [x,
   return { ...p, solid, gateRect: s == 's' ? box(x - 2, z - 1, x + 2, z + 1) : s == 'n' ? box(x - 2, z - 1, x + 2, z + 1) : box(x - 1, z - 2, x + 2, z + 2), house: BUILDINGS_D.find(b => b.id == p.id) }; });
 export const PLOT = Object.fromEntries(PLOTS.map(p => [p.id, p]));
 // where tippers and the flat lorry stand inside a plot: x, z = tail, ry = nose to the street, road = the lane they back in from (roads.dock)
-export const YARDS = [{ id: 'd2', biz: 'works-d2', x: 378, z: -538, ry: -Math.PI / 2, road: 'M0>S1' }, { id: 'd4', biz: 'works-d4', x: 391, z: -484, ry: Math.PI / 2, road: 'S1>M0' }].filter(y => PLOT[y.id]);
+export const YARDS = [{ id: 'd2', biz: 'works-d2', x: 378, z: -538, ry: -Math.PI / 2, road: 'M0>V1' }, { id: 'd4', biz: 'works-d4', x: 391, z: -484, ry: Math.PI / 2, road: 'V1>M0' }].filter(y => PLOT[y.id]);
 export const HOURS = { from: 415, lunch: 720, coffee: 905, to: 965 }; //   07:00 to 16:00, with the way from the van
 export const COURSE = .2, BOOM = [3.1, 2.3], JIB = 21, MAST = 17; //      height of a course of bricks or beams; arms of the digger; reach and height of the crane
