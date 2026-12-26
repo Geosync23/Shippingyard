@@ -48,3 +48,9 @@ About 540 customers a day in the grocery (residents and visitors), 5,600 pieces,
 ## Weak points, next steps
 1. The picture does not show the price of the offer by itself (`biz.price(lot)`, `biz.run.offer`).
 2. A shop's own manager never changes prices.
+
+## Paused here (26 December): next steps in this order
+1. Checks that were still waiting for a slot: `tools/play.cjs` with `week:day` (412x915, `t=1092`, secs=330), `queue:milk`, then every town game with skill=.4 and quit=30 in both shapes; `tools/play/touch.cjs` with `eggs:small`, `oldest:dates`, `dawn:two`, `queue:first` (real touches, the bridge is `touched()` in `stage.js`, never run yet).
+2. 48 hours with port, hub and town, two seeds, on the newest code: `WITH=weather,harbour,crew,terminal,gate,customs,rail,road,hub,story,promenade,town tools/slot.sh node tools/tradetest.mjs 48 420 301` (and `48 900 302`).
+3. Manager: play `three` and `week` once with `tools/play/weektest.mjs`; the marks in `rate()` were set from two seeds and two days.
+4. After that: pictures of the offer and its price (shopview knows), the shop's own manager with prices of its own.
