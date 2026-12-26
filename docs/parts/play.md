@@ -30,13 +30,13 @@ The playable story of the package. `index.js` leads one real parcel (`sim.story`
 - A scene can be tried alone: `node tools/play.cjs story_xray ..` (also story_lash, story_wall).
 
 ## How hard is it (tools/playmany.cjs)
-Many plays without a picture for four kinds of player: good (.95), average (.7), clumsy (.35), lazy (takes the first thing at hand). Wanted: good 3 stars, average 2, clumsy 1, lazy 0. Measured (stars good / average / clumsy / lazy): label:none 2.5 / 1.5 / 1 / 0 · jam:one 3 / 2.8 / 1.6 / 1 · jam:glass 2.8 / 2.4 / 1.6 / 0 · jam:night 2 / 1 before what falls on top was counted as needed. A jam ends after 90 seconds: the colleagues lend a hand, no points for it.
+Many plays without a picture for four kinds of player: good (.95), average (.7), clumsy (.35), lazy (takes the first thing at hand). Wanted: good 3 stars, average 2, clumsy 1, lazy 0. Measured (stars good / average / clumsy / lazy): label:none 2.5 / 1.5 / 1 / 0 · jam:one 3 / 2.8 / 1.6 / 1 · jam:glass 2.8 / 2.4 / 1.6 / 0 · jam:night 2 / 1 before what falls on top was counted as needed. jam:night now 2.6 / 2.2 / .4 / 0 · label:first 3 / 1.8 / 1 / 0 · label:rush 3 / 1.6 / 0 / 0 · van:calm average 2.3, clumsy .5, lazy 0, then made a little kinder · van:late average 2.3, clumsy 1.5 (four or five runs each). A jam ends after 90 seconds: the colleagues lend a hand, no points for it.
 
 ## Weak
 Sounds of the games were never heard. Nobody but the autopilot has played: how hard the levels are is a guess (stars: `score` limits in each file). Handwriting depends on the fonts of the phone. No game yet uses the walking figure for more than the test.
 
 ## Next, exactly
-1. Real touches: the whole way from the ship (`parcel:whole`, `parcel:gift`), then `label:old`, `van:late`. Everything else of hub and story was played by touch.
-2. `tools/playmany.cjs`: van calm/full/late, label first/old/rush, jam:night again.
-3. On a real phone: how long are the waits (`G.ui.play.K.naps`)? If one is over 15 s, put a small job in the middle.
-4. A shift at the hub that strings the three jobs together · stars on the cards of the places.
+1. Played by real touch to the end: every game of hub and story in at least one level, the parcel story in all four ways (upright and sideways mixed). Not by touch: `label:old`, `van:late`, `jam:night`.
+2. On a real phone: how long are the waits (`G.ui.play.K.naps`)? If one is over 15 s, put a small job in the middle.
+3. The autopilot of the kitchen (`town/life/minis.js`) sometimes taps where nothing is; the game goes on.
+4. A shift at the hub that strings the three jobs together (a line in JOBS of terminal's `port/life/rules.js`) · stars on the cards of the places.

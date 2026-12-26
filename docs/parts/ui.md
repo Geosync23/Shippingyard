@@ -49,3 +49,9 @@ Real taps by `uitest.cjs` (panels, words, overlaps) and the way of a player with
 
 ## Mistakes made
 main.js imported files that did not exist and stopped everybody's build: write first, import last. A panel opened by a tap must fill itself although the finger counts as down. Contact sheets of old pictures look like new ones: delete them before a run.
+
+## Town talk (`src/ui/talk.js`)
+A board with the stories of Main Street (folk: `sim.town.folk.days.stories`), button "Town" in the dock. Letters show the last step and how much is new since the last look (`read`: steps seen by thread, only for this visit); a tap opens the thread with its people as buttons, "What everybody waits for" and "Follow this story". Followed threads are kept in local storage (`pl.talk`, folk's `pack()`), handed back 1.5 s after loading (`resume()`), and send a line to the news. Selections: `talk:<id>`, `resident:<k>`, `lot:<id>`. Test: `tools/talktest.cjs`.
+
+## Cards of the town
+Shelf (`slot`), machine, till or furniture (`fixture`, words in `src/ui/fixtures.js`), resident (at home, visiting or outside; the floor is opened first). "See its journey" and "Follow something from the shelf" open goods' story of one thing. Tests with real taps: `tools/cardtest.cjs`, `tools/journeytest.cjs`.

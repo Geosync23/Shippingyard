@@ -13,3 +13,9 @@ Cannot be tested here: a real phone, sound.
 - Speed of the simulation: `node tools/bench.mjs . .6` (processor time a tick, steadier than the wall clock; its fingerprint tells whether a change kept the results identical), `tools/prof.sh .5` (which functions).
 - Whole days: `tools/slot.sh node tools/landside/day.mjs . 24 360 7` (six minutes): who stands long, and what is at the root of it.
 - `node tools/memtest.cjs dist-you`: script memory and triangles in six views. `node tools/bench.mjs`: milliseconds a tick (goal 1). `node tools/visit.cjs`: the page as a visitor uses it.
+
+## Games and cards, by hand of the machine
+- `tools/playsmoke.cjs sizes=412x915 t=590 games=jam,label`: every game once: menu page, start, pause, leave, then the autopilot to the end. One page load; sort the games by their hour.
+- `tools/play/touch.cjs`: the same with real touches of the browser, teaching sheets included. `skill=.9`, `clumsy`, `lazy`.
+- `tools/playmany.cjs "van:calm" "t=318&run=10" runs=4 reload=2`: many plays without pictures for good, average, clumsy and lazy players.
+- `tools/cardtest.cjs`, `tools/journeytest.cjs`, `tools/talktest.cjs`: cards, journeys and town talk with real taps.
