@@ -41,11 +41,19 @@ The followed thing is one item in one colour from ship to unpacking: `sim.story.
 ## Mistakes worth remembering
 A command over about 130 KB does not start: write big files with the Write tool, one at a time. The box's history goes on after it was emptied: cut it where the parcel begins. Surfaces built from u, v face the wrong way when one direction is reversed: v must run downwards.
 
-## Next steps (paused here)
-1. Look at the pictures again after the last camera change (`story/view.js`: south pavement seen from the north, `stands()` = where a thing stands in a home). Not seen since: the walk home from the shop, a parcel at a south door, the closing view with the thing in its place, the bathroom.
-2. Not run yet: sideways (915x412) to a home (seed 11) and from a shop (seed 7); a jar in a kitchen backwards in the page (`ui.story.open({kind: 'lot', id})`; good in node); somebody staying in for a followed parcel (`H.expects`, seeds 7 and 21); shop story in node with seeds 3, 11 and the bakery (seeds 5 and 7: 47 s and 159 s from shelf to used).
-3. Upright, seed 5, both ways reached the end before that change.
-4. Fish counter close up looks ragged; market seen from above was 954,550 triangles before the shops' limit of 270,000 for goods: measure again.
+## Packages with a history (`story/histories.js`)
+- 24 small histories. `S.next()` chooses one, puts one more carton with that thing into the cargo of a box that is still closed, and picks a resident it fits (`fit`: likes of folk, or a child in the home) who is at home in the evening. `N.tale = {h, r, port, item}`.
+- `S.wish` then gives one address and `one: true`: the hub packs exactly one such parcel (`yard.js`, k == 251, near the doors). `parcel.mine` = who opens it, `parcel.after` = what they do then (`days.js`, `openBox`).
+- Told at sea (a), in the yard (b), in the van and on the round (c), at the opening (note), at home (end). The text must not contradict the simulation, and residents are never he or she.
+- `S.next(like, id)` begins a certain one.
+
+## The camera sees it (`story/clear.js`)
+- `Sight.look(target, wish, o)` tests the line from the thing to the camera against shapes the simulation knows: containers (also on ships), ships, houses, the hub, shelves of the open shop, the parked van. If something is in the way it takes the nearest free direction, or comes nearer. 0.7 ms, three times a second.
+- Not known to it: cranes, lamp posts, trees, people, belts and chutes. Over belts the camera therefore looks down steeply. In a home it stands on the room's side of the thing (`roomYaw`).
+- To check it: pictures at every change of station and every 12 s, not only at chosen moments.
+
+## Things of the season (`list6.js`)
+- Autumn and the first of midwinter, and things nobody needs. `say=` = a word about an ordinary thing, told on the way.
 
 ## Work in small portions (written by shopview while goods paused)
 - `Stock.update(dt, eye)` never makes a whole model or picture at once. `go(key, start)` keeps **one** unfinished job (`st.job`), a generator: `making()` in lod.js (model of level 1 or 2) or `painting()` in models.js (front for the painted level). It is continued until `st.end` (`ms` after the start of the frame).
