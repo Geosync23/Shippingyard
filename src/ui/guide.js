@@ -18,7 +18,7 @@ export const PLACE = {
     { go: 'watch', pic: 'look', color: '#17639a', name: 'Watch the port', line: 'No goal and no hurry. Pick a moment, zoom in, tap anything' },
     { go: 'play', pic: 'play', color: '#7b3240', name: 'Play', line: 'Take over a real job, here and now. The port carries on around you', need: () => GAMES.some(g => g.mood != '_') },
     { act: 'story', pic: 'parcel', color: '#a8431a', name: 'Follow a package', line: 'One thing, from the ship to the door. You go with it', need: ui => S(ui).story?.next && S(ui).story?.follow },
-    { go: 'how', pic: 'ask', color: '#1f7450', name: 'How it works', line: 'Six short pages, then you know your way about a port' },
+    { go: 'how', pic: 'ask', color: '#1f7450', name: 'How it works', line: 'Seven short pages, then you know your way about' },
     { go: 'set', pic: 'set', color: '#43525e', name: 'Settings', line: 'Picture, news line, looking about' }],
   how: [
     { t: 'Every box is real', p: 'Each container has a number, an owner and something inside. It is the same box on the ship, on the truck and in the yard. Nothing here is just for show.', s: [['tap', 'Tap a box: see what is in it and where it goes'], ['look', 'Press Follow and go with it']],
@@ -34,6 +34,8 @@ export const PLACE = {
       fields(ui) { const h = ui.ctl.data('hub'), W = (h?.waves || []).filter(w => typeof w.at == 'number').sort((a, b) => a.at - b.at), w = W.find(w => w.at % 1440 > S(ui).minute && w.state != 'gone') || W[0]; return h ? [[w?.at % 1440 > S(ui).minute ? 'Next wave' : 'First wave tomorrow', w ? `${w.name || ''} ${typeof w.at == 'number' ? hm(w.at) : ''}`.trim() : ''], ['Vans in the yard', S(ui).traffic.list.filter(ours).length || null]].filter(f => f[1]) : []; } },
     { t: 'Somebody lives there', p: 'Behind the hub is Main Street. Almost three hundred people sleep, cook, work and shop there, and what they buy has come over the sea in one of these boxes.', s: [['tap', 'Tap a house and open it, floor by floor'], ['people', 'Ask anybody what they need today']], shot: () => ({ at: [474, 4, -512], d: 76, yaw: 8, pitch: 15 }),
       fields(ui) { const f = S(ui).town?.folk, r = f?.report?.(), m = S(ui).town?.biz?.grocery; return r ? [['At home', num(r.home + r.asleep)], ['Out and about', num(r.street + r.shop)], ['Marigold Market', m ? m.open ? 'Open' : 'Closed' : null]] : []; } },
+    { t: 'Every shop is a small port', p: 'Things arrive, are counted, stacked and carried out again. Each business has its own day, its own people and its own worries. Open one and look inside.', s: [['plan', 'Inside: the floor plan, with everybody in it'], ['clock', 'What comes next today, and who works when']], shot: ui => TOWN_MOMENTS.find(m => m.id == 'dinner').shot(ui),
+      fields(ui) { const B = Object.values(S(ui).town?.biz || {}); return B.length ? [['Open now', `${B.filter(b => b.open).length} of ${B.length}`], ['Customers inside', num(B.reduce((a, b) => a + (b.inside?.size || 0), 0))]] : []; } },
     { t: 'Getting about', p: 'The clock runs faster than yours, and you set how fast. Everything goes on whether you look or not.', s: [['turn', 'One finger turns the view'], ['drag', 'Two fingers move it, pinch to zoom'], ['clock', 'Pause, 1, 4, 16 or 40 at the top'], ['places', 'Places, control room and film are at the bottom']], bars: true, shot: () => ({ at: [-30, 0, -60], d: 520, yaw: 118, pitch: 30 }) }],
   // moments. m: minute of the day; until(ui): true when it is there; none of the two: as it is now
   moments: [
