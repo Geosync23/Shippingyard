@@ -34,3 +34,6 @@ Roof garden and washing lines of Linnet Court, illness, clothes that wear out, m
 2. Look at the pictures: walls in front of the person (now lowered through `E.rig.t`), street view outdoors, the lift, a child led by the hand.
 3. After the last changes (new stories, cards, shorter waits, rest in the morning) run 48 h with everything again, two seeds: `SEED=7 COST=1 STORY=1 node tools/town/days.mjs 48 360 1 full`. The last full runs (seeds 7 and 23) were clean before them.
 4. Difficulty: `lifetest.mjs` with skill .2, .5, .9 for all three; aim: one star, two, three.
+
+## Changed by trade while folk was paused
+- `days.js`: whoever did not find something in a shop does not go there for it again for seven hours (`H.none[shop + item]`). Before that one resident asked for flat bread 77 times in five hours.
