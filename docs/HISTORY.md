@@ -3,6 +3,9 @@ Newest first. Not a commit log: only what somebody should know before touching t
 
 ## 25 December, evening: the first street
 - **From plan to 232 living residents in 75 minutes**: worked because the contract (docs/TOWN.md) and one shared plan file existed before anybody started, and because every part had a simple version registered in its first hour.
+- **Only real touches find what stops a player**: teaching sheets that froze a game, a crane that ignored small corrections while lowering, a tug whose ship did not move. Automatic players had passed all of them. Every level is played by `tools/play/touch.cjs` before it counts as done.
+- **A comment in the middle of a one-line file** stopped a whole game (the courier, for two minutes of commits). Rule 5 of CLAUDE.md is there for this.
+- **Weight that nobody saw**: garden details of a hill lane drawn from 200 m away, shadows of things outside the light, a sea behind the hill. Leaving out what cannot be seen halved the town without a visible difference.
 - **Games that only looked real**: four shop games ran their own little world and nothing reached the shop. Rule one of docs/GAMES.md is checked first from now on: what the player makes must be found in the simulation afterwards.
 - **An unfinished edit of a shared file stopped the page for everybody** (a property defined twice in the kit for games). Larger edits on a copy; open the page once before a shared file stays changed.
 - **Triangles**: a beautifully furnished floor or shop costs twice the budget at once. Simple shapes for the view from above belong to the first version, not to the last.
