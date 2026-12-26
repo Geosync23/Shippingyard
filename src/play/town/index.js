@@ -15,5 +15,6 @@ import './paint.js';
 import './radio.js';
 import './piano.js';
 import './triage.js';
+import './socks.js';
 import './turnout.js';
 import './yard.js';
