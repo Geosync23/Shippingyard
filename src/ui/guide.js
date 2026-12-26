@@ -1,6 +1,6 @@
 // WHAT THE MAIN MENU SAYS about this place. Only content: name, choices, tutorial, moments, and where the camera goes. The frame is menu.js; another place (a cafe, a shop) brings its own file like this one.
 // shot(ui) -> {at, d, yaw, pitch, sel?, track?() -> [x, y, z]}: sel gets the marker, track keeps the camera on something that moves
-import { hm, num, DAYS, plural } from './dom.js'; import { HUB } from '../shared/layout.js'; import { LINES } from '../sim/boxes.js'; import { GAMES } from '../play/reg.js';
+import { hm, num, DAYS, plural } from './dom.js'; import { HUB } from '../shared/layout.js'; import { LINES } from '../sim/boxes.js'; import { GAMES } from '../play/reg.js'; import { TOWN_MOMENTS } from './moments.js';
 const ours = v => v.kind == 'van' && v.z < HUB.z0 + 5 && v.z > HUB.z0 - 60 && v.x > HUB.x0 - 30 && v.x < HUB.x1 + 40; // a van in the yard of the hub
 const S = ui => ui.sim, hubMid = [(HUB.x0 + HUB.x1) / 2, 2, (HUB.z0 + HUB.z1) / 2];
 const boxAt = (ui, id) => () => { const p = ui.E.posOf({ kind: 'box', id }); return p && [p.x, p.y + 1, p.z]; };
@@ -45,6 +45,6 @@ export const PLACE = {
     { id: 'night', name: 'The night sort', line: 'While the town sleeps, its parcels run in circles', m: 125, shot: () => ({ at: [535, 3, -262], d: 118, yaw: 300, pitch: 44 }), need: ui => S(ui).hub },
     { id: 'vans', name: 'The vans leave', line: 'Everybody at once, before the coffee is cold', m: 445, shot: () => ({ at: [540, 1, HUB.z0 - 12], d: 120, yaw: 296, pitch: 26 }), need: ui => S(ui).hub },
     { id: 'street', name: 'Main Street wakes up', line: 'Bread first, then everybody else', m: 412, shot: () => ({ at: [470, 2, -510], d: 74, yaw: 62, pitch: 19 }), need: ui => S(ui).town },
-    { id: 'market', name: 'After work at the market', line: 'Four tills and one person counting coins', m: 1050, shot: ui => { ui.E.view.town?.open?.('s4', 0); return { at: [539, 1, -487], d: 62, yaw: 78, pitch: 46 }; }, need: ui => S(ui).town?.biz?.grocery },
+...TOWN_MOMENTS.filter(m => m.main),
     { id: 'film', name: 'Show me round', line: 'Sit back. The camera knows the way', pic: 'film', film: true }],
 };
