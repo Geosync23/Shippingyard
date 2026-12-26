@@ -21,17 +21,19 @@ else if(k==26){c*=.84+.2*vn(q*.5)+.12*h21(floor(q*22.))*nr;vec2 pc=floor(q/vec2(
 else if(k==27){vec2 b=q/vec2(.2,.13);b.x+=.5*mod(floor(b.y),2.);float id=h21(floor(b));vec2 e=abs(fract(b)-.5);c*=mix(1.,.76+.42*id,md)*(1.-.45*max(smoothstep(.4,.48,e.x),smoothstep(.36,.47,e.y))*nr);}
 else if(k==28){float n=vn(q*.35)*.5+vn(q*2.7)*.3+vn(q*13.)*.2*nr;c*=.66+.66*n;c=mix(c,c*vec3(1.35,1.12,.6),smoothstep(.55,.8,vn(q*.13+2.))*.5);}
 else if(k==29){float b=floor(q.x/.16);c*=.82+.3*h21(vec2(b,1.))+.1*vn(vec2(q.x*30.,q.y*2.))*nr;c*=1.-.45*nr*smoothstep(.44,.49,abs(fract(q.x/.16)-.5));}
-else if(k==30)kE+=c*(.12+4.2*uNight*smoothstep(0.,.05,uNight-.08-.55*clamp((vWP.x-415.)*.0051,0.,1.)));
+else if(k==30)kE+=c*(.12+4.2*uNight*smoothstep(0.,.05,uNight-.08-.55*clamp((vWP.x-415.)*.0033,0.,1.)));
 else if(k==31){vec2 g=abs(fract(q*vec2(1.1,.8))-.5);c*=.85+.3*h21(floor(q*vec2(1.1,.8)));kE+=(c*.1+vec3(1.25,.80,.40)*(.5+dot(c,vec3(.6)))*uNight)*uOpenH;}
 else if(k==32){c*=.82+.3*h21(floor(q*18.))*nr+.2*vn(q*.6);}
 else if(k==33){c=mix(c,vec3(.22,.45,.38),smoothstep(.35,.7,vn(vec2(cx*1.7,vWP.y*.6))*.7+vn(q*6.)*.3)*.75);}
 else if(k==35){vec2 w=vec2(atan(vON.z,vON.x)*1.4,vWP.y);float n=vn(vec2(w.x*9.,w.y*2.2))*.6+vn(vec2(w.x*23.,w.y*6.))*.4;c*=mix(1.,.5+.95*n,mix(.4,1.,nr));}
 else if(k==36){float n=vn(vec2(atan(vON.z,vON.x)*1.2,vWP.y*9.));c*=1.-.75*smoothstep(.68,.74,n);}
 else if(k==38){float a=fract(atan(vON.z,vON.x)/6.2832+vWP.y*1.5-uTime*.22);c=a<.3?vec3(.62,.05,.05):a<.5?vec3(.85):a<.8?vec3(.05,.12,.42):vec3(.85);kR=.2;}
+else if(k==39){float i=floor(vWP.x*3.33+vWP.z*3.33+vWP.y*3.33+.5),r=step(fract(i/4.-uTime*1.1),.5);kE+=c*(.15+(.5+3.6*r)*smoothstep(.05,.3,uNight));}
+else if(k==40&&!up){vec2 b=vec2(cx/.3,vWP.y/.15);vec2 e=abs(fract(b)-.5),aa=fwidth(b);float id=h21(floor(b));c*=mix(1.,.78+.44*id,md);c=mix(c,vec3(.8,.76,.66),max(smoothstep(.47-aa.x,.485,e.x),smoothstep(.44-aa.y,.47,e.y))*nr*.6);kR=.22;}
 else if(k==34){c*=.95+.06*sin(cx*95.)*nr;kE+=c*.05*(1.-uNight)+c*.10*uNight*uOpenH;}
 diffuseColor.rgb=c;}
 if(uWet>.01){float upw=smoothstep(.6,.95,vON.y);diffuseColor.rgb*=1.-uWet*mix(.10,.36,upw);kR=mix(kR,kR*.4+.05,uWet*upw*.85);if(vWP.y<.3&&upw>.5){float hol=vn(vWP.xz*.23+5.)*.65+vn(vWP.xz*.8)*.35,pud=smoothstep(.6,.66,hol+.05*uWet)*uWet*step(vWP.y,.08);diffuseColor.rgb*=1.-.45*pud;kR=mix(kR,.03,pud);}}
-{float mn=smoothstep(.45,1.,uNight)*(1.-step(29.5,vTag)*step(vTag,31.5));float ml=dot(diffuseColor.rgb,vec3(.28,.6,.12));diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb,vec3(ml)*vec3(.62,.74,1.1),.4),mn);}`;
+{float mn=smoothstep(.45,1.,uNight)*(1.-step(29.5,vTag)*step(vTag,31.5)-step(38.5,vTag)*step(vTag,39.5));float ml=dot(diffuseColor.rgb,vec3(.28,.6,.12));diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb,vec3(ml)*vec3(.62,.74,1.1),.4),mn);}`;
 // inside a house that is only cut away for the view: a plain drawn section, not empty rooms
 const GHOST = `if(uTC2<90.&&vWP.x>uTB2.x+.29&&vWP.x<uTB2.y-.29&&vWP.z>uTB2.z+.29&&vWP.z<uTB2.w-.29&&vTag<29.5){/* the inside of a house one looks through: light plaster, warm floor; the rooms lie there (inside.js) */diffuseColor.rgb=vON.y>.7?vec3(.47,.36,.25):vec3(.80,.73,.60);kR=.95;kE=vec3(0.);}`;
 // a wall is hollow: whatever shows inside it through the cut is painted as one clean edge
