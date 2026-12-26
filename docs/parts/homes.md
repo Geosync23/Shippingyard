@@ -19,6 +19,10 @@ Goods: every board of a fridge, pantry, shelf or bathroom is a `place` of goods/
 **Who lives there.** `household.hobby` has a scene of its own (`hobby` in `extra.js`), children leave toys, sharers pizza boxes, a cat its bowls and scratching post. `home.party` = today: garland and balloons.
 **Inner walls sink** to 1.1 m between the camera and what one looks at (`mats.sink`, sides 5 and 6 of the tag): 5 = the wall itself, built in pieces of .65 m so that it can dip in the middle, 6 = what hangs on it or lies above a door, it slides into the floor. Off from 14 m on and when the camera stands in the room.
 **Hands are busy**: paper and paints, needles and wool, a board on the table (`busy`, `meal`) follow the pose and words of the resident.
+**`stage.js`**: in the middle of the living room (117 of 123 homes) stands what somebody is busy with, one large scene for every hobby: drums, a boat on trestles, a bicycle upside down, a fort of books, a quilt with its machine. Piece `stage` in the plan. The train of the model railway drives from seven to ten.
+**`finds.js`**: sixteen small discoveries, two or three in a flat, always the same ones (`choose`): mouse (comes out after nine when nobody is near), goldfish, cuckoo clock (every full hour, three minutes late), snow globe, paper plane, ship in a bottle (lamps after dark), single socks, bears' tea party (weekends), duck parade (Sundays), spider in a hammock, cat on the sweeper (when nobody is at home), dancing flower (when somebody makes music), house of cards; in halls: a door for somebody very small, a gnome before five in the morning, and the train. A tap (`pick` gives `{kind: 'find', title, text}`) shows a card and starts something. New one: an entry in `FINDS` with fits, at, parts, step. What a resident puts on the same place goes first.
+**`tokens.js`**: things of a story. Residents keep `home.tokens = [{id, k, at, from}]`; at = doormat, outside, table, hall, bed; k = letter, note, dish, emptydish, drill, cake, flowers, book, keys, umbrella, eggs, soup, present, photo, bag; anything else is a parcel in brown paper. `from` hangs a paper tag on it.
+**Plates** follow what is eaten (`served`: pasta, soup, bread, egg, cake, fish).
 **`who.js`** makes a home readable from the picture: `emblem` a large thing on the wall for every hobby (living room, study, hall), `family` photographs with as many heads as people, `work` the coat of the job from `home.people`, `growth` strokes of the children, `touches` wireless and spectacles of the old, bottles and boxes of sharers. They take the first places of `plan.art` in a room.
 **The hall** follows the simulation: a white envelope in the letter box = `home.bills`, a yellow card = a parcel waits at the post office, small parcels on top = `home.post`; notices = cats that are out, birthdays, parcels, lessons and offers of real households by hobby.
 **Light.** `mats.set(room, 0..1)`; `mats.from(room, place)` moves the light from the ceiling to a small lamp: after 20:50, or when somebody has it dim. Ceiling lamps are one mesh (`hang`) that fades when the camera is above the walls; their light stays. `api.lamps`, `api.soft`, `api.party` force these for pictures.
@@ -30,12 +34,13 @@ Furnishing: median 2 to 3 ms a home, up to 40 ms for the first ones after the st
 n4 with floor 2 open, whole page with shadows: 182 calls and 667,000 triangles from 30 m, 213 and 830,000 from 9 m (before: 337 and 1.8 million). Other houses, floors and distances looked at: 136 to 199 calls, 505,000 to 653,000 triangles. The four flats and the hall take about 150,000 of it, three fine rooms another 130,000. The rest was saved by `src/view/close.js`: when the camera looks down on a small piece of ground, the large meshes of the land are drawn in squares of 45 m, trees only near by, sea, boxes, port and hub not at all. `E.closeOff = true` shows the picture without it, for comparing.
 
 ## Weak or missing
-- Roof garden and washing lines are not used by residents yet.
+- Roof garden and washing lines are not used by residents yet (folk has it on its list).
 - Kitchens of cottages get no extra furniture: with it places could not be reached.
 
+## Looking at it
+`homeroom.mjs`: a view may name a room, a kind of furniture (`stage`, `table`) or a discovery (`mouse`, yaw 90 = from the front), and another home before an `@`; `night` = 22:10.
+
 ## Next steps
-1. Pictures of round 5 (`shots/homes/life5_*.png`, not in the repository): birthday, television, reading, child asleep, bath were taken but not looked at.
-2. In the page the slowest portions while n2 floor 2 opened were `stock` (goods/shelf.js, up to 103 ms on the busy machine, worst frame 174 ms); building steps of the homes themselves stayed at 16 ms or less. Find out which part of `Stock.update` it is and split it, together with goods.
-3. Not seen yet: night with one lamp at half a metre, 412x915 for most scenes, a resident using the hobby corners, upper floors and gardens of cottages, letter boxes with cards and parcels, notices about birthdays and cats, bins being carried out.
-4. Roof garden and washing line: folk was asked, no answer yet.
-5. A board game appears on a table where cups may already stand: clear that spot.
+1. Look at: bins being carried out (camera), neighbours on the stairs from a better side, a gnome before five, notices about birthdays and cats, cards and parcels in the letter boxes.
+2. A resident at the stage of the hobby (drums, boat) instead of the sofa: folk would need a use for the piece `stage`.
+3. Opening: the first frame of n4 and s5 takes 47 to 49 ms of processor time on the busy machine, the rest stays under 25.
