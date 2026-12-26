@@ -45,7 +45,7 @@ attribute vec4 pbr;attribute float aTag;varying vec4 vPbr;varying vec3 vWP;varyi
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec4 vPbr;varying vec3 vWP;varying vec3 vOP;varying vec3 vON;varying float vTag;uniform float uTime,uNight,uStyle,uSnow,uWet;uniform vec3 uGlow;uniform vec4 uCut;float kR;vec3 kE;${GLSL_PAT}${GLSL_MASTS}${GLSL_HUB}${GLSL_WORK}${GLSL_HALL}
 // light masts of the terminal: distance to the nearest one of the grid in layout.js
-float masts(vec2 p){float a=1e9,b=1e9;for(int i=0;i<NMX;i++)a=min(a,abs(p.x-MX[i]));for(int i=0;i<NMZ;i++)b=min(b,abs(p.y-MZ[i]));return exp(-(a*a+b*b)*.0011);}
+float masts(vec2 p){float a=1e9,b=1e9;for(int i=0;i<NMX;i++)a=min(a,abs(p.x-MX[i]));for(int i=0;i<NMZ;i++)b=min(b,abs(p.y-MZ[i]));return exp(-(a*a+b*b)*.005);}
 ${opts.fdecl || ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 kR=vPbr.x;kE=vec3(0.);
@@ -59,7 +59,7 @@ ${opts.frag || ''}`)
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=kE+diffuseColor.rgb*vPbr.z*mix(.35,1.,uNight);
 { // pools of light under the masts at night (no real lights needed). Indoor places add their own light with opts.emis
  float land=smoothstep(4.,-4.,vWP.z)*smoothstep(-450.,-430.,vWP.x)*(1.-smoothstep(395.,415.,vWP.x))*smoothstep(-300.,-280.,vWP.z)*(1.-smoothstep(26.,34.,vWP.y));
- totalEmissiveRadiance+=diffuseColor.rgb*uGlow*uNight*land*(.1+.55*masts(vWP.xz))*(.55+.45*clamp(vON.y,0.,1.));
+ totalEmissiveRadiance+=diffuseColor.rgb*uGlow*uNight*land*(.015+1.05*masts(vWP.xz))*(.55+.45*clamp(vON.y,0.,1.));
  totalEmissiveRadiance+=diffuseColor.rgb*hubLight(vWP,vON,uNight);
  if(uNight>.02)totalEmissiveRadiance+=diffuseColor.rgb*WORK_TINT*uNight*.62*workLight(vWP)*(.5+.5*clamp(vON.y,0.,1.));}
 ${opts.emis || ''}`);
