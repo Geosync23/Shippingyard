@@ -21,6 +21,10 @@ Goods: every board of a fridge, pantry, shelf or bathroom is a `place` of goods/
 **Hands are busy**: paper and paints, needles and wool, a board on the table (`busy`, `meal`) follow the pose and words of the resident.
 **`stage.js`**: in the middle of the living room (117 of 123 homes) stands what somebody is busy with, one large scene for every hobby: drums, a boat on trestles, a bicycle upside down, a fort of books, a quilt with its machine. Piece `stage` in the plan. The train of the model railway drives from seven to ten.
 **`finds.js`**: sixteen small discoveries, two or three in a flat, always the same ones (`choose`): mouse (comes out after nine when nobody is near), goldfish, cuckoo clock (every full hour, three minutes late), snow globe, paper plane, ship in a bottle (lamps after dark), single socks, bears' tea party (weekends), duck parade (Sundays), spider in a hammock, cat on the sweeper (when nobody is at home), dancing flower (when somebody makes music), house of cards; in halls: a door for somebody very small, a gnome before five in the morning, and the train. A tap (`pick` gives `{kind: 'find', title, text}`) shows a card and starts something. New one: an entry in `FINDS` with fits, at, parts, step. What a resident puts on the same place goes first.
+**`craft.js`**: one or two things for the job of whoever lives there, told from the words of the job title (typewriter and crumpled paper, hats, projector, dumb-bells, sea chest, model crane). At the foot of a free wall, else in a free corner. New job: a line in `CRAFT`; its coat in `who.js`, `work`.
+**A house one looks through** (`town/inside.js`) shows its homes with the simple picture: `make(E, plan, home, f, {clip})`, cut at the height of the uniform `clip`, without goods and moving things. The cut never lies just above a floor.
+**The roof** of Linnet Court: `ROOF.n4` in homes.js (places), `view/town/washline.js` (washing from `sim.town.washing.n4`, watering can, basket, coffee), `sim/town/roof.js` (residents).
+**When something needed stands in the way** (toilet, bed, table), `furnish` starts again with other places, up to eight times.
 **`tokens.js`**: things of a story. Residents keep `home.tokens = [{id, k, at, from}]`; at = doormat, outside, table, hall, bed; k = letter, note, dish, emptydish, drill, cake, flowers, book, keys, umbrella, eggs, soup, present, photo, bag; anything else is a parcel in brown paper. `from` hangs a paper tag on it.
 **Plates** follow what is eaten (`served`: pasta, soup, bread, egg, cake, fish).
 **`who.js`** makes a home readable from the picture: `emblem` a large thing on the wall for every hobby (living room, study, hall), `family` photographs with as many heads as people, `work` the coat of the job from `home.people`, `growth` strokes of the children, `touches` wireless and spectacles of the old, bottles and boxes of sharers. They take the first places of `plan.art` in a room.
@@ -34,13 +38,12 @@ Furnishing: median 2 to 3 ms a home, up to 40 ms for the first ones after the st
 n4 with floor 2 open, whole page with shadows: 182 calls and 667,000 triangles from 30 m, 213 and 830,000 from 9 m (before: 337 and 1.8 million). Other houses, floors and distances looked at: 136 to 199 calls, 505,000 to 653,000 triangles. The four flats and the hall take about 150,000 of it, three fine rooms another 130,000. The rest was saved by `src/view/close.js`: when the camera looks down on a small piece of ground, the large meshes of the land are drawn in squares of 45 m, trees only near by, sea, boxes, port and hub not at all. `E.closeOff = true` shows the picture without it, for comparing.
 
 ## Weak or missing
-- Roof garden and washing lines are not used by residents yet (folk has it on its list).
 - Kitchens of cottages get no extra furniture: with it places could not be reached.
 
 ## Looking at it
 `homeroom.mjs`: a view may name a room, a kind of furniture (`stage`, `table`) or a discovery (`mouse`, yaw 90 = from the front), and another home before an `@`; `night` = 22:10.
 
 ## Next steps
-1. Not seen in a picture yet: bins being carried out, neighbours talking on the stairs, a child asleep, notices about birthdays and cats, cards and parcels in the letter boxes.
-2. A resident at the stage of the hobby (drums, boat) instead of the sofa: folk would need a use for the piece `stage`.
-3. Opening: the first frame of n4 and s5 takes 47 to 49 ms of processor time on the busy machine, the rest stays under 25.
+1. Not seen in a picture yet: bins being carried out, notices about birthdays and cats.
+2. Opening: what is still above 25 ms on the busy machine are single models of bought things (yoga mat, toolbox, monstera), made by goods in portions of its own.
+3. A person asleep brings a blanket of its own that lies on the one of the bed.
