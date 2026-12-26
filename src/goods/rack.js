@@ -3,7 +3,7 @@
 import { BY_ID } from './catalog.js'; import { hash } from '../sim/rng.js';
 const R = (a, b, c = 0) => (hash(a, b, c) % 10007) / 10007, CM = .01, PI = Math.PI;
 // may these be put on top of each other?
-const PILE = { tin: 5, sardine: 6, carton: 4, tubflat: 3, cheesebox: 5, eggbox: 4, traypack: 4, butter: 5, soapbar: 4, pralines: 4, tissuebox: 4, notecube: 5, paperpack: 9, longbox: 5, rollpack: 2, loaf: 2, folded: 5, rolls: 2, tubclear: 3, tub: 3, fillet: 3, wholefish: 2, bandage: 3, matchbox: 5, book: 6, taperoll: 5, wrapbar: 7, stick: 5, salami: 3, cheeseroll: 4, corn: 4, carrots: 3, plates: 1, dogbowl: 3, birthday: 4, sandwich: 2, flatbread: 6, gamebox: 4, plasters: 3 };
+const PILE = { tin: 5, filmtin: 8, sardine: 6, carton: 4, tubflat: 3, cheesebox: 5, eggbox: 4, traypack: 4, butter: 5, soapbar: 4, pralines: 4, tissuebox: 4, notecube: 5, paperpack: 9, longbox: 5, rollpack: 2, loaf: 2, folded: 5, rolls: 2, tubclear: 3, tub: 3, fillet: 3, wholefish: 2, bandage: 3, matchbox: 5, book: 6, taperoll: 5, wrapbar: 7, stick: 5, salami: 3, cheeseroll: 4, corn: 4, carrots: 3, plates: 1, dogbowl: 3, birthday: 4, sandwich: 2, flatbread: 6, gamebox: 4, plasters: 3 };
 const memo = new Map();
 // {cap, P: [{x, y, z, ry, rx, f}], seq: order in which they arrive (n pieces = the first n of seq)}
 export function standing(id, s) { const key = `${id}|${s.w.toFixed(3)}|${s.d.toFixed(3)}|${s.h.toFixed(3)}`; let q = memo.get(key); if (!q) { const it = BY_ID[id]; q = it.how == 'heap' ? heap(it, s) : rows(it, s); q.cap = q.P.length; memo.set(key, q); } return q; }
