@@ -50,7 +50,19 @@ A command over about 130 KB does not start: write big files with the Write tool,
 ## The camera sees it (`story/clear.js`)
 - `Sight.look(target, wish, o)` tests the line from the thing to the camera against shapes the simulation knows: containers (also on ships), ships, houses, the hub, shelves of the open shop, the parked van. If something is in the way it takes the nearest free direction, or comes nearer. 0.7 ms, three times a second.
 - Not known to it: cranes, lamp posts, trees, people, belts and chutes. Over belts the camera therefore looks down steeply. In a home it stands on the room's side of the thing (`roomYaw`).
+- A long way (over 110 m) is a cut, never a flight. While it waits one looks in on the person it is for (`visit`), if they are at home.
 - To check it: pictures at every change of station and every 12 s, not only at chosen moments.
+
+## Seen and measured last
+- Followed to the closing card in pictures: seeds 5, 7, 9, 12, 14, 21, 23, 28, 33, 35 from 07:00 to 17:00, about half upright, half sideways. In node also 31 to 37 from 03:00 to 21:00: 289 to 477 s of real time.
+- The evening round waits until 18:30 for a followed parcel (`V.waits`). Later ones go with the morning round.
+- From a shelf: 45 to 75 s. The end comes 45 minutes after it was put away, or earlier when somebody uses it.
+
+## Still weak
+- Crane legs and lamp posts may cross the picture for a moment. In the entrance of Linnet Court the canopy can hide the courier.
+- What goes into a pantry or cupboard is behind a door: the bubble marks it, the thing itself is not seen.
+- Of the season's goods only a few stand in shops (homewares, books, hardware): the market fills its shelves by its own rules (`rules.js`).
+- A game that begins with `S.next(like)` gets no history; `S.next(null, id)` begins a certain one.
 
 ## Things of the season (`list6.js`)
 - Autumn and the first of midwinter, and things nobody needs. `say=` = a word about an ordinary thing, told on the way.

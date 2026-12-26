@@ -12,9 +12,9 @@ sprucetea | Spruce tip tea | heron | 9x12x9 | .15 | 8.5 | 24 | tin square=1 | fo
 # household | For the house | 3406.00 | household | living | life=0
 longcandle | Six long candles for the dark half of the year | mistral | 24x26x9 | .7 | 12 | 12 | candlesticks | cream/honey;Red=red/brass;Pine=forest/brass | marks=fragile use=order pop=5
 driedflowers | Dried flowers | none | 16x34x16 | .15 | 11 | 10 | bouquet s=lavender | plum/moss/tan;Straw=honey/walnut/cream | hs=0604.90 sold=household+garden use=order pop=5
-windowstar | Star for the window | lumo | 34x46x20 | .5 | 24 | 8 | paperlamp | honey/white;Red=red/honey | hs=9405.41 marks=fragile pop=5
+windowmoon | Paper moon for the window | lumo | 34x46x20 | .5 | 24 | 8 | paperlamp | honey/white;Red=red/honey | hs=9405.41 marks=fragile pop=5
 leafbasket | Basket for leaves, or a cat | drift | 38x26x38 | 1.1 | 29 | 6 | basket s=tall | tan/walnut | hs=4602.19 home=garden sold=household+garden pop=5 say=The label says leaves. The cat has read it differently.
-drafts | Draught mouse, very long | wag | 60x10x10 | .8 | 17 | 6 | toymouse | grey/pink;Forest=moss/coral | hs=6307.90 home=hall sold=household+pets say=It lies in front of the door and keeps the wind out. It has one job.
+drafts | Mouse, retired | wag | 12x4x5 | .02 | 4 | 60 | toymouse | grey/pink;Forest=moss/coral | hs=9503.00 home=living sold=pets say=It was chased for nine years. Now it would like to sit on a shelf.
 # textiles | Fabrics | 6301.20 | household | bedroom | life=0
 harvestblanket | Blanket in the colours of the hill | woolly | 38x14x30 | 1.7 | 79 | 4 | blanket | rust/honey/wine;Pine=forest/cream/red | home=living pop=5
 winterquilt | Quilt for very cold rooms | drift | 48x26x36 | 3.2 | 149 | 2 | quilt | wine/cream/forest | hs=9404.40
@@ -26,14 +26,13 @@ woolsocks | Socks from the cold side of the island | woolly | 24x26x6 | .3 | 18 
 kitestorm | Kite for strong wind only | orbit | 80x90x8 | .4 | 26 | 12 | kite | red/sun/navy;Bat=black/violet/coral | flat=1 pk=86x9x9
 shyghost | Night light, a shy ghost | pebble | 20x13x12 | .3 | 24 | 12 | whale | white/cream/ink | home=bedroom sold=toys+household say=It is a whale. It would like to be a ghost for the season.
 # garden | Garden | 6602.00 | garden | garden | life=0
-tulipbulbs | Bulbs to forget until spring | fern | 14x20x6 | .4 | 8 | 24 | seedpack | red/leaf/sun;White=white/leaf/sky | hs=0601.10 sold=garden+hardware
+springseeds | Seeds to forget until spring | fern | 14x20x6 | .4 | 8 | 24 | seedpack | red/leaf/sun;White=white/leaf/sky | hs=1209.91 sold=garden+hardware
 gnomewinter | Gnome in winter clothes | gnomic | 17x36x15 | 2.3 | 31 | 4 | gnome | white/red/forest | hs=6913.90 marks=fragile box=1 say=He has been out there since May. Now he is dressed for it.
 # household | For the house | 9705.10 | household | living | life=0
 gnomesecond | Second gnome, so the first is not alone | gnomic | 17x36x15 | 2.2 | 27 | 4 | gnome | violet/honey/cream | hs=6913.90 marks=fragile box=1 say=Nobody has asked the first one.
-gianteggcup | Egg cup for an enormous egg | heron | 24x17x24 | 1.6 | 39 | 4 | saladbowl | cream/sea | hs=6912.00 marks=fragile say=There is no egg in the box. There was a question about that.
+cakestandsmall | Cake dome for one very small cake | heron | 28x24x28 | 1.3 | 39 | 4 | cakestand | cream/sea | hs=6912.00 marks=fragile home=kitchen sold=kitchen say=For people who find that one is enough, and want it to be seen.
 backclock | Clock that runs backwards | ohm | 31x31x5 | .8 | 45 | 6 | wallclock | black/cream/red | hs=9105.21 marks=fragile box=1 sold=household+electronics say=For somebody who is always late. By evening it comes out even.
 deskduck | Duck to explain things to | tumble | 10x9x9 | .06 | 6 | 60 | duck | white/orange/ink | home=study sold=toys+office say=It listens. Most problems are solved by the second sentence.
 bustcousin | Plaster bust of somebody's cousin | umber | 24x42x22 | 4.8 | 85 | 2 | bust | pink/stone | hs=9703.90 marks=fragile+heavy box=1 sold=art+household say=Nobody knows whose. That is why it was cheap.
-leftmugs | Two mugs that do not get along | heron | 24x10x9 | .7 | 19 | 12 | cupset | coral/teal | hs=6912.00 marks=fragile home=kitchen sold=kitchen say=The handles both want to be on the left.
-quietbell | Doorbell for people who would rather not | plumb | 9x14x4 | .2 | 15 | 24 | smartspeaker | cream/grey | hs=8531.10 home=hall sold=household+hardware say=It whispers. You can say afterwards that you did not hear it.
+leftmugs | Four cups that do not get along | heron | 24x10x9 | .7 | 19 | 12 | cupset | coral/teal | hs=6912.00 marks=fragile home=kitchen sold=kitchen say=All the handles want to be on the left.
 `;
