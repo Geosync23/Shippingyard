@@ -65,7 +65,7 @@ A real phone, real thumbs, the sound. Teaching sheets are skipped by the automat
 
 ## Paused here: exact next steps
 1. Touch tests: `touch.cjs` now takes many games in one page load and prints what was reached (`K.info`). The first such run was stopped by a pause. Repeat it: `tug:small@412x915@secs=240 crane:first@412x915@skill=lazy@secs=25 crane:hold@915x412@skill=.5@secs=100 truck:hurry@915x412@skill=.5@secs=90@quit=85 stow:weight@915x412@secs=60` with `t=600&due=F1.feeder`; then `tug:night@915x412` with `due=B1.ocean`, clumsy players, `customs` and `lead`.
-   Known from before: crane, stowage and truck work at 412x915 (first level). In the first touch test of the **tug** the ship hardly moved.
+   Known from before: crane, stowage and truck work at 412x915 (first level). The **tug** is too slow by touch: second test, 236 s of play brought the ship from 80 m only to 52 m, no line on at the end; the automatic player that writes to the rules directly needs about 170 s for all of it. Look first at what happens to the thumb after "Make fast" is tapped, and compare `w.ux, w.uz` with the wish.
 2. `customs` and `lead` are hidden (`mood: '_'` in their index.js). Never seen: any picture of `lead`, `customs` after the picture got brighter, both by touches. If they are good: customs `mood: 'people'`, lead `mood: 'run'`.
 3. Truck: look at the higher camera with a box on (new, not seen).
 4. First minute of the crane, idea: no sheets that stop the game, but short hints in the picture (a moving thumb) at the moment they matter; begin with the empty hook just above the first box; more reward for a good landing (dust, a horn from the truck).
