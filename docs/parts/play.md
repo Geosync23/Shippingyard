@@ -67,14 +67,14 @@ Every house except the hotel has a game now. All were played with simulated touc
 | A colour in mind | `paint` | Hobb's Hardware | end | end | yes |
 | It crackles | `radio` | Wire and Valve | end | end | yes |
 | One key is wrong | `piano` | The Loose Halyard | end | end | yes |
-| Who first | `triage` | Quay Clinic | end | end (storm, before the last tuning) | yes |
+| Who first | `triage` | Quay Clinic | end | end | yes |
 | The other sock | `socks` | Soap and Tide | end | end | yes |
-| Hold still | `still` | Paws and Claws | end | end | not tried |
+| Hold still | `still` | Paws and Claws | end | end | yes |
 | What happened here | `claims` | Ledger and Pine | end | end | yes |
-| Counts to eight | `eight` | The Second Half | end | end | not tried |
+| Counts to eight | `eight` | The Second Half | end | end | yes |
 | The torn card | `torn` | Say It Twice | end | end | yes |
 | The right shelf | `shelve` | Linnet Library | end | end | yes |
-| The tallest pile | `pile` | Lantern Books and Toys | end | end | not tried |
+| The tallest pile | `pile` | Lantern Books and Toys | end | end | yes |
 
 Also finished today: the shift leader and Eggs last sideways, the market's whole week (7 of 7 days, one star for the tester), Locker nineteen in both shapes with all four jobs of hub and town (it has no end of its own: after each shift one chooses "Enough for now").
 The tester knows the answers and only plays them badly on purpose. How hard a game is for a person has not been measured.

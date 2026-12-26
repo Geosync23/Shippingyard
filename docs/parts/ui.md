@@ -81,6 +81,6 @@ The map on the page Main Street cuts itself into strips between houses; a house 
 **Following a person** (`shell.js`): `fold()` makes the card a strip (`ui.slim`; a `sub()` may show what somebody does), `indoors()` opens the house on their floor and closes it again, `aside()` turns the view when a house stands in between. **Taps**: `near()` in engine.js looks up to 18 px round about the finger when it meets nothing; a tap on land from more than 260 m flies there.
 
 ## Afternoon of 26 December
-Pictures of their own (`OWN`) for hairdresser, school, pub, fire station, vet, florist and hotel; the hotel's has not been seen in the page. A game can belong to two houses (`also: ['homewares']` beside `place`). Play has a list "By house"; "Pick one for me" offers a short game of this hour for the first four (list EASY in `menu.js`).
+Pictures of their own (`OWN`) for hairdresser, school, pub, fire station, vet, florist and hotel. A game can belong to two houses (`also: ['homewares']` beside `place`). Play has a list "By house"; "Pick one for me" offers a short game of this hour for the first four (list EASY in `menu.js`).
 Following: `E.posOf` takes people from the simulation, not from the crowd. The crowd only knows whom it draws, so whoever was in a closed house was looked for at the middle of the port.
 The pause button acts on pointerdown: while another finger holds something the browser sends no click.
