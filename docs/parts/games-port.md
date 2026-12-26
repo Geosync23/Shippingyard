@@ -78,6 +78,7 @@ All six are in the menu. Played by real touches: every game at both shapes at le
 - **Locker**: `THINGS`: 18 real goods from the list of goods, each with a line and a condition. At most one per shift and not on two days running, except for three stars. A cactus for a bad day.
 - **Level**: the first one not yet done well; wind, rain and night choose theirs (`level`).
 - **Tug**: the page opens again for it (`pending` in the saved life), then the shift goes on where it was. Leaving in the middle of a shift costs nothing: the day has not happened.
+- **Hub and town** joined on 26 December: belt patrol (jam), label desk, till at the market (eggs), cook (pass); the last two only at hours when the place is open (`hours`). First week by `lifetest`: the first of them on day four.
 - **To add a job from the hub or the town**: a line in `JOBS`, `WHY`, `AFTER`, `MEET`, `GOOD`, `BAD`, `FINE`. `node tools/play/lifetest.mjs 40` plays two lives and lists doubles and the rhythm of the locker.
 
 ## Twists, second round
