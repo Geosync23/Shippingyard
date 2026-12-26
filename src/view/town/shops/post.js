@@ -1,7 +1,9 @@
 // MAIN STREET POST OFFICE: granite, navy and brass, high windows, pigeon holes, a map of the world as seen from Port Linnet. The parcels that wait are the real ones.
 import { P, T, m, PI, H2, rnd, write, framed, ceiling, backroom, hang, deskTill, smallShelves, THINGS, DRAW, ball, at, HAND, SER } from './small.js';
 import { tube } from './scenes.js';
+import { pieces } from './bits.js';
 import * as Up from './aloft.js';
+export const things = pieces({ sofa: P.blue, wood: P.oak, dark: P.ironD, a: P.red, b: P.marigold });
 export const atlas = 2048, cut = 2.6, shelves = smallShelves;
 const NV = m('#23415f', { r: .42 });
 export const look = { side: NV, board: P.oak, back: m('#d9cfb6', { r: .8 }), counter: P.walnut, panel: m('#7a5236', { r: .45, t: T.cab }), top: m('#dcd7cb', { r: .15 }), base: P.ironD, accent: P.brass, table: P.walnut, till: P.brass, door: NV, lip: P.brass };
