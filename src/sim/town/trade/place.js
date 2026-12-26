@@ -8,7 +8,7 @@ export class Place extends Shop {
   leave2(c) { this.inside.delete(c); for (const t of this.tills) { const i = t.line.indexOf(c); if (i >= 0) t.line.splice(i, 1); if (t.now === c) t.now = null; } for (const q of [...c.bag, ...c.belt, ...c.hide]) this.lots.used(q.lot, q.n, 'left behind'); this.P.A.sit[c.p.i] = 0; }
   result() { return { bag: [], got: [], had: [], missing: [], paid: 0 }; }
   // sits down on a seat of the plan {x, z, ry, from, lv} and gets up again; whoever sits there owns seat.by
-  *sitdown(p, s, pose = 'sit', lie) { const f = s.from || s, L = this.lv[s.lv || 0]; s.by = p; yield* this.go(p, f.x, f.z, { lv: s.lv }); if (p.gone) return; if (this.trade.town.seen(this.b, L.f)) yield* this.P.line(p, s.x, s.z, s.ry, .8); else this.P.put(p, s.x, s.z, s.ry, L.y, L.grid); this.vis(p); this.P.A.sit[p.i] = lie ? 0 : 1; this.P.pose(p, pose, s.ry); }
+  *sitdown(p, s, pose = 'sit', lie) { const f = s.from || s, L = this.lv[s.lv || 0]; s.by = p; yield* this.go(p, f.x, f.z, { lv: s.lv }); if (p.gone) return; if (this.trade.town.seen(this.b, L.f)) yield* this.P.line(p, s.x, s.z, L.y, .8); else this.P.put(p, s.x, s.z, s.ry, L.y, L.grid); this.vis(p); this.P.A.sit[p.i] = lie ? 0 : 1; this.P.pose(p, pose, s.ry); }
   *getup(p, s) { const f = s.from || s, L = this.lv[s.lv || 0]; if (s.by == p) s.by = null; this.P.A.sit[p.i] = 0; this.P.pose(p, 'stand'); if (p.gone) return; if (this.trade.town.seen(this.b, L.f)) yield* this.P.line(p, f.x, f.z, null, .8); else this.P.put(p, f.x, f.z, s.ry, L.y, L.grid); this.vis(p); }
   // money that does not come over the counter: premiums, the grant of the town
   earn(from, n) { this.trade.town.money?.move?.(from, this.id, n); }
