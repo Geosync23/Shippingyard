@@ -8,10 +8,10 @@ Read this first if you are new here, in another session, or if your memory has j
 - **Port and hub**: complete, run for days without errors; the hub has a lounge, corners and pools of light since this round.
 - **Main Street**: four blocks from the hub to the hotel. 24 businesses, all with staff, goods, customers and their own page (Watch, Inside, People, Links, mostly Play). Blocks A to C stand in `townplan.js` and `townplan_c.js`, block D west of Harbour Road in `townplan_d.js` (hairdresser, school, pub, fire station, florist, vet, hotel; `READY_D` holds what is joined).
 - **The story of the package**: ship to use in 4:45 to 7 minutes, with "Go on to the next hand"; walked by touch to the end (docs/parts/goods.md).
-- **Games**: 37 or so in the menu, by mood and by house; list with state in `docs/parts/play.md`. All played to the end by simulated touch, none by a person.
+- **Games**: 37 in the menu, by mood and by house; list with state in `docs/parts/play.md`. All played to the end by simulated touch, none by a person.
 - **Town talk**: other stories at every visit; about twenty-four kinds.
 
-**The last preview is commit `4e19a5d`** (built from a clean copy with `--min`; the owner has the link, it is left out here because this repository is public). Checks on it: phone format by day and evening without errors, 24 h of everything with seed 4242. In the hours before: 48 h with seeds 11, 29, 41, 44 h with 57, 24 h with 2727 and 3030, all clean at the end.
+**The last preview is commit `4e19a5d`** (built from a clean copy with `--min`; the owner has the link, it is left out here because this repository is public). Checks on it: phone format by day and evening without errors, 24 h of everything with seed 4242 clean. In the hours before: 48 h with seeds 11, 29, 41, 44 h with 57, 24 h with 2727 and 3030, all clean at the end.
 
 **First things next time**
 1. What the owner reports from the phone. Nobody here has ever tested a real phone or heard the sound.
