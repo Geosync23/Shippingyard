@@ -70,5 +70,14 @@ Order: 1. facades: streets as picture, seven fronts and yards, the arch moved, b
 - Linnet Library: seats of stone on both sides of a level way in, x 670.4 to 675.3 and 678.7 to 683.6, z -500 to -498; the two linnets at x 669.5 and 684.5.
 - North of Orchard Lane: plots at x 606 to 637 (gate at x 617), pond at x 638 to 692 (gate at x 653.5). No door, no work there yet.
 
+## 9. Growing one place at a time
+**Only when nothing else is open**: review points, unfinished games and faults always come first. Then the town grows by one business or one house at a time, and each is complete before the next begins: outside, inside, people, goods, day, figures, stories, cards, one job if it suits, tested for 24 h with everything, seen by day and night on a phone's format, within the budget (1.2 million triangles, 300 calls, 25 ms a step; the whole simulation at most about 1 ms a tick on a quiet machine).
+
+Room: the west side of Harbour Road opposite Main Street (flat ground, x 330 to 398, z -580 to -480) as block D; the meadow east of Mill Lane; upper floors and yards of what stands.
+
+Order (what the town lacks most, and what makes new ties between people):
+1. **Hairdresser** (small: gossip as a trade; feeds Town talk) · 2. **School** with a yard (the children leave town every morning; now they stay) · 3. **Fire station** (rare, but everybody looks) · 4. **Pub with a small stage** · 5. **Florist** (weddings, funerals, apologies) · 6. **Vet** (dogs, hens, Mops) · 7. **Bicycle and repair shop** · 8. **Small hotel** (sailors, cruise guests, somebody without luggage) · 9. **Church hall** (choir, chess, flea market) · 10. further apartment houses, two at a time, with the people the new places need.
+Each new place starts as a plan file like `townplan_c.js`, behind a switch, and is joined when it runs.
+
 ## If it gets too much
 Fallback, agreed: the town becomes a page of its own. Port and hub are then replaced there by a small calculation with the real figures (what arrives when), and the ride in the van hides the change. To keep that door open: town code never reaches into port or hub internals, only through `courier`, `shop.pallet`, the portals and the lots' `from`.
