@@ -41,6 +41,6 @@ n4 with floor 2 open, whole page with shadows: 182 calls and 667,000 triangles f
 `homeroom.mjs`: a view may name a room, a kind of furniture (`stage`, `table`) or a discovery (`mouse`, yaw 90 = from the front), and another home before an `@`; `night` = 22:10.
 
 ## Next steps
-1. Look at: bins being carried out (camera), neighbours on the stairs from a better side, a gnome before five, notices about birthdays and cats, cards and parcels in the letter boxes.
+1. Not seen in a picture yet: bins being carried out, neighbours talking on the stairs, a child asleep, notices about birthdays and cats, cards and parcels in the letter boxes.
 2. A resident at the stage of the hobby (drums, boat) instead of the sofa: folk would need a use for the piece `stage`.
 3. Opening: the first frame of n4 and s5 takes 47 to 49 ms of processor time on the busy machine, the rest stays under 25.
