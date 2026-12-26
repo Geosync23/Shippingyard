@@ -55,3 +55,5 @@ A board with the stories of Main Street (folk: `sim.town.folk.days.stories`), bu
 
 ## Cards of the town
 Shelf (`slot`), machine, till or furniture (`fixture`, words in `src/ui/fixtures.js`), resident (at home, visiting or outside; the floor is opened first). "See its journey" and "Follow something from the shelf" open goods' story of one thing. Tests with real taps: `tools/cardtest.cjs`, `tools/journeytest.cjs`.
+
+**Every business is a place.** `shell.js` puts each entry of `town.biz` into Places (`biz:<id>`). The card (`place.js`, `shop`) has a way up for `shopFloors`, a street view from the side the house faces, the homes of its people, and, when it is closed, who works there and what they do now. Play shows games with `place: '<shop id>'` (`'home'` for homes) in their `game({...})`; the page of such a game opens the shop behind it (`Menu.house`). A parked car says whose it is; a tap on the ground names street, green or yard (`areaName`).
