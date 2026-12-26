@@ -6,7 +6,7 @@ export const LEVELS = [
   { id: 'first', name: 'First boxes', text: 'A calm morning. Six boxes, ship to truck', moves: 6, par: 46, near: true, tol: .75, assist: 1, light: 9.2 * 60, want: w => !w.loadOk && deck(w) >= 6 },
   { id: 'hold', name: 'Down into the dark', text: 'Covers off, then blind between the rails', moves: 7, par: 48, near: true, halt: 4, tol: .6, assist: 1, light: 12 * 60, want: w => !w.loadOk && deck(w) <= 2 && hold(w) >= 5, also: w => !w.loadOk && hold(w) >= 5 },
   { id: 'wind', name: 'The wind has opinions', text: 'Gusts from the sea. Light boxes fly', moves: 5, par: 56, near: true, tol: .6, assist: 1, wind: .75, light: 16 * 60, want: w => !w.loadOk && deck(w) >= 6 },
-  { id: 'both', name: 'Never travel empty', text: 'Boxes on and boxes off, turn about', moves: 10, par: 40, halt: 5, tol: .55, assist: 0, light: 18.6 * 60, want: w => w.loadOk },
+  { id: 'both', name: 'Never travel empty', text: 'Boxes on and boxes off, turn about', moves: 7, par: 46, near: true, halt: 4, tol: .55, assist: 0, light: 18.6 * 60, want: w => w.loadOk },
   { id: 'night', name: 'Night shift', text: 'From the cabin, by floodlight', moves: 7, par: 58, near: true, halt: 3, tol: .55, assist: 0, wind: .4, view: 'cabin', light: 23 * 60, want: w => deck(w) >= 4 },
   { id: 'rush', name: 'Before the tide', text: 'Six minutes. The neighbour is counting too', time: 360, par: 36, near: true, halt: 2, hurry: true, tol: .5, assist: 0, wind: .3, light: 6.4 * 60, want: null },
   { id: 'open', name: 'Open crane', text: 'No clock. Stay as long as you like', moves: 60, par: 45, tol: .6, assist: 1, want: null },
