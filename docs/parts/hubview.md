@@ -54,5 +54,5 @@ Day and night, 412x915, from 420 m to 1.6 m, from inside under the roof. Not loo
 - Parcels outside the picture (five metres of margin for shadows) are not sent to the graphics card; the place of each trailer or cage is worked out once per picture, not once per parcel.
 
 ## Changed by shopview while facades paused
-- `src/view/town/trees.js`: the trees of a cell grow in small portions (`*make`, `*grow`, at most 4 ms a picture, nearest cell first). One whole cell at once was the long first picture of the street.
+- `src/view/town/trees.js`: the trees of a cell grow in small portions (`*make`, `*grow`, at most 4 ms a picture, nearest cell first). One whole cell at once was the long first picture of the street. The plain crowns of a cell whose near trees stand use a second material (`ring`) that leaves out everything nearer than the fade; before, smooth crowns stood inside the leaves.
 - `src/view/town/index.js`: `V.pick` and `V.pos` ask the open room first; a shop that was left from inside gives port and landscape back.
