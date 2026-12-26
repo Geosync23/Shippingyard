@@ -17,5 +17,7 @@ import './piano.js';
 import './triage.js';
 import './socks.js';
 import './still.js';
+import './claims.js';
+import './eight.js';
 import './turnout.js';
 import './yard.js';
