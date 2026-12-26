@@ -57,6 +57,18 @@ About 540 customers a day in the grocery (residents and visitors), 5,600 pieces,
 - A made thing (bread) on a shelf without `bread: true` is never refilled. The flag now follows from the goods.
 - Quick goods were ordered by what was sold last: sold out means it would have been more, and Saturday is not Sunday. `sku.avg` is counted for an ordinary weekday, 1.3 times when the shelf was empty at closing.
 
+## Block C: seven houses on the same core
+| House | File | What it does |
+|---|---|---|
+| The Slow Gull | `diner.js`, menu in `src/shared/town/menu.js` | parties (`groups`), bookings, `meals` with their way slip, stove, pass, table, sink; the menu is what the larder allows (`can`, `make`); shopping at the market by hand; hatch for fried fish |
+| Lantern Picture House | `cinema.js`, films in `films.js` | `shows()` runs the day, `goer`, seats (`sold`), popcorn, tins by parcel (`filmreel`), the film may break (`snap`) |
+| Quay Clinic, Linnet Library, The Second Half, Ledger and Pine | `place.js` | `visit(p, o)` of each; clinic: worst first, prescription = `res.next` to the pharmacy; library: `loans` (visitors' lots stay in it, residents carry theirs); gym: `gearL`, `course`; office: `files` go from desk to desk, some come from the port's news |
+| Needle and Tide | the normal `shop.js` | `tryOn` in the fitting rooms |
+
+`READY_C` in townplan_c.js says which are open. Hooks a house may have: `begin()` (runs its own guests, no trips from shop to shop), `call()` (what a visitor wants), `extra()` (a task of its own from the start), `line()` (for the test), `ui()`.
+Tests: `node tools/housetest.mjs hours minute seed` (all seven, `WITH=all`, `LOOK=n11:2`), `ID=clinic node tools/dinertest.mjs ..` (one, with its log), `node tools/shopgrid.mjs clinic` (what cannot be reached).
+Mistakes: a floor of a shop and a floor of the house had the same grid name, and a resident on the stairs wiped it (`grid.shop` now protects it). `run`, `party`, `office` are methods of every shop: do not use them as fields. A business with the id `office` took the pensions of the town: the outside account is called `townhall`.
+
 ## Next steps
 1. Pictures of the offer and its price (shopview knows).
 2. The manager's `week` (seven days) has only been run up to three days.
