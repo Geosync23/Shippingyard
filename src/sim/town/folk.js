@@ -6,7 +6,7 @@ import { LIKES, KIDS, AWAY, HOMEWORK, HOMEWORK_C, RETIRED, SHOPJOBS, FIRST2, POS
 const rnd = (s, k) => { s = Math.imul(s ^ (k * 0x9e3779b1), 0x85ebca6b); s = Math.imul(s ^ (s >>> 13), 0xc2b2ae35); return ((s ^ (s >>> 16)) >>> 0) / 4294967296; };
 const looksOld = seed => rnd(seed & 0xffffff, 3) < .16, sizeOf = seed => rnd(seed & 0xffffff, 15);
 const seedFor = (key, test) => { let s = 0; for (let i = 0; i < 400; i++) { s = hash(key, i, 613); if (test(s)) return s; } return s; };
-const CHILD = 1024, LATER = ['diner', 'cinema', 'clinic', 'library', 'clothes', 'gym', 'office'], late = H => BUILDING[H.plan.b].x0 > 606; // block C came later: the first 232 people keep their jobs, its businesses take its own people first, then those who worked out of town
+const CHILD = 1024, LATER = ['diner', 'cinema', 'clinic', 'library', 'clothes', 'gym', 'office', 'hair', 'school'], late = H => BUILDING[H.plan.b].x0 > 606 || H.plan.b[0] == 'd'; // block C came later: the first 232 people keep their jobs, its businesses take its own people first, then those who worked out of town
 export class Folk {
   constructor(sim, town) { this.sim = sim; this.town = town; this.core = sim.core; this.list = []; this.byBody = new Map(); this.jobs = {}; this.visits = 0; this.bought = 0; this.lost = 0; this.needs = new Needs(this); this.days = new Days(this); }
   start(o) { this.needs.start(); this.days.start(o); }
@@ -42,7 +42,7 @@ export class Folk {
     const J = r.job, f = J.hours && J.biz != 'home' ? J.hours[0] : null, trip = J.biz == 'away' || J.biz == 'school' ? 35 : J.biz == 'port' || J.biz == 'hub' ? 62 : 14; r.trip = trip; const own = r.old ? 375 + q(14) * 90 : r.child ? 430 : 420 + q(14) * 110; r.lark = own; r.wakeDay = f != null && f > 240 ? Math.min(own, f - trip - 68 - q(15) * 16) : own; r.sleepFor = r.child ? 600 - (r.age - 4) * 7 : r.old ? 440 : 450 + q(16) * 40;
     r.purse = r.child ? 5 + Math.floor(q(17) * 20) : 120 + Math.floor(q(17) * 380); r.tin = 0; r.wage = r.child ? 0 : r.old ? 38 + Math.floor(q(18) * 14) : Math.round((J.hours ? ((J.hours[1] - J.hours[0] + 1440) % 1440) / 60 : 7) * (10.2 + 2.6 * q(18)) * (/anager|wner|aster|harmacist|octor|entist|rchitect|perator|ontroller/.test(J.title) ? 1.3 : 1)); }
   // ---- bodies: made when somebody is seen for the first time, kept from then on
-  body(r) { if (r.p) return r.p; const P = this.sim.people, p = P.make({ role: 'visitor', seed: r.seed, x: 0, z: -600, y: KERB, grid: 'town', hidden: true, folk: r, log: r.diary, job: r.job.title }); if (!p) return null; p.name = r.name; p.pace = r.pace; const A = P.A, i = p.i; A.acc[i] &= ~(1 | CHILD); if (r.child) A.acc[i] = A.acc[i] & ~(8192 | 128) | CHILD; A.bare[i] = 1; r.p = p; r.i = i; this.byBody.set(i, r); return p; }
+  body(r) { if (r.p) return r.p; const P = this.sim.people, p = P.make({ role: 'visitor', seed: r.seed, x: 0, z: -600, y: KERB, grid: 'town', hidden: true, folk: r, log: r.diary, job: r.job.title }); if (!p) return null; p.name = r.name; p.pace = r.pace; const A = P.A, i = p.i; A.acc[i] &= ~(1 | CHILD); if (r.child) A.acc[i] = A.acc[i] & ~(8192 | 128) | CHILD; A.bare[i] = 1; A.hair[i] = r.hair || 0; r.p = p; r.i = i; this.byBody.set(i, r); return p; }
   dropBody(r) { if (!r.p) return; this.byBody.delete(r.i); this.sim.people.drop(r.p); r.p = null; r.i = -1; }
   of(i) { return this.byBody.get(i) || null; }
   need(r) { return this.needs.now(r); }
