@@ -5,7 +5,7 @@ export const K = { WH: m('#eff1ef', { r: .5 }), WB: m('#e3e7e6', { r: .6 }), ST:
 const R2 = k => { const v = Math.sin(k * 91.7) * 4375.5; return v - Math.floor(v); };
 const { WH, WB, ST, DK, BK, RED, YL, TL, T2, WD, WD2, BL, OR, CARD, GR, SCR, HZ, PAPER } = K, MUG = [RED, YL, T2, WH, BL, OR];
 export const SEATS = []; // where a chair stands: the crowd draws people there as sitting
-const seat = B => { const e = B.top.elements; SEATS.push({ x: e[12], z: e[14] }); };
+export const seat = B => { const e = B.top.elements; SEATS.push({ x: e[12], z: e[14] }); };
 const FAB = {}, fab = mt => FAB[mt.c] ||= { ...mt, r: .95, p: 10 };
 export const chair = (B, x, z, ry, c = T2) => { B.push(x, 0, z, ry); seat(B); const S = fab(c); B.box(S, .01, .47, 0, .44, .075, .45, { b: .025 }); B.box(BK, .01, .425, 0, .38, .03, .38); B.box(S, -.215, .8, 0, .06, .46, .42, { b: .025 }); B.box(BK, -.25, .72, 0, .02, .34, .3, { b: .008 }); B.bar(DK, [-.1, .42, 0], [-.255, .62, 0], .05, .02); for (const e of [-1, 1]) { B.bar(BK, [0, .43, e * .2], [0, .66, e * .25], .03); B.box(BK, .02, .67, e * .25, .24, .025, .05, { b: .01 }); } B.cyl(ST, 0, .26, 0, .022, .022, .32, 8); B.cyl(BK, 0, .16, 0, .035, .035, .16, 8); for (let k = 0; k < 5; k++) { const u = Math.cos(k * 1.257), v = Math.sin(k * 1.257); B.bar(DK, [0, .09, 0], [u * .25, .065, v * .25], .035); B.cyl(BK, u * .26, .027, v * .26, .027, .027, .04, 8, { rx: PI / 2, ry: k }); } B.pop(); }; // faces +x
 const legs = (B, w, d, h, mt = DK) => { for (const i of [-1, 1]) for (const k of [-1, 1]) B.box(mt, i * (w / 2 - .06), h / 2, k * (d / 2 - .06), .05, h, .05); };
