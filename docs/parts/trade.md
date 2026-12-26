@@ -80,3 +80,31 @@ The page opens at any minute. `before()` runs once after `stock()`: customers by
 
 
 - Reported 26 December: the reach check (tools for shop plans) stops with an error in the laundry; the insurers' file towers always hold eight folders more than there are open files.
+
+## Split Ends, the hairdresser (d1, plan and pictures by shopview, waiting for whoever runs it)
+Everything is there except the business: `src/shared/town/shops/hair.js`, inside `src/view/town/shops/hair.js`, outside `src/view/town/blockd.js`. Try it with `EARLY=d1 node tools/build.mjs --out=dist-you` or `EARLY=d1 node --import ./tools/blockc.mjs <test>` (opens the house and the streets of block D without changing a file). Joined with `READY_D = ['d1']`. Without a class of its own it opens as an ordinary shop with one shelf of `bath`.
+
+**What the plan offers.** Every seat: `{id, x, z, ry, seat, pose, from: {x, z}, thing}`.
+| Field | What |
+|---|---|
+| `chairs` 3 | in front of the mirrors. `by` = where the hairdresser stands, `side` = trolley with scissors, `sweep` = from where the hair is swept. The third is a small tug (`child: true`, higher seat) |
+| `basins` 2 | leaning back; `by` = who washes |
+| `dryers` 3 | hoods; `by` = who looks under them |
+| `waiting` 4 | sofa and two chairs at the old magazines |
+| `tills`, posts `desk`, `chair1`, `chair2` | three at work: two cut, one at the desk, basins and broom |
+| `colour`, `kettle`, `broom`, `cat` (three places), `wigs`, `mirror` | places for small doings |
+
+**What the picture reads**, all optional; without it the room lives by itself:
+`biz.chairs[i]` {p, by, k: 'cut' / 'colour' / 'child' / 'wedding', hair: '#colour'} · `biz.floorHair[i]` 0 to 1 (grows with every cut, the broom takes it back to 0) · `biz.dryers[i]` {p} · `biz.heard` [text, ..] (the last one stands on the board) · `biz.cat` 0 hood, 1 basket, 2 till.
+People alone are enough for most of it: seats that turn once more when left, hoods that come down, bubbles over a basin in use, heads in the window that turn towards whoever is near.
+
+**How I imagine the day** (09:00 to 18:30)
+- *Cut*: waits with a magazine, basin 6 minutes, chair 25, pays, looks into the mirror once more, hair on the floor, broom.
+- *Colour*: chair 20 (bowl from `colour`), hood 35 with a magazine, basin, chair 15. Two of these at once make the afternoon long; the cat moves to the hood.
+- *A child's first cut*: the tug, a sweet from the shelf, a parent standing by, somebody holds the lock of hair. Few minutes, loud. It could go into the child's diary.
+- *A wedding*: booked days before, four people from ten o'clock, all chairs, nobody else gets a place, half of the street knows by noon. Ties in with whoever moves in together (folk).
+- *Regulars*: every five to eight weeks, always the same chair, "same as always". A resident's look could really change (length, colour) when folk allows it.
+- *Gossip*: each chair hears something true out of `town` (who bought a bed, who argues, who won at darts), changes a small thing and passes it on: into `biz.heard`, into Town talk with "Heard at Split Ends", and to the next in the chair. After three chairs it is quite different. That is the trade here; money is made on the side.
+- *Goods*: shampoo and towels from the hub by van; one shelf and the round table sell.
+- *A job for players*: a cut by feeling: the customer says what they want in their own words, the mirror shows what comes of it.
+

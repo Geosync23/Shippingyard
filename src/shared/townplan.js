@@ -1,6 +1,7 @@
 // THE FIRST STREET OF THE TOWN: two blocks of Main Street, north of the parcel hub. Plain data, no three.js: simulation, picture and address book read it. Contract: docs/TOWN.md
 // Same axes as layout.js (+x east, +z south, metres). The ground here is flat: carriageway y = 0, pavements and ground floors y = KERB.
 import { BUILDINGS_C, SHOPS_C, STREETS_C, READY_C } from './townplan_c.js'; // block C, joined on 26 December
+import { BUILDINGS_D, SHOPS_D, STREETS_D, READY_D, OPEN_D } from './townplan_d.js'; // block D, house by house
 export const KERB = .15;
 export const AREA = { x0: 418, x1: 706, z0: -594, z1: -440 }; //      everything inside is the town's
 // ---- streets: centre lines and widths. drive = carriageway with parking bays, walk = pavement on each side
@@ -11,7 +12,8 @@ export const STREETS = [
   { id: 'orchard', name: 'Orchard Lane', a: [424, -564], b: [600, -564], drive: 6, walk: 2 }, //         cottages on its north side, back yards of Main Street on its south side
   { id: 'back', name: 'Dray Lane', a: [424, -460], b: [600, -460], drive: 7, walk: 1.2 }, //             service lane south of the shops: lorries for the grocery and the big shops
 ];
-for (const c of STREETS_C) { const s = STREETS.find(s => s.id == c.id); if (s) s.b = c.b; else STREETS.push(c); } //      the old streets go on to Mill Lane
+for (const c of STREETS_C) { const s = STREETS.find(s => s.id == c.id); if (s) s.b = c.b; else STREETS.push(c); }
+if (OPEN_D || READY_D.length) for (const c of STREETS_D) if (!STREETS.some(s => s.id == c.id)) STREETS.push(c); //      the old streets go on to Mill Lane
 // ---- buildings. front: side that faces the street ('s' or 'n'). fl = floor heights from the ground up. flats = homes on each upper floor (first number: ground floor)
 // shop = id of the business on the ground floor (furniture: two floors). yard = open space behind, down to the lane
 const B = (id, name, x0, x1, z0, z1, front, o) => ({ id, name, x0, x1, z0, z1, front, ...o });
@@ -35,7 +37,7 @@ export const BUILDINGS = [
   // cottages north of Orchard Lane, gardens behind them
   ...Array.from({ length: 8 }, (_, i) => { const x = 428 + i * 20 + (i > 3 ? 12 : 0); return B('c' + (i + 1), ['Fig', 'Plum', 'Quince', 'Pear', 'Cherry', 'Medlar', 'Damson', 'Russet'][i] + ' cottage', x, x + 11, -582, -573, 's', { street: 'orchard', house: 1 + i * 2, fl: [2.8, 2.6], flats: [1, 0], cottage: true, style: i % 2 ? 'shingle' : 'clapboard', roof: 'gable', yard: [x - 4, -594, x + 15, -569] }); }),
 ];
-BUILDINGS.push(...BUILDINGS_C);
+BUILDINGS.push(...BUILDINGS_C, ...BUILDINGS_D.filter(b => READY_D.includes(b.id)));
 export const GREEN = { id: 'green', name: 'Linnet Green', x0: 464, x1: 497, z0: -500, z1: -464 }; //      small park: trees, benches, playground, a stage for music, market stalls on some days
 export const BUILDING = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
 export const floorY = (b, f) => { let y = KERB; for (let i = 0; i < f; i++) y += b.fl[i]; return y; };
@@ -52,7 +54,7 @@ export const SHOPS = [
   { id: 'hardware', b: 's1', name: 'Hobb\'s Hardware', sells: ['hardware', 'garden'], by: 'both', staff: 4, hours: [450, 1080] },
   { id: 'electronics', b: 's2', name: 'Wire and Valve', sells: ['electronics', 'music'], by: 'van', staff: 3, hours: [570, 1110] },
 ];
-SHOPS.push(...SHOPS_C.filter(s => READY_C.includes(s.id))); //      the others keep their doors shut until they run
+SHOPS.push(...SHOPS_C.filter(s => READY_C.includes(s.id)), ...SHOPS_D.filter(s => READY_D.includes(s.b))); //      the others keep their doors shut until they run
 export const SHOP = Object.fromEntries(SHOPS.map(s => [s.id, s]));
 // ---- homes: one record per flat or cottage. n = number on the floor from west to east, street side first. The rooms inside: src/shared/town/homes.js
 export const HOMES = []; for (const b of BUILDINGS) b.flats.forEach((c, f) => { for (let n = 0; n < c; n++) HOMES.push({ i: HOMES.length, id: `${b.id}.${f}.${n}`, b: b.id, floor: f, n, of: c, street: STREETS.find(s => s.id == b.street).name, house: b.house, flat: b.cottage ? 0 : f * 10 + n + 1 }); });

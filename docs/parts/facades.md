@@ -84,3 +84,5 @@ Longest steps by the clock of the thread itself (a busy machine does not falsify
 - Not tested: a real phone (the longer window shader above all), sound.
 
 **Library, open to the dome** (by shopview): `slabs()` leaves a hole for s8, `parapet()` takes `hole`, the dome stands 10.2 m behind the front, over the well of the hall.
+
+**Block D** (by shopview): `blockd.js` in the way of `blockc.js`, one entry per house; `joys_d.js` for its scenes. Comb house: a lock of hair falls from the gable through a comb to the door; the bare west wall carries a picture until d2 stands next to it.

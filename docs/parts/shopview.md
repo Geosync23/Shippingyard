@@ -16,6 +16,7 @@ Seventeen businesses, each its own small world. Plans come from trade (`src/shar
 | `scenes.js` | one small scene for each shop: sparrow, cuckoo clock, cat on the sweeper, mouse, tube post, woodpecker, tin robot, duck, bear |
 | `tags.js` | price tags, one drawing call, painted when an item first appears |
 | `aloft.js` | what hangs overhead (beams, clouds, cloth, washing, `mobiles`, garlands, ropes), `pictures` on walls, `trail` on floors, `board` = words that follow the simulation |
+| `mirror.js` | mirrors that reflect: the shop and its people are drawn a second time from behind the glass, 560 points at the longer side, every second picture, only from inside, within 16 m and in front of it. One picture for all mirrors of one wall |
 | `bits.js` | `pieces({sofa, wood, dark, a, b})`: some forty pieces of furniture in the colours of a shop |
 | `fx.js`, `reel.js` | flames, mist, aquarium, many small things; the films |
 | `<shop>.js` | the shop's own look: `look`, `rooms`, `shelfLook`, `art` (drawn signs), `things`, `shelves`, `dress(K)` |
@@ -71,6 +72,9 @@ Tapping from above: a tap on the middle of a visible place on a shelf finds good
 | Clinic, library, clothes, gym, offices | 379,000 to 659,000 | 134 to 200 |
 
 Opening, eleven floors, processor time of the longest step: 15 ms (library gallery), the others 7 to 12.
+
+## Split Ends (block D, first house)
+Outside in `blockd.js` and `joys_d.js` (striped pole that turns, a sparrow on the long lock), inside `hair.js`; the day is described in trade.md. `EARLY=d1` in front of a build or test opens it (tools/early.mjs). To find: heads that listen, the cat on the warm hood, twelve haircuts nobody dared, the board of things heard, a tug as a seat for children.
 
 ## Next steps
 1. Right over the fruit the page now draws 880,000 triangles and 215 calls (the market from 28 m: 756,000 and 244).

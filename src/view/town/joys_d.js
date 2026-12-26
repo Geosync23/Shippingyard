@@ -1,0 +1,8 @@
+// SMALL SCENES OF BLOCK D, in the way of joys_c.js
+import { KERB, floorY } from '../../shared/townplan.js'; import { HOUSE } from '../../shared/town/fronts.js'; import * as K from './mats.js';
+const { M, m } = K, PI = Math.PI, Q = PI / 2, Y = KERB;
+export function scenesD(E, say) { const b = HOUSE.d1; if (b) { const cx = (b.x0 + b.x1) / 2;
+    { // the striped pole of Split Ends: three colours that climb and never arrive
+      const x = cx + 7.5 - .62, z = b.z1 + .42; say('The pole that never arrives', x, 2.3, z, 160, [q => { const C = ['#c8372d', '#f7ecd9', '#2a6f78', '#f7ecd9'].map(c => m(c, { r: .35 })); for (let k = 0; k < 4; k++) q.surf(C[k], (u, v) => { const a = -(u + k) * PI / 2 + v * 7.5; return [Math.cos(a) * .125, v * 1.5, Math.sin(a) * .125]; }, 4, 36); }], (o, dt, t) => { o.P[0].position.set(x, 1.56, z); o.P[0].rotation.y = -t * .9; }); }
+    { // the end of the long lock has a life of its own: a sparrow swings on it
+      const y = floorY(b, 1) + .3, x = cx + .85, z = b.z1 + .7; say('A place with a view', x, y, z, 70, [q => { const A = m('#8a6242', { r: .9 }), W = m('#d9c4a4', { r: .9 }); q.push(0, .07, 0, 0, [1.3, .95, .95]); q.sphere(A, 0, 0, 0, .06, 10, {}); q.pop(); q.sphere(W, .02, .055, 0, .045, 8, {}); q.sphere(A, .055, .14, 0, .042, 10, {}); q.cyl(M.dark, .105, .138, 0, .002, .011, .03, 6, { rz: -Q }); q.box(A, -.11, .08, 0, .1, .012, .04, { rz: .35 }); for (const e of [-1, 1]) q.sphere(M.dark, .075, .15, e * .03, .007, 5); }], (o, dt, t) => { const k = t % 19, h = k < 1.2 ? Math.abs(Math.sin(k * 5.2)) * .12 : 0; o.P[0].position.set(x + .04 * Math.sin(t * 1.3), y + .02 + h, z); o.P[0].rotation.set(0, Math.floor(t / 4.7) * 2.1 % 6.28, .06 * Math.sin(t * 1.3)); }); } } void Y; }
