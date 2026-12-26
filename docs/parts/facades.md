@@ -71,3 +71,15 @@ Longest steps by the clock of the thread itself (a busy machine does not falsify
 2. The hub's plain form keeps its ground in the old pieces (about 70 calls from the hill).
 3. A tap on one of the small scenes could tell its name.
 4. The meadow east of the arch is bare: it waits for block C.
+
+## Block C (26 December)
+- `src/shared/town/fronts.js`: `ALL`, `HOUSE` = every house that stands; `G[id].more` = openings of their own kind (porch, hatch, side windows).
+- `src/view/town/blockc.js`: one entry a house in `BLOCKC`: `front`, `roof`, `special`, `yard`, `open` (draws an opening itself), `ground` and `sideWall` (material), `doors: 1` = it draws its own doors. `A.MORE` = displays in the windows of the new trades.
+- `src/view/town/joys_c.js`: ten small scenes (revolving door, small gull, Captain the dog, score board with the time, paper planes, tortoise, cat with blue paws, linnet, fish, ducks).
+- `streets.js`: `pond`, `plots`, `millside` (neighbours' houses along Mill Lane), third `lane`, the arch at x 705.5. The site grew to x 718 (`SITES.town`, `HOLE`); three old streets in `world/north.js` went.
+- Shop windows: every trade has its own room behind the glass (`SHOPLOOK` and `SHOPS_GLSL` in mats.js). Its number times 100 lies on the seed of the pane. A new trade: a number, a back wall in `shopWall`, a row of things in `shopMid`, else it gets shelves.
+- New tags: 39 bulbs that run, 40 small tiles. Signs: third atlas for x > 607; pictures larger than a sign go to the big one with `big: 1`. `sign(.., {turn})` turns a sign against its wall.
+- The film on the board comes from `films.js` when the page opens; the abacus of Ledger house shows the day since the start. Neither changes while the page stays open.
+- Measured, whole page, 900x560, thousands of triangles / calls: Mill Lane to the west 765 / 235, block C from above 963 / 257, terrace in the evening on a phone screen 943 / 278, Main Street from the first block 930 / 245. Longest portion of work 16 ms (own time of the thread).
+- Not tested: a real phone (the longer window shader above all), sound.
+

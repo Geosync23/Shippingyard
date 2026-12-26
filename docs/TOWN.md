@@ -61,5 +61,14 @@ Budget near Main Street with one building open: 900,000 triangles and 260 calls 
 Seven more buildings east of Ropewalk, up to the new Mill Lane (x 697.5): a restaurant, a tailor and clothes shop, an office house with four floors and a post room, a clinic, a picture house, a gym, a library; 27 more homes, about 50 more residents. Plan: `src/shared/townplan_c.js`, kept apart until it stands.
 Order: 1. facades: streets as picture, seven fronts and yards, the arch moved, blending. 2. roads: streets into the network, walking grid, parking, deliveries. 3. The lead joins the plans; homes, folk and the address book take the new homes; trade and shopview make the businesses one by one, restaurant and picture house first. Everything in the quality and with the contracts of blocks A and B. They bring what the first ten lack: evenings (dinner, a film), health, work at desks, borrowed things.
 
+**What stands there now (facades), for roads and everybody who walks:**
+- Carriageways, pavements, crossings, bays and stops are drawn from `streetplan.js`; benches, trees and things on the pavement from `streetplan_c.js` as well (`BENCH_C`, `TREES_C`, `OUTSIDE_C`: solid for walkers once they are joined to the lists of roads). The door places are in `DOORS`.
+- Sailmakers' Arch: front at x 705.5, passage along z -521, out of sight from x 712 (`FOOT.arch`).
+- The Slow Gull: open porch at the corner, x 609 to 613.6, z -524 to -520, walkable, with a painted door in its east wall. Four tables stand at x 616.9 to 625.5, z -519.1; two masts for the strings of lamps at (618.2, -518) and (627, -518). A strip for lorries is free in the yard at x 627.8. Fish is handed out through the window in the west wall, on the pavement of Ropewalk at z -527.4.
+- Lantern Picture House: four double doors, ticket booth at (625, -500.5), radius .9; ropes at x 621.9 and 628.1, z -501.5 to -503.3. The canopy hangs 3.7 m above the pavement and reaches to z -503.3: nothing taller may stop on the pavement there.
+- Ledger house: one revolving door, 3 m wide, at (659, -520). It turns when somebody is within 2.4 m.
+- Linnet Library: seats of stone on both sides of a level way in, x 670.4 to 675.3 and 678.7 to 683.6, z -500 to -498; the two linnets at x 669.5 and 684.5.
+- North of Orchard Lane: plots at x 606 to 637 (gate at x 617), pond at x 638 to 692 (gate at x 653.5). No door, no work there yet.
+
 ## If it gets too much
 Fallback, agreed: the town becomes a page of its own. Port and hub are then replaced there by a small calculation with the real figures (what arrives when), and the ride in the van hides the change. To keep that door open: town code never reaches into port or hub internals, only through `courier`, `shop.pallet`, the portals and the lots' `from`.
