@@ -95,3 +95,5 @@ Longest steps by the clock of the thread itself (a busy machine does not falsify
 - Evening: windows of closed shops stay lit until 23:30, every shop window lights the pavement, small lamps round the trunks on Main Street and the eaves of the bandstand.
 - Measured at 19:55, the dearest hour (low sun, long shadows), 900x560, thousands of triangles / calls: Main Street to the west 1169 / 281, block C to the west 1098 / 333, across to the market 1197 / 370, crossing to the east 1050 / 270. The calls are above 300 where port and hub show over the roofs.
 Bell School: own roof with tower; `X.clock(.., turn, fast)` = a clock that is fast; hands disappear while their house is open. The bell is a scene in `joys_d.js`, seen from 420 m.
+
+The Loose Halyard (d2): hip roof, a slate pent roof along the whole ground floor, small panes, window look 16 (amber lamps, bottles, dark ceiling; `F.show` = colour of the cheeks behind the shop windows), a mast before the door. The halyard (seven pieces, each hung on the end of the one before), the swinging sign and a gull are scenes in `joys_d.js`. When d2 is joined it covers the combed sea on the west wall of d1.

@@ -130,3 +130,21 @@ All clocks of the school are two minutes fast, inside and on the tower.
 **Bell School**: `attend(p, {r, now, club})` keeps a child from the gate to the gate. `DAY` = the phases, `room(c, n)` = which class is where in which lesson (never two in one room), `spotOf` = whose chair. Teachers take their own class, the head or the helper step in when one is missing. Thursday of every other week a class walks to the port and back. The caretaker rings the bell at eight and at half past three by hand. Rain: breaks inside. `club` until 17:30.
 **Tests**: `EARLY=d1,d6 node --import ./tools/blockc.mjs tools/salontest.mjs | tools/schooltest.mjs [hours] [minute] [seed]`, `WITH=all` with port and hub.
 **A trap**: a task of the staff that returns true without having taken time makes `work()` go round for ever. There is a guard now (half a second), but a task should say false when there is nothing left to do.
+
+## The Loose Halyard (d2, plan and pictures by shopview, waiting for whoever runs it)
+Low, loud and warm, open 16:00 to 23:30. Plan: `src/shared/town/shops/pub.js` (head of the file lists every field). Try it before it is joined: `EARLY=d2` in front of the build or of `node --import ./tools/blockc.mjs`.
+**Staff 5**: two behind the bar (`posts` bar1, bar2; `bar.by` has three places), one in the kitchen (`kitchen` oven, prep, hatch, wash), one who fetches glasses and brings pies (`tables[].serve`), one who looks after cellar, fire and stage (`cellar`, `fire.tend`, `stage.step`).
+**Places**: 6 stools, 9 tables (long one for crews with 6, snug for 2, `own` belongs to Oskarina and stays free when she is away, `domino` for 4), 2 chairs by the fire, 6 places to stand, 4 to order.
+**The day**
+| Time | What happens |
+|---|---|
+| 14:30 | the van brings barrels and pie filling (goods door, x 377.8); barrels go through the trap door (`state.pub.cellar` 1 = leaves up) |
+| 15:30 | fire is lit (`fire` 0 to 1), first pies in, chairs down |
+| 16:00 | open. Oskarina first. The domino four at five; they do not speak |
+| 16:15, 23:00 | dock crews after their shift: six at the long table, one round each |
+| 18:00 to 21:00 | pies; `pies` counts down. Couples in the snug, neighbours from the flats above in slippers |
+| evenings | Tuesday quiz at eight (`quiz` {on, round, n, q, lead}), Wednesday dominoes, Thursday open stage from 19:30 (`act` {name, song, p}, `curtain` 0 to 1; everybody gets clapped for; whoever plays hits the wrong key once), Friday sailors from the ships that lie at the quay (they buy one postcard for the beam), Saturday singing, Sunday leftover pies |
+| 23:00 | last orders (`last` true; the board says so). 23:10 again, really this time |
+| 23:30 | shut. Glasses, floor, fire low (`fire` .25), the dog goes round once |
+**What the picture reads from `state.pub`** (all optional, without them the room lives by itself): `fire, curtain, act, quiz, darts {hits [[y, z] metres from the middle] up to 3, a, b}, dominoes 0..28, juke {on}, taps [5 numbers], cellar, last, tonight (words)`, and `bell` true while it rings. Nobody may ring it: who does pays for everybody.
+**It asks for itself**: glasses on tables stand where somebody sits; darts fly while somebody is at `darts.throw`; the bell trembles when somebody stands below it.

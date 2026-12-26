@@ -93,3 +93,7 @@ Worth knowing: `closeWorld` hides port and landscape while the camera is inside 
 - Not looked at closely: terrace of the diner, mice behind the booth.
 - Goods in the bag after the till are not drawn one by one.
 - Not tested: a real phone.
+
+## The Loose Halyard (block D)
+`shops/pub.js`. Ceiling at 3.2 m (`h` in the plan), smoked oak, bottle green, oxblood, brass; about 160,000 triangles of its own, whole page inside below 740,000 and 230 calls, longest step while opening 22 ms (node). Moving parts: tap handles, two halves of the sail before the stage, darts, domino stones, record and lights of the jukebox, dog, bell, trap door, eyes of the lady in the picture, one glass for everybody who sits. Discoveries: the painted key of the piano, the lit cabin of the ship in the bottle, "The dog is called Last Orders", the eyes, the bell, the ghost of the cellar.
+Learned: the lining of an OUTSIDE wall is at U - .3 when the house stands free on that side (east here): hang things at u 18.17, not 18.36. `surf` shows its front only: with y growing by v, a tube wants `a = +u * 2 pi`; with y falling, `-u`. A file that calls its plan while loading needs `HOUSE.x ?`: a house not yet in READY_D has no plan and the whole page stops. ALWAYS open the page once without EARLY before saving a new house.
