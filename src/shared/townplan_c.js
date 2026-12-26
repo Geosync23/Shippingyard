@@ -1,7 +1,9 @@
-// BLOCK C of Main Street, being built: plain data in the shape of townplan.js, NOT YET part of it. When outside, streets and shops stand, the lead moves these lists into townplan.js; until then only facades and roads read this file.
+// BLOCK C of Main Street: plain data in the shape of townplan.js, which takes these lists over: streets, buildings and homes all, businesses only those that run (READY_C).
 // The street goes on eastward: Main Street, Orchard Lane and Dray Lane reach Mill Lane (x 697.5, so that its western pavement has its 3.5 m before the houses that end at x 689), which runs from the motorway road (z about -438) north. Sailmakers' Arch moves to the east side of Mill Lane.
 // true as soon as the streets of block C stand in the picture (facades): from then on buses, cars and people use them, and the arch lies at Mill Lane
 export const OPEN_C = true;
+// the businesses of block C that run. The others stand there with light in the windows and a shut door
+export const READY_C = ['diner', 'cinema'];
 export const AREA_C = { x0: 606, x1: 706, z0: -594, z1: -440 };
 export const STREETS_C = [
   { id: 'main', b: [697.5, -510] }, { id: 'orchard', b: [697.5, -564] }, { id: 'back', b: [697.5, -460] }, //       new ends of the old streets
