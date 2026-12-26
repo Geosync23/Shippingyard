@@ -31,22 +31,22 @@ Built in about .25 s at the start (this machine, quiet), a house near by 10 to 4
 `src/view/sight.js` helps it: `Pools` (all groups of trees in the picture become one call for each shape), `Joined` (far houses in one call), `plain()` (port and hub from the town: made once at the start from everything larger than a metre, 40,000 instead of 260,000 triangles) and `Skyline`: for whoever stands in the street it knows for every half degree how high the houses reach; what lies lower behind them is not drawn. `unseen` things go to layer 9, nobody's `visible` is touched. New static parts of the port that are only shown near by must go through `V.near(..)`, or they stay in the plain form.
 
 Whole page, 900x560, shadows included, thousands of triangles / calls (26 December, no shop open):
-| View | Before | After |
+| View | At the beginning | Now |
 |---|---|---|
-| Bell Lane to the north | 1588 / 269 | 806 / 230 |
-| Orchard Lane | 669 / 201 | 645 / 193 |
-| From behind the orchard | 1572 / 336 | 866 / 302 |
-| Past Hobb's to the west | 1683 / 342 | 940 / 318 |
-| Over the market to the north | 1215 / 305 | 814 / 284 |
-| From the green to Mole End | 1725 / 306 | 990 / 274 |
-| Goods yard of the market | 1071 / 276 | 699 / 257 |
-| Over the roofs, Main Street | 1364 / 384 | 963 / 362 |
-| From above, Mole End | 719 / 204 | 666 / 192 |
-| Whole town from 240 m | 1009 / 367 | 615 / 258 |
-| Standing in Main Street | 1930 / 467 | 1223 / 451 |
-| Orchard Lane at night | 1844 / 310 | 1044 / 275 |
-| From the hill over town and port | 2166 / 689 | 1900 / 669 |
-| Main Street to the east | 1274 / 463 (not the first state) | 1233 / 453 |
+| Bell Lane to the north | 1588 / 269 | 721 / 195 |
+| Orchard Lane | 669 / 201 | 641 / 186 |
+| From behind the orchard | 1572 / 336 | 796 / 209 |
+| Past Hobb's to the west | 1683 / 342 | 761 / 236 |
+| Over the market to the north | 1215 / 305 | 685 / 213 |
+| From the green to Mole End | 1725 / 306 | 836 / 233 |
+| Goods yard of the market | 1071 / 276 | 601 / 213 |
+| Over the roofs, Main Street | 1364 / 384 | 752 / 234 |
+| From above, Mole End | 719 / 204 | 650 / 188 |
+| Whole town from 240 m | 1009 / 367 | 548 / 212 |
+| Standing in Main Street | 1930 / 467 | 1107 / 289 |
+| Orchard Lane at night | 1844 / 310 | 964 / 220 |
+| From the hill over town and port | 2166 / 689 | 1209 / 440 |
+| Main Street to the east | 1274 / 463 (not the first state) | 1178 / 320 |
 
 Longest steps by the clock of the thread itself (a busy machine does not falsify it, scratchpad/cpu.mjs): street 14 to 19 ms a picture; opening homes 12 to 21; opening the market 21 to 34 and 20 to 32 just after (one or two pictures, different ones each time, partly the clearing of memory). Four runs each.
 
@@ -67,7 +67,7 @@ Longest steps by the clock of the thread itself (a busy machine does not falsify
 `YARDS` in yards.js has one entry for each house: hens behind the bakery, a glasshouse, a reading garden with a hammock, the shared garden of Linnet Court, a basket behind the furniture house and the sardine works, a pond with herbs, a bicycle shelter at the post office, washing and swings, a saw bench, table tennis. `V` = {a, c: free strip in x, at(v): metres from the back wall, len, flat(material, x0, x1, v0, v1)}. The strip of the lorry stays free.
 
 ## Next steps
-1. Still above the goal of 1.2 million and 300 calls: standing in Main Street (trees of the hills: about 100 calls) and the view from the hill over town and port (port 260,000, ships 160,000, Signal lane 140,000 right beside the camera). There the port needs a plain far version.
-2. Thin bright edges of cornices and of a cut wall look dotted from 40 m.
-3. Close to the hillside the front plane of the camera cuts into the ground and the sky shows below.
+1. From the green or a yard towards the south (over hedges and hub to the port) a standing person still sees 400 to 440 calls.
+2. The hub's plain form keeps its ground in the old pieces (about 70 calls from the hill).
+3. A tap on one of the small scenes could tell its name.
 4. The meadow east of the arch is bare: it waits for block C.
