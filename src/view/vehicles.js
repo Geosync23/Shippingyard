@@ -5,21 +5,22 @@ import * as R from './vehicles_road.js'; import * as Y from './vehicles_yard.js'
 import { HUB } from '../shared/layout.js'; import { LIVERIES, MODELS, MAGPIE, HAULIERS, PORT, TAIL, bodyOf, vhash as hash } from '../shared/vehicles.js';
 const PI = Math.PI, def = (make, far) => ({ make, far });
 export const DEFS = { truck0: def(R.truck(0)), truck1: def(R.truck(1)), truck2: def(R.truck(2)), truck3: def(R.truck(3), 'truck0'), chassis: def(R.chassis), bomb: def(R.bomb), semi: def(R.semi), curtain: def(R.curtain, 'semi'), reeferT: def(R.reeferT),
-  van: def(R.van), vansmall: def(R.panel('parcel')), crew: def(R.panel('crew')), customs: def(R.panel('customs')), ambulance: def(R.panel('amb'), 'customs'), lorry: def(R.lorry), service: def(R.service), bucket: def(R.bucket), fire: def(R.fire), bus: def(R.bus('coach')), townbus: def(R.bus('townbus')), police: def(R.car(2, true), 'car2'),
+  van: def(R.van), vansmall: def(R.panel('parcel')), crew: def(R.panel('crew')), customs: def(R.panel('customs')), ambulance: def(R.panel('amb'), 'customs'), lorry: def(R.lorry), tipper: def(R.tipper), flatbed: def(R.flatbed), service: def(R.service), bucket: def(R.bucket), fire: def(R.fire), bus: def(R.bus('coach')), townbus: def(R.bus('townbus')), police: def(R.car(2, true), 'car2'),
   car0: def(R.car(0)), car1: def(R.car(1), 'car0'), car2: def(R.car(2)), car3: def(R.car(3)), car4: def(R.car(4)), car5: def(R.car(5), 'car0'), moto: def(R.moto), bike: def(R.bike),
   tractor: def(Y.hostler('port')), jockey: def(Y.hostler('hub')), reach: def(Y.reach), empty: def(Y.empty), forklift: def(Y.forklift), pallet: def(Y.pallet), picker: def(Y.picker), sweeper: def(Y.sweeper) };
 const TYPE = { bomb: 'bomb', chassis: 'chassis', semi: 'semi', curtain: 'curtain', reefer: 'reeferT' }, YARD = { tractor: 1, jockey: 1, reach: 1, empty: 1, forklift: 1, pallet: 1, picker: 1, sweeper: 1 };
-const HIGH = { truck: 3.7, van: 3, bus: 3.1, reach: 4.4, empty: 6.8, service: 2.9, bucket: 2.6, fire: 3.1, lorry: 3.6, customs: 3.6, crew: 2.5, ambulance: 2.8, vansmall: 2.4, moto: 1.7, bike: 1.8, tractor: 2.9, jockey: 3.1, forklift: 2.2 };
+const HIGH = { truck: 3.7, van: 3, bus: 3.1, reach: 4.4, empty: 6.8, service: 2.9, bucket: 2.6, fire: 3.1, lorry: 3.6, tipper: 2.7, flatbed: 2.6, customs: 3.6, crew: 2.5, ambulance: 2.8, vansmall: 2.4, moto: 1.7, bike: 1.8, tractor: 2.9, jockey: 3.1, forklift: 2.2 };
 export const modelOf = v => v.model || v.kind;
 export const keyOf = v => { const k = v.kind == 'bus' && v.livery == null ? 'townbus' : bodyOf(v); // the town bus has another sign than the staff coach
   return DEFS[k] ? k : 'car0'; };
 const TB = ['#a8332c', '#f3ead4'].map(pack), FP = { ambulance: ['#f4f5f2', '#27a35c'], police: ['#f2f3f1', '#1b3f9c'], fire: ['#c4231c', '#f2b91d'], customs: ['#e9ecec', '#1c3f72'], crew: ['#f1f0ea', '#f4c430'], service: ['#f4c430', '#23323f'], bucket: ['#f4c430', '#23323f'], reach: ['#e2571f', '#23323f'], empty: ['#e2571f', '#23323f'], sweeper: ['#f0902a', '#23323f'], tractor: ['#f4c430', '#23323f'], bus: ['#eef0ec', '#1f8a8f'] }; for (const k in FP) FP[k] = FP[k].map(pack);
 const COL = R.CAR_COLOURS.map(pack), LA = LIVERIES.map(l => pack(l.a)), LB = LIVERIES.map(l => pack(l.b)), empty = v => v.driver === -1 || v.driver === false || v.driver === null, blinks = v => v.hazard ? BIT.left | BIT.right : v.blink > 0 ? BIT.right : v.blink < 0 ? BIT.left : 0;
-export function liveryOf(v) { const k = modelOf(v); if (v.livery != null) return v.livery; if (k == 'van' || k == 'vansmall' || k == 'jockey') return MAGPIE; if (k == 'forklift' || k == 'pallet' || k == 'picker') return v.y > .5 ? MAGPIE : PORT; if (k == 'truck' || k == 'lorry') return HAULIERS[hash(v.id, 3) * HAULIERS.length | 0]; return PORT; }
+export function liveryOf(v) { const k = modelOf(v); if (v.livery != null) return v.livery; if (k == 'van' || k == 'vansmall' || k == 'jockey') return MAGPIE; if (k == 'forklift' || k == 'pallet' || k == 'picker') return v.y > .5 ? MAGPIE : PORT; if (k == 'truck' || k == 'lorry' || k == 'tipper' || k == 'flatbed') return HAULIERS[hash(v.id, 3) * HAULIERS.length | 0]; return PORT; }
 // the four moving numbers (D) of each machine: see vpose() in vehicles_kit.js
 function moves(k, v, A) { let x = 0, y = 0, z = 0, w = 0; switch (k) {
     case 'reach': { x = v.out ?? 2; z = v.h ?? 3.4; const dx = x - REACH.x, dy = z + Y.REACH_TIP - REACH.y; y = Math.atan2(dy, dx); w = Math.max(0, Math.hypot(dx, dy) - 8.6); break; }
     case 'empty': z = v.h ?? 2.8; break;
+    case 'tipper': z = (v.fill || 0) / 9 * .85; break; case 'flatbed': w = Math.ceil(v.fill || 0); break;
     case 'forklift': case 'pallet': case 'picker': z = v.h ?? .06; w = v.pallet || 0; break;
     case 'bucket': { const u = v.up || 0, l = 5.1 + u * 3.6; y = PI - .02 - u * 1.15; x = -2.75 + Math.cos(y) * l; z = 1.95 + Math.sin(y) * l; w = l - 5.1; break; }
     case 'sweeper': x = v.sweep ?? (v.v > .3 ? 1 : 0); break;

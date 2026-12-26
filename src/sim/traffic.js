@@ -10,7 +10,7 @@ export const KINDS = {
   van: { len: 6.6, w: 2.2, wb: 3.9, acc: 1.9, dec: 3.2, v: 17 }, car: { len: 4.4, w: 1.85, wb: 2.6, acc: 2.4, dec: 3.6, v: 17 }, bus: { len: 11.5, w: 2.5, wb: 6, acc: 1.2, dec: 2.4, v: 14 },
   crew: { len: 5.6, w: 2, wb: 3.3, acc: 1.8, dec: 3.2, v: 11 }, service: { len: 7.5, w: 2.4, wb: 4.2, acc: 1.4, dec: 2.8, v: 12 }, //   crew bus, workshop truck
   reach: { len: 11.6, w: 4.2, wb: 6, acc: .8, dec: 1.8, v: 6 }, empty: { len: 7.6, w: 4, wb: 4.5, acc: .9, dec: 2, v: 6 }, forklift: { len: 3.6, w: 1.3, wb: 1.7, acc: 1.4, dec: 2.6, v: 3.6 }, jockey: { len: 5.2, w: 2.5, wb: 2.9, hitch: 4.2, tl: 11.9, acc: 1.3, dec: 2.6, v: 8 } };
-const EXTRA = { lorry: [1.2, 2.6, 16], vansmall: [2, 3.4, 17], police: [2.8, 4, 20], fire: [1.4, 3, 18], ambulance: [2, 3.4, 20], customs: [1.8, 3.2, 14], bucket: [1.2, 2.6, 11], sweeper: [.9, 2.2, 3.2], moto: [2.8, 4, 17], bike: [.9, 2, 5.5], pallet: [1, 2, 2.4], picker: [1.1, 2.2, 3] };
+const EXTRA = { lorry: [1.2, 2.6, 16], tipper: [1.1, 2.6, 15], flatbed: [1.1, 2.6, 15], vansmall: [2, 3.4, 17], police: [2.8, 4, 20], fire: [1.4, 3, 18], ambulance: [2, 3.4, 20], customs: [1.8, 3.2, 14], bucket: [1.2, 2.6, 11], sweeper: [.9, 2.2, 3.2], moto: [2.8, 4, 17], bike: [.9, 2, 5.5], pallet: [1, 2, 2.4], picker: [1.1, 2.2, 3] };
 for (const k in MODELS) if (!KINDS[k]) { const [acc, dec, v] = EXTRA[k] || [1.4, 2.8, 12]; KINDS[k] = { ...MODELS[k], acc, dec, v }; }
 const hyp = (a, b) => Math.sqrt(a * a + b * b), GAP = 2.4, HEAD = 1.15, SIGHT = 16; // standing gap, seconds of headway, how far ahead people on the road are noticed
 const AT = new Float64Array(4), NR = { d: 0, s: 0 }; // near() answers in this one object: read it at once

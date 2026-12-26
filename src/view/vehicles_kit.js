@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Builder, U, m, patch } from '../kit.js';
 // parts. pivot = three numbers whose meaning depends on the part
-export const PART = { body: 0, wheel: 1, steer: 2, rear: 3, still: 4, slide: 5, hinge: 6, roll: 7, lift: 8, boom: 9, tele: 10, tip: 11, ram: 12, driver: 13, legs: 14, fifth: 15, roof: 16, pallet: 17, tail: 18, brush: 19, level: 20, bars: 21, riser: 22, some: 23 };
+export const PART = { body: 0, wheel: 1, steer: 2, rear: 3, still: 4, slide: 5, hinge: 6, roll: 7, lift: 8, boom: 9, tele: 10, tip: 11, ram: 12, driver: 13, legs: 14, fifth: 15, roof: 16, pallet: 17, tail: 18, brush: 19, level: 20, bars: 21, riser: 22, some: 23, upto: 24 }; // upto: seen while its number is below D.w
 export const LAMP = { head: 1, tail: 2, left: 3, right: 4, beacon: 5, back: 6, cabin: 7, mark: 8, work: 9, blueA: 10, blueB: 11, sign: 12 };
 export const BIT = { on: 1, brake: 2, left: 4, right: 8, beacon: 16, back: 32, siren: 64, cut: 128, man: 256, inside: 512 };
 export const STRIDE = 20; // floats per instance: A pose, B steer roll pitch lean, C paint paint livery bits, D four moving numbers, E number seed heave pivot-x
@@ -37,6 +37,7 @@ void vpose(inout vec3 p,inout vec3 n){int id=int(aPart.w+.5);vec3 v=aPart.xyz;bo
  else if(id==20){p.xy+=vec2(iD.x,iD.z);}
  else if(id==21){p-=v;vrY(p,n,iB.x);p+=v;}
  else if(id==23){if(abs(mod(floor(mod(iE.y,1000.)),4.)-v.x)>.4)p=vec3(-1.,.5,0.);}
+ else if(id==24){if(v.x+.5>iD.w)p=vec3(-1.,.5,0.);}
  else if(id==22){if(vbit(256.)<.5)p=v;else p.y+=max(0.,iD.z);}
  if(sprung)p.y+=(p.x-iE.w)*iB.z+p.z*iB.w+iE.z;
  vrY(p,n,iA.w);p+=iA.xyz;}

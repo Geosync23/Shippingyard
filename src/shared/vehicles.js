@@ -7,7 +7,7 @@ export const FLOOR = 1.2; //        floor of a box trailer = floor of the hub
 // size of each drawn model. `v.model` picks one, otherwise `v.kind` itself (a van is a step van, a car a random shape)
 export const MODELS = {
   tractor: { len: 5.6, w: 2.6, wb: 3 }, jockey: { len: 5.2, w: 2.5, wb: 2.9 }, truck: { len: 6.4, w: 2.55, wb: 3.7 },
-  van: { len: 6.6, w: 2.2, wb: 3.9 }, vansmall: { len: 5.4, w: 2, wb: 3.3 }, lorry: { len: 8.4, w: 2.5, wb: 4.8 }, //   step van, small van, rigid box lorry with tail lift
+  van: { len: 6.6, w: 2.2, wb: 3.9 }, vansmall: { len: 5.4, w: 2, wb: 3.3 }, lorry: { len: 8.4, w: 2.5, wb: 4.8 }, tipper: { len: 7.8, w: 2.5, wb: 4.3 }, flatbed: { len: 8.4, w: 2.5, wb: 4.8 }, //   step van, small van, rigid box lorry with tail lift
   reach: { len: 11.6, w: 4.2, wb: 6 }, empty: { len: 7.6, w: 4, wb: 4.5 }, forklift: { len: 3.6, w: 1.3, wb: 1.7 }, //  forklift: with its forks, x = 0 is the fork tip
   pallet: { len: 2.4, w: .8, wb: 1.4 }, picker: { len: 3.1, w: 1, wb: 1.5 }, sweeper: { len: 4.6, w: 1.9, wb: 1.9 }, //  electric pallet truck, order picker, road sweeper
   crew: { len: 5.6, w: 2, wb: 3.3 }, service: { len: 7.5, w: 2.4, wb: 4.2 }, bucket: { len: 7.5, w: 2.4, wb: 4.2 }, customs: { len: 6.6, w: 2.1, wb: 3.9 }, // crew bus, workshop van with ladder, bucket truck, customs van with scanner
@@ -47,7 +47,7 @@ const pair = (b, u, r) => ({ drive: [b, u, -r], ride: [[b, u, r]] });
 const auto = (b, sy, z) => ({ drive: [b, sy - .39, -z], ride: [[b, sy - .39, z], [b + .92, sy - .36, -z], [b + .92, sy - .36, z]] });
 export const SEATS = {
   tractor: { drive: [1.43, 1.01, -.7] }, jockey: { drive: [1.58, 1.11, 0] }, truck0: pair(1.25, 1.14, .62), truck1: pair(1.25, 1.14, .62), truck2: pair(2.77, 1.14, .62), truck3: pair(1.25, 1.14, .62),
-  van: pair(1.95, .89, .5), vansmall: pair(1.95, .65, .46), customs: pair(1.95, .65, .46), ambulance: pair(1.95, .65, .46), lorry: pair(1.12, .97, .52), service: pair(1.12, .97, .52), bucket: pair(1.12, .97, .52),
+  van: pair(1.95, .89, .5), vansmall: pair(1.95, .65, .46), customs: pair(1.95, .65, .46), ambulance: pair(1.95, .65, .46), lorry: pair(1.12, .97, .52), tipper: pair(1.12, .97, .52), flatbed: pair(1.12, .97, .52), service: pair(1.12, .97, .52), bucket: pair(1.12, .97, .52),
   crew: { drive: [1.95, .65, -.46], ride: [[1.95, .65, .46], [2.95, .65, -.62], [2.95, .65, -.16], ...[1, 2].flatMap(r => [-.62, -.16, .52].map(z => [2.95 + r * .92, .65, z]))] },
   fire: { drive: [1.12, .97, -.52], ride: [[1.12, .97, .52], [2.3, .97, -.6], [2.3, .97, 0], [2.3, .97, .6]] },
   bus: { drive: [1.35, .77, -.6], ride: Array.from({ length: 44 }, (_, k) => [2.6 + (k >> 2) * .78, .56, [-.98, -.52, .52, .98][k & 3]]).filter(s => !(s[2] > 0 && Math.abs(s[0] - 6.1) < .7)) },
