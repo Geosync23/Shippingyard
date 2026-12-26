@@ -40,21 +40,20 @@ Ten shops, each its own small world. Plans come from trade (`src/shared/town/sho
 ## Measured (26 December, port page, 900x560, everything with shadows)
 | View | Triangles | Calls |
 |---|---|---|
+| Grocery, whole hall from above | 588,000 | 268 |
 | Grocery, over the market, 28 m | 800,000 | 251 |
-| Grocery, whole hall | 590,000 (before the last cuts) | 364 |
-| Grocery, right over the fruit, 11 m | 968,000 (before goods went from 220,000 to 170,000) | 226 |
-| Grocery inside, in the aisle, rush hour | 960,000 (same) | 263 |
-| Laundry, books, post office from above | 400,000 to 550,000 | 193 to 258 |
-| Electronics, pharmacy, bakery inside at night | 640,000 to 840,000 | 192 to 279 |
+| Grocery, right over the fruit, 11 m | 927,000 | 219 |
+| Grocery inside, in the aisle | 850,000 | 258 |
+| Small shops, from above and inside, day and night | 330,000 to 840,000 | 192 to 279 |
 
-Longest script of the town in one frame while opening (busy machine, picture switched off): first frame 244 ms (not the shop, see below), then 62; second time 25; Mole End upstairs 33; a floor with homes 43.
+Longest script of the town in one frame while opening (busy machine, picture switched off): first frame 244 ms (camera jumped there in the same frame), then 62; second time 25; Mole End upstairs 33; a floor with homes 43.
 Tapping from above: a tap on the middle of a visible place on a shelf finds goods or furniture of the shop, or a person in front; never the building.
 
 ## Next steps
-1. The very first frame after opening the first building takes long; in node the shop itself needs under 10 ms for it, so look in `src/view/town/index.js` (`levels`, `refine`).
-2. The whole hall had 364 calls; racks far away share one mesh now (about 100 fewer in the viewer), measure again in the page.
-3. Large things have floor places now (trade); look at them in all shops.
-4. A white burning spot was seen once in the post office, cause unknown; `render.js` stops such a pixel from glowing.
+1. Right over the fruit the page is 27,000 triangles above the plan, and some views have 5 to 20 calls more than 260.
+2. The very first frame after opening: in node the shop itself needs under 10 ms for it; look in `src/view/town/index.js` (`levels`, `refine`).
+3. A white burning spot was seen once in the post office, cause unknown; `render.js` stops such a pixel from glowing.
+4. Measure again after the finer furniture (`large` in lod.js).
 
 ## Open
 - Goods in the bag after the till are not drawn one by one.

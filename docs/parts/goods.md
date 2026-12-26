@@ -55,3 +55,4 @@ A command over about 130 KB does not start: write big files with the Write tool,
 - Measured in node on a machine three times overloaded, grocery: longest frame from 160 ms down to about 25 to 50 (`scratchpad/stk.mjs`, not in the repository).
 - `mass()`: from far above all racks in their simplest form (`lv` -1) are copied into one mesh, one drawing call for a whole shop. A change there waits up to a second; a rack that comes near leaves at once. `r.massed` = its own mesh is hidden.
 - `rows()` in rack.js may turn a thing by 90 degrees when it only fits that way (by trade).
+- Things longer than 60 cm keep 2,400 triangles in the finest shelf form (`large` in `making()`), so that chairs keep their legs.
