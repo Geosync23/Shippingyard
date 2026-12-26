@@ -51,12 +51,13 @@ export class Water {
 export const ideal = gap => Math.min(.95, .1 + Math.sqrt(Math.max(0, gap - 1) * .013)); // speed towards the quay that is right at this distance
 export class Captain {
   constructor(w, skill = .8, rng = Math.random) { Object.assign(this, { w, skill, rng, ux: 0, uz: 0, lx: 0, need: 0, x: 0, n: 0 }); }
+  rope() { this.w.rope(); }
   step(dt) { const { w, skill: S } = this, s = w.s, b = w.b, E = w.ends(), side = w.side, gap = Math.min(E[0].gap, E[1].gap), vq = -s.vz, c = Math.cos(s.ry), l = w.line, at = w.touch && w.t - w.touch.t < .4;
     if ((this.n -= dt) < 0) { this.n = .5 + (1 - S) * 2.2; this.need = ideal(gap) * (1 + (this.rng() - .5) * (1 - S) * 1.4) - vq; const turn = (-w.askew * .045 - s.w) * (.08 + .06 * S), p = this.need < -.08 && l ? -1 : 1; this.lx = cl(turn * w.k2 / (w.K.push * w.K.turn * Math.max(.3, Math.min(1, Math.abs(this.need) * 6)) * p * c), -w.len * .3, w.len * .28) + (this.rng() - .5) * (1 - S) * 40; this.x = -w.off * .02 - s.vx; }
-    const n = [Math.sin(s.ry) * side, c * side], along = [c, -Math.sin(s.ry)], room = w.len * (gap > 12 ? .2 : .3); let tx, tz; if (!l && at && Math.abs(w.touch.lx - this.lx) < room) w.rope(); if (l && Math.abs(l.lx - this.lx) > room && this.need > -.12 && gap > 4 && Math.abs(w.askew + s.w * 16) > (gap > 20 ? .035 : .018) && w.t - (this.t0 ?? 0) > 12) { this.t0 = w.t; w.rope(); }
+    const n = [Math.sin(s.ry) * side, c * side], along = [c, -Math.sin(s.ry)], room = w.len * (gap > 12 ? .2 : .3); let tx, tz; if (!l && at && Math.abs(w.touch.lx - this.lx) < room) this.rope(); if (l && Math.abs(l.lx - this.lx) > room && this.need > -.12 && gap > 4 && Math.abs(w.askew + s.w * 16) > (gap > 20 ? .035 : .018) && w.t - (this.t0 ?? 0) > 12) { this.t0 = w.t; this.rope(); }
     if (w.line) { const p = cl(this.need * 7, -1, 1), k = cl(this.x * 3, -.45, .45); tx = -n[0] * p + k; tz = -n[1] * p; }
     else { const [lx, lz] = w.local(b.x, b.z), out = Math.abs(lz) - w.beam / 2, far = Math.abs(lx - this.lx) > 12, dl = cl((this.lx - lx) * .1, -1, 1), dn = far ? cl((25 - out) * .14, -.8, 1) : -cl(out * .05 - .6, .16, .8); tx = along[0] * dl + n[0] * dn + s.vx * .16; tz = along[1] * dl + n[1] * dn + s.vz * .16; }
-    const m = Math.hypot(tx, tz); if (m > 1) { tx /= m; tz /= m; } const r = Math.min(1, dt * (2 + 5 * S)); w.ux = this.ux += (tx - this.ux) * r; w.uz = this.uz += (tz - this.uz) * r; }
+    const m = Math.hypot(tx, tz); if (m > 1) { tx /= m; tz /= m; } const r = Math.min(1, dt * (2 + 5 * S)); this.ux += (tx - this.ux) * r; this.uz += (tz - this.uz) * r; if (!this.quiet) { w.ux = this.ux; w.uz = this.uz; } }
 }
 // 0..1. par: seconds a good captain needs
 export function score(w, par) { if (!w.done) return 0; const h = cl(1 - (w.quayHit - SOFT) / (HARD - SOFT), 0, 1), x = cl(1 - (Math.abs(w.quit.off) - 1.5) / 7, 0, 1), t = cl(1 - (w.quit.t / par - 1) * 1.2, 0, 1); if (w.quayHit > HARD) return .34; return cl(.16 + h * .34 + x * .14 + t * .36 - Math.min(.3, w.hit * .05), .34, 1); }
