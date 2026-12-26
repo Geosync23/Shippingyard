@@ -63,13 +63,10 @@ A new game stays hidden (`mood: '_'`) until it has been played this way; `play.c
 ## Not tested
 A real phone, real thumbs, the sound. Teaching sheets are skipped by the automatic player.
 
-## Paused here: exact next steps
-1. Touch tests: `touch.cjs` now takes many games in one page load and prints what was reached (`K.info`). The first such run was stopped by a pause. Repeat it: `tug:small@412x915@secs=240 crane:first@412x915@skill=lazy@secs=25 crane:hold@915x412@skill=.5@secs=100 truck:hurry@915x412@skill=.5@secs=90@quit=85 stow:weight@915x412@secs=60` with `t=600&due=F1.feeder`; then `tug:night@915x412` with `due=B1.ocean`, clumsy players, `customs` and `lead`.
-   Known from before: crane, stowage and truck work at 412x915 (first level). The **tug** is too slow by touch: second test, 236 s of play brought the ship from 80 m only to 52 m, no line on at the end; the automatic player that writes to the rules directly needs about 170 s for all of it. Look first at what happens to the thumb after "Make fast" is tapped, and compare `w.ux, w.uz` with the wish.
-2. `customs` and `lead` are hidden (`mood: '_'` in their index.js). Never seen: any picture of `lead`, `customs` after the picture got brighter, both by touches. If they are good: customs `mood: 'people'`, lead `mood: 'run'`.
-3. Truck: look at the higher camera with a box on (new, not seen).
-4. First minute of the crane, idea: no sheets that stop the game, but short hints in the picture (a moving thumb) at the moment they matter; begin with the empty hook just above the first box; more reward for a good landing (dust, a horn from the truck).
-5. Then the list below.
+## State
+All six are in the menu. Played by real touches: every game at both shapes at least once, first or later levels, with good, average and clumsy hands; sheets, finishing and leaving through the break sheet. Results in the table of balance come from the node tests.
+- **Tug** was too slow by touch (four minutes and not half way). Now the ship answers: more push, 48 to 66 m at the start, the line is made fast by itself after a moment of pushing, the yellow shadow on the board shows where she will lie in eight seconds, chevrons run into the hull while you push. First level by touch: 1:16 for a good hand; node test: 73 to 90 s good, 2:15 to 3:35 clumsy.
+- **Crane** explains itself in the picture (`hud.hint`: text and a moving thumb, at most twice in a life) and never stops for a sheet. Arrows at the hook for the first two boxes.
 
 ## Next
 1. Truck: queues at the crane are skipped behind a curtain. Better: fewer trucks sent ahead of the player.
