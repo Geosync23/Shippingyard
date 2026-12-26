@@ -22,6 +22,7 @@ export const SOFAR = {
 };
 // things with a fixed hour in a house: [minute, text, kind]
 const HOURS = {
+  school: [[480, 'The bell, by hand', 'class'], [535, 'First break', 'round'], [685, 'Lunch', 'meal'], [870, 'The little ones go home', 'round'], [930, 'School is out', 'class']],
   bakery: [[250, 'The first dough', 'bake'], [330, 'Rolls into the oven', 'bake'], [430, 'The round with the bicycle', 'round']], library: [[655, 'Story hour', 'story'], [955, 'Story hour', 'story']], gym: [[600, 'Backs that do not complain', 'class'], [1050, 'After the office', 'class'], [1140, 'Jumping for grown-ups', 'class']],
   office: [[600, 'Morning meeting', 'meeting'], [860, 'Afternoon meeting', 'meeting'], [900, 'Letters to the post office', 'post']], diner: [[600, 'Shopping for the kitchen', 'round'], [990, 'Shopping for the evening', 'round']], furniture: [[600, 'The van goes out with furniture', 'round']] };
 // ties that exist: somebody or something really goes this way. [other shop, text]
