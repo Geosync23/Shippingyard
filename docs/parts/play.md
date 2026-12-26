@@ -23,20 +23,20 @@ The playable story of the package. `index.js` leads one real parcel (`sim.story`
 - **Jobs in order**: lasher or customs officer (turn about, `extra.js`), quay crane (terminal's `shift(K, {crane, unit, moves: 1})`), yard tractor with a full cup of tea, unloader, label desk (only if the unloader laid it label down), van loader, courier at the bells, the one who waited: first cut, a place for the thing. Options: whole way, last mile from the hub, glass, birthday.
 - **What stays** (`F`): `rough` of a job becomes `dent` 0 to 3 (`fate.js`; glass suffers sooner), shown on the box and the thing at the end (`ui.unbox({state})`). Label down: the flag "unreadable" is set in the real parcel, so six real cameras fail. Wrong name typed: `astray`. Bad place in the van: the courier climbs. Nobody at the door: a real card, the resident walks to the post office. Locks forgotten: the box comes off with a jerk. `echo` is the sentence the next job begins with.
 - **Work is claimed before it is due**: `K.want('hub.unload', {test: this parcel})`, then `K.nap(until)` runs the simulation at full speed behind a sheet with clock, stations and facts of `sim.story`. A piece of work that somebody else already did is simply skipped; the story never waits for something that cannot come.
-- **Hours**: Main Street has rounds about 13:15 and 17:30. Started at 11:30 the parcel is there about 18:00; the last mile starts at 15:25. Options may have their own `time`.
+- **Hours**: Main Street gets its small round at 17:26. The whole way starts at 12:18, the last mile at 15:25; options may have their own `time`. What is not in the van by 17:30 "sleeps in a cage": an ending of its own, like the card in the letter box.
+- **The courier** is made of the pieces of roads' game (`kitOf` in `town/courier.js`: drive into the bay, find the number, run, bell, stairs, door). A bad place in the van means twelve parcels on the shelf and most labels to the wall. `story_door` is only the spare part for a visit that was missed.
+- **Waiting** (`K.nap`): the real place at full speed above a plate with clock, stations, facts and small questions with true numbers (`quiz.js`). Drawn every second picture, 55 ms of simulation in each. `K.naps` = real seconds of the waits. `job()` stops the simulation while a card is read, otherwise somebody else does the job meanwhile.
+- **Another thing every time**: the world always starts the same, so the game remembers the last twelve things (`story.seen`) and wishes for others (`S.next(like)`); the glass option wishes for glass.
 - A scene can be tried alone: `node tools/play.cjs story_xray ..` (also story_lash, story_wall).
 
 ## How hard is it (tools/playmany.cjs)
-Many plays without a picture for four kinds of player: good (.95), average (.7), clumsy (.35), lazy (takes the first thing at hand). Wanted: good 3 stars, average 2, clumsy 1, lazy 0. Measured six runs each: `label:none` good 2.5, average 1.5, clumsy 1, lazy 0; `label:first` and `label:rush` were made kinder afterwards, `jam` harder: both not measured again. `van` not measured yet.
+Many plays without a picture for four kinds of player: good (.95), average (.7), clumsy (.35), lazy (takes the first thing at hand). Wanted: good 3 stars, average 2, clumsy 1, lazy 0. Measured (stars good / average / clumsy / lazy): label:none 2.5 / 1.5 / 1 / 0 · jam:one 3 / 2.8 / 1.6 / 1 · jam:glass 2.8 / 2.4 / 1.6 / 0 · jam:night 2 / 1 before what falls on top was counted as needed. A jam ends after 90 seconds: the colleagues lend a hand, no points for it.
 
 ## Weak
 Sounds of the games were never heard. Nobody but the autopilot has played: how hard the levels are is a guess (stars: `score` limits in each file). Handwriting depends on the fonts of the phone. No game yet uses the walking figure for more than the test.
 
 ## Next, exactly
-1. `tools/playsmoke.cjs` (all games, both ways of holding the phone): everything passed upright; sideways "A week at the market" is still to be run (`sizes=915x412 t=1085 games=week`).
-2. `tools/playmany.cjs`, ten runs each: jam, van, label first/rain/old/rush, `parcel:door` (t=925, secs=700). Then tune the `score` lines.
-3. Real touches, `tools/play/touch.cjs`: jam:one passed (3 stars, sheets tapped away). Still to run: label:first, van:calm, parcel:door.
-   New and only built, never seen: `K.nap` now shows the real place in time-lapse above a plate, with small true questions (`story/quiz.js`) instead of a full blue sheet. Look at it both ways of holding the phone; `K.naps` lists the real seconds of every wait: none may be over 15. Longest are "Stack, gate, lorry, door" and "The van leaves for Main Street"; if they are too long, put a small job in the middle.
-4. Story: play glass, gift and the customs officer inside a whole story; look at the first cut (`story_open`) and the choice of a place at home; `courier_door` of roads may replace `story_door`.
-5. Cards: tap "See its journey" (shelf, kitchen) and "Follow something from the shelf" once in the page: written, not seen.
-6. A shift at the hub that strings the three jobs together · stars on the cards of the places.
+1. Real touches: the whole way from the ship (`parcel:whole`, `parcel:gift`), then `label:old`, `van:late`. Everything else of hub and story was played by touch.
+2. `tools/playmany.cjs`: van calm/full/late, label first/old/rush, jam:night again.
+3. On a real phone: how long are the waits (`G.ui.play.K.naps`)? If one is over 15 s, put a small job in the middle.
+4. A shift at the hub that strings the three jobs together · stars on the cards of the places.
