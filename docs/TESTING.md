@@ -19,3 +19,4 @@ Cannot be tested here: a real phone, sound.
 - `tools/play/touch.cjs`: the same with real touches of the browser, teaching sheets included. `skill=.9`, `clumsy`, `lazy`.
 - `tools/playmany.cjs "van:calm" "t=318&run=10" runs=4 reload=2`: many plays without pictures for good, average, clumsy and lazy players.
 - `tools/cardtest.cjs`, `tools/journeytest.cjs`, `tools/talktest.cjs`: cards, journeys and town talk with real taps.
+- `tools/opens.cjs`: does the page open? Half a minute. A build can be fine and the page still dead (twice on 26 December): run it before saving anything that joins a new file.
