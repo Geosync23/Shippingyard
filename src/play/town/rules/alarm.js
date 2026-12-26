@@ -40,7 +40,7 @@ export class Alarm {
     else { /* pressure x in a band that wanders */ J.v = cl(J.v + (J.hold ? 1.5 : -1.5) * dt, -.75, .75); J.x = cl(J.x + J.v * dt, 0, 1); J.band = .55 + .2 * Math.sin(J.t * (.8 + h * .5)); const w = .17 - h * .05; if (Math.abs(J.x - J.band) < w) J.level -= dt * .062; else if (J.x > .97) { J.over += dt; if (J.over > .8) { J.over = 0; J.slips++; this.events.push('hose'); } } J.p = 1 - J.level; if (J.x <= 0 || J.x >= 1) J.v = 0; done = J.level <= 0; }
     if (!J.twist && (this.k == 'pan' ? J.still > 1.4 : J.p > .5)) { J.twist = true; J.hold = false; if (this.k == 'water' || this.k == 'lift') J.v = 0; J.ask = { right: R() < .5 ? 0 : 1 }; return; }
     if (done && !this.s.scene) { const par = { cat: 20, pan: 10, lift: 12, water: 21 }[this.k]; this.s.scene = cl(1.08 - Math.max(0, J.t - par) / 26 - J.slips * .14 - (this.wrongTool || 0) * .22, 0, 1); this.s.calm = cl((this.calmSum || 0) / this.sceneT * 1.35, 0, 1); this.part = 'done'; } }
-  score() { const s = this.s, W = { gear: .12, pole: .08, seat: .08, road: .27, find: .1, scene: .25, calm: .1 }; let a = 0; for (const k in W) a += (s[k] || 0) * W[k]; return cl((a - .27) / .65, 0, 1); }
+  score() { const s = this.s, W = { gear: .12, pole: .08, seat: .08, road: .27, find: .1, scene: .25, calm: .1 }; let a = 0; for (const k in W) a += (s[k] || 0) * W[k]; return cl((a - .27) / .62, 0, 1); }
 }
 // what a good firefighter does next. e = 1 - skill. -> {k, ..} or null
 export function advise(A, sk = 1, R = Math.random) { const e = 1 - sk, j = () => (R() - .5) * e;
