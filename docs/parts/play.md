@@ -35,8 +35,28 @@ Many plays without a picture for four kinds of player: good (.95), average (.7),
 ## Weak
 Sounds of the games were never heard. Nobody but the autopilot has played: how hard the levels are is a guess (stars: `score` limits in each file). Handwriting depends on the fonts of the phone. No game yet uses the walking figure for more than the test.
 
+## Every game by real touch, 26 December (tools/play/touch.cjs, skill .85)
+| Game (level) | Upright | Sideways |
+|---|---|---|
+| Quiet hands (first) | 2 stars | six boxes, 275 s |
+| Small and strong (small) | 3 | 3 |
+| Yard tractor (first) | 2 | 3 |
+| Last in, first out (hardest) | 3 | 2 |
+| Customs (hardest) | 1 | 2 |
+| Shift leader | 3 | ran, not to the end |
+| Locker nineteen | several shifts, 11 minutes | several shifts |
+| Nobody can read this (first) | 2 | 3 |
+| Nothing moves (one) | 3 | 3 |
+| Stop by stop (calm) | 3 | 3 |
+| One parcel, everybody (whole) | 2 | earlier the same day in all four ways |
+| Before dawn, Oldest in front, The morning queue (hardest) | 2, 2, 2 | 2, 2, 2 |
+| Eggs last | 3 | ran; a customer whose bags were full could never leave: mended |
+| Three floors up | 3 (stack) | 3 (first) |
+| One ordinary day | 3 | 3 |
+| The pass, The last reel (hardest) | 2, 2 | 2, 2 |
+| The keys to the market (one day) | 3, after a crash at an empty berth was mended | 3 |
+
 ## Next, exactly
-1. Played by real touch to the end: every game of hub and story in at least one level, the parcel story in all four ways (upright and sideways mixed). Not by touch: `label:old`, `van:late`, `jam:night`.
-2. On a real phone: how long are the waits (`G.ui.play.K.naps`)? If one is over 15 s, put a small job in the middle.
-3. The autopilot of the kitchen (`town/life/minis.js`) sometimes taps where nothing is; the game goes on.
-4. A shift at the hub that strings the three jobs together (a line in JOBS of terminal's `port/life/rules.js`) · stars on the cards of the places.
+1. On a real phone: how long are the waits (`G.ui.play.K.naps`)? If one is over 15 s, put a small job in the middle.
+2. The autopilot of the kitchen (`town/life/minis.js`) sometimes taps where nothing is; the game goes on.
+3. Games for the ten businesses without one: their Play door is missing until then.
