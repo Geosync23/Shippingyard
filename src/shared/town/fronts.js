@@ -19,7 +19,7 @@ export const FACE = { // colours and the few words that make every house its own
 const UP = {
   n1: { F: 4, B: 4, s: [1.05, 1.65, .75], k: 'sash', bays: [0, 3], L: 4 }, n2: { F: 6, B: 4, s: [1.0, 1.8, .65], k: 'arch' }, n3: { F: 6, B: 4, s: [.95, 1.75, .7], k: 'sash', bays: [1, 4] }, n4: { F: 6, B: 6, s: [1.15, 1.75, .7], k: 'sash', french: [1, 4], R: 4, L: 0 },
   n5: { F: 6, B: 6, s: [2.7, 1.9, .65], k: 'mill', L: 4 }, n6: { F: 4, B: 4, s: [1.05, 1.6, .75], k: 'sash', bays: [1, 2] }, n7: { F: 6, B: 4, s: [1.0, 1.8, .65], k: 'arch' }, n8: { F: 6, B: 4, s: [1.0, 1.6, .75], k: 'sash', bays: [0, 5], R: 4 },
-  n9: { F: 6, B: 4, s: [1.05, 1.6, .75], k: 'sash', bays: [1, 4], L: 4 }, n10: { F: 4, B: 4, s: [1.05, 1.7, .7], k: 'sash', bays: [0, 3] }, n11: { F: 6, B: 6, s: [1.35, 2.1, .6], k: 'arch' }, n12: { F: 6, B: 4, s: [1.05, 1.6, .75], k: 'sash', bays: [2, 3], R: 4 }, s7: { F: 6, B: 4, s: [2.5, 2.2, .6], k: 'mill' }, s8: { F: 2, B: 4, s: [1.6, 2.4, .9], k: 'arch', L: 4 },
+  n9: { F: 6, B: 4, s: [1.05, 1.6, .75], k: 'sash', bays: [1, 4], L: 4 }, n10: { F: 4, B: 4, s: [1.05, 1.7, .7], k: 'sash', bays: [0, 3] }, n11: { F: 6, B: 6, s: [1.35, 2.1, .6], k: 'arch' }, n12: { F: 6, B: 4, s: [1.05, 1.6, .75], k: 'sash', bays: [1, 4], R: 4 }, s7: { F: 6, B: 4, s: [2.5, 2.2, .6], k: 'mill' }, s8: { F: 2, B: 4, s: [1.6, 2.4, .9], k: 'arch', L: 4 },
   s1: { F: 6, B: 4, s: [1.0, 1.6, .75], k: 'sash', R: 4, bays: [2, 3] }, s2: { F: 4, B: 4, s: [1.9, 1.7, .7], k: 'steel', L: 4 }, s5: { F: 6, B: 6, s: [2.3, 2.1, .6], k: 'mill', R: 4 } };
 // ground floors: d = [u, width, leads to], w = shop windows [u, width]. Second number of `sh` = height of the glass, first = sill
 const G = {
