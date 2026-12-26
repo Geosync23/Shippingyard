@@ -54,7 +54,7 @@ A command over about 130 KB does not start: write big files with the Write tool,
 - To check it: pictures at every change of station and every 12 s, not only at chosen moments.
 
 ## Seen and measured last
-- Followed to the closing card in pictures: seeds 5, 7, 9, 12, 14, 21, 23, 28, 33, 35 from 07:00 to 17:00, about half upright, half sideways. In node also 31 to 37 from 03:00 to 21:00: 289 to 477 s of real time.
+- Followed to the closing card in pictures: seeds 3, 5, 7, 12, 14, 21, 23, 28, 33, 35 from 07:00 to 17:00, about half upright, half sideways. In node also 31 to 37 from 03:00 to 21:00: 289 to 477 s of real time.
 - The evening round waits until 18:30 for a followed parcel (`V.waits`). Later ones go with the morning round.
 - From a shelf: 45 to 75 s. The end comes 45 minutes after it was put away, or earlier when somebody uses it.
 
