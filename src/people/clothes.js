@@ -32,15 +32,17 @@ const names = Object.keys(ROLES), TABLE = names.map(n => C[n] || null);
 export const rnd = (s, k) => { s = Math.imul(s ^ (k * 0x9e3779b1), 0x85ebca6b); s = Math.imul(s ^ (s >>> 13), 0xc2b2ae35); return ((s ^ (s >>> 16)) >>> 0) / 4294967296; };
 export const LOOK = 13, HATS = G.helmet | G.cap | G.peaked | G.net;
 // writes scale, girth, C1: skin hair top bottom, C2: accent under bits style, C3: vest hat gear at out[o ..]. `off` = gear bits to leave away (helmet in the canteen)
-export function lookOf(seed, acc, role, out, o, off = 0) {
+// hd = a haircut from Split Ends (A.hair, see sim/town/trade/salon.js): cut in bits 24 to 26 (1 short, 2 long, 3 put up, 4 cropped), colour below when bit 27 is set
+export function lookOf(seed, acc, role, out, o, off = 0, hd = 0) {
   const r = k => rnd(seed | 0, k), pk = (a, k) => a[r(k) * a.length | 0], si = r(1) * SKIN.length | 0, f = FIT[r(2) * FIT.length | 0], child = acc & BIT.child, old = !child && r(3) < .16;
   const hair = old ? HAIR[8 + (r(4) * 3 | 0)] : si > 4 && si < 9 ? HAIR[[0, 1, 2, 2][r(4) * 4 | 0]] : HAIR[r(4) < .04 ? 11 : r(19) * 8 | 0];
   let ts = r(5) * 8 | 0, top = f[0], bot = f[1], und = f[2], accC = f[3], bits = acc & 16383, vest = 0, hat = 0, gear = 0; const job = TABLE[role];
   if (acc & BIT.suitcase && r(6) < .7) accC = CASE[r(7) * CASE.length | 0];
   if ((acc & BIT.hat) && r(9) < .45) bits = bits & ~BIT.hat | BIT.beanie;
   if (!(acc & BIT.longHair) && r(10) < .12) bits |= BIT.bun; if (!(acc & (BIT.longHair | BIT.hat)) && !(bits & BIT.bun) && r(11) < .07) bits |= BIT.bald;
+  const cut = hd >>> 24 & 7; if (cut) { bits &= ~(BIT.longHair | BIT.bun | (cut > 1 ? BIT.bald : 0)); if (cut == 2) bits |= BIT.longHair; if (cut == 3) bits |= BIT.bun; }
   if (acc & BIT.coat && ts == 0) ts = 2;
   if (job && !(off & 1 << 30)) { bits &= ~(BIT.hat | BIT.coat | BIT.uniform | BIT.hivis | BIT.beanie); top = pk(job.top, 23); ts = job.ts; bot = job.bot ? pk(job.bot, 21) : top; vest = job.vest || 0; hat = job.hat || 0; gear = job.on; und = job.und ? pk(job.und, 24) : top == TEAL ? SUN : 0xe6e2d8; let k = 30; for (const b in job.may) if (r(k++) < job.may[b]) gear |= G[b]; if (job.jacket && r(29) < job.jacket) gear = gear & ~G.vest | G.jacket; if (job.acc) bits |= job.acc; gear &= ~off; if (gear & HATS) bits &= ~BIT.bun; if (gear & G.net) bits &= ~BIT.longHair; }
   const st = ts + 16 * (r(12) < .3 ? 1 : 0) + 32 * (r(13) < (old ? .6 : .2) ? 1 : 0) + 64 * (r(14) * 32 | 0);
   out[o] = child ? .6 + .22 * r(15) : .905 + .19 * (r(15) * .6 + r(16) * .4) + (acc & BIT.beard ? .02 : 0); out[o + 1] = child ? .92 + .1 * r(17) : .9 + .28 * r(17) * r(18) + .06 * r(16);
-  out[o + 2] = SKIN[si]; out[o + 3] = hair; out[o + 4] = top; out[o + 5] = bot; out[o + 6] = accC; out[o + 7] = und; out[o + 8] = bits; out[o + 9] = st; out[o + 10] = vest; out[o + 11] = hat; out[o + 12] = gear; }
+  out[o + 2] = SKIN[si]; out[o + 3] = hd & 134217728 ? hd & 0xffffff : hair; out[o + 4] = top; out[o + 5] = bot; out[o + 6] = accC; out[o + 7] = und; out[o + 8] = bits; out[o + 9] = st; out[o + 10] = vest; out[o + 11] = hat; out[o + 12] = gear; }
