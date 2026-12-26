@@ -37,5 +37,5 @@ export class Joys {
   // looking for a scene by its place: name of the nearest within reach of a tap
   find(x, z, r = 2.5) { let b = null, d = r; for (const o of this.L) if (o.G.visible) { const q = Math.hypot(o.x - x, o.z - z); if (q < d) { d = q; b = o; } } return b; }
   update(dt, busy) { const c = this.E.S.cam.position, L = this.L; this.t += dt; if ((this.pt -= dt) < 0) { this.pt = .2; this.who.length = 0; const A = this.E.sim.people?.A; if (A && c.z < -380 && c.y < 90) for (let i = 0; i < A.x.length; i++) if (A.alive[i] == 1 && A.z[i] < -436 && A.z[i] > -600 && A.x[i] > 412 && A.y[i] < 2) this.who.push(A.x[i], A.z[i]); } const W = this.who, near = (x, z, r) => { for (let i = 0; i < W.length; i += 2) if (Math.abs(W[i] - x) < r && Math.abs(W[i + 1] - z) < r) return true; return Math.hypot(c.x - x, c.y - 1.5, c.z - z) < r; };
-    for (const o of L) { const on = !busy && Math.hypot(c.x - o.x, c.y - o.y, c.z - o.z) < o.r; o.G.visible = on; if (on) o.fn(o, dt, this.t, near); } }
+    for (const o of L) { const on = !busy && !(o.house && this.E.view.town?.shown.b == o.house) && Math.hypot(c.x - o.x, c.y - o.y, c.z - o.z) < o.r; o.G.visible = on; if (on) o.fn(o, dt, this.t, near); } }
 }
