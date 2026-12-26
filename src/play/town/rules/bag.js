@@ -23,6 +23,9 @@ export class Serve { constructor(blocks, patience) { this.belt = [...blocks]; th
   toBag(from, k, c) { const b = this.see(from), B = this.bags[k]; if (!b || !B || !B.can(b, c)) return null; this.pull(from); const was = B.full, out = B.put(b, c); this.broken += out.length; this.packed++; if (B.full && !was) this.torn++; return { broke: out, over: B.full && !was }; }
   toSide(from) { if (from.side != null || this.side.length >= SIDE || !this.see(from)) return false; this.side.push(this.pull(from)); return true; }
   newBag() { if (this.bags.length >= 4) return false; this.bags.push(new Bag()); this.extra++; this.t += 2; return true; }
+  // four bags, and nothing that can be reached fits into any of them, nor would it help to put one aside: the customer takes it in the hand
+  get stuck() { if (this.bags.length < 4 || this.done || this.side.length < SIDE && this.belt.length > 3) return false; for (const b of [...this.belt.slice(0, 3), ...this.side]) for (const B of this.bags) for (let c = 0; c < W; c++) if (B.can(b, c)) return false; return true; }
+  inHand() { const b = this.pull(this.side.length ? { side: 0 } : { belt: 0 }); this.packed += .5; this.hands = (this.hands || 0) + 1; return b; }
   get done() { return !this.belt.length && !this.side.length; }
   get mood() { return cl(1 - Math.max(0, this.t - this.patience * .45) / (this.patience * .9), 0, 1); }
   score() { return cl(1 - .26 * this.broken - .22 * this.torn - .1 * this.extra - .5 * (1 - this.mood) - (this.n - this.packed) / this.n, 0, 1); } }
