@@ -47,7 +47,7 @@ No errors, and every game left cleanly when stopped. The test finger did not man
 Follow a package beyond the gate of the hub this time; the film in town; a real phone, sound; rain and snow in the street; the later levels of the games.
 
 # Second visit
-26 December, 12:20 to 13:30 UTC, from commit `3fcbf8e`. The first ten minutes of somebody who knows nothing (412x915; opening, How it works, taps into the picture, Follow a package to the door, Main Street, one person followed); block D at 10:30, 20:30 and 22:10; all places of port and hub by day, the main ones at 21:40. Buttons, drags, pinches and the tour through How it works were real touches; most later views were opened by a command. Pictures were looked at, not kept (`shots/` is not saved).
+26 December, 12:20 to 13:00 UTC, from commit `3fcbf8e`. The first ten minutes of somebody who knows nothing (412x915; opening, How it works, taps into the picture, Follow a package to the door, Main Street, one person followed); block D at 10:30, 20:30 and 22:10; all places of port and hub by day, the main ones at 21:40. Buttons, drags, pinches and the tour through How it works were real touches; most later views were opened by a command. Pictures were looked at, not kept (`shots/` is not saved).
 
 ## The ten worst
 1. **Following somebody showed everything but them.** "Follow" left a card over two thirds of the screen; at home and in a shop the picture was brown planks, sometimes for an hour; on the pavement the camera stood inside the house next door. **Done** (interface): the card becomes a strip with name and what they do (a tap on its head opens it), the house opens on their floor and closes behind them, the view turns to a side from which one sees them. Works for the port's crew too.
