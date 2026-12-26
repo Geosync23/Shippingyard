@@ -1,5 +1,5 @@
 // BLOCK D: Main Street goes on west of Harbour Road. Plain data in the shape of townplan.js. Grows ONE PLACE AT A TIME (docs/TOWN.md, section 9): READY_D lists what is finished and joined.
-// Streets: Main Street west from Harbour Road (x 410, z -510) to Schoolhouse Lane (x 322), which runs south past the old school with the bell tower (it stands already, x 275 to 318, z -416 to -400) to Bell Row (z -430, straight opposite the motorway road) and back to Harbour Road at H4. Main Street goes both ways, the lane is one way south, Bell Row one way east. Fronts, kerbs and depth as on the rest of Main Street.
+// Streets: Main Street west from Harbour Road (x 410, z -510) to Schoolhouse Lane (x 322), which runs south past the old school with the bell tower (it stands already, x 275 to 318, z -416 to -400) to Bell Row (z -430, straight opposite the motorway road) and back to Harbour Road at H4. All both ways. Fronts, kerbs and depth as on the rest of Main Street.
 export const OPEN_D = false; //        the streets are in use
 export const READY_D = []; //          ids of houses that are finished
 export const AREA_D = { x0: 262, x1: 402, z0: -566, z1: -392 };

@@ -1,0 +1,5 @@
+// Can everybody get everywhere? Every bay, bus stop and dock of the town from every portal and back to it. node tools/landside/reach.mjs
+import { createSim } from '../../src/sim/index.js'; import { BAYS, DOCKS } from '../../src/shared/town/streetplan.js'; import { STOPS } from '../../src/shared/layout.js'; import { YARDS } from '../../src/shared/town/works.js'; import { OPEN_D } from '../../src/shared/townplan_d.js';
+const T = createSim({ seed: 1, minute: 600 }).traffic, IN = ['TOWN>H4', 'MWAY>H4', 'COAST>H0'], OUT = ['H4>TOWN', 'H4>MWAY', 'H0>COAST']; let bad = 0, n = 0;
+for (const p of [...BAYS, ...DOCKS, ...STOPS, ...(OPEN_D ? YARDS : [])]) { const l = T.at(p.road, p.x, p.z).lane; if (l.shut || p.road == 'D0>D1') continue; /* that lane is entered by the driveway: roads.go() */ for (const r of IN) { n++; const a = T.start(r, 0, 14).lane; if (!T.joined(a, l)) { bad++; console.log('no way', r, '->', p.road, p.id); } } for (const r of OUT) { n++; if (!T.joined(l, T.end(r).lane)) { bad++; console.log('no way', p.road, p.id, '->', r); } } }
+console.log(n, 'ways,', bad, 'missing'); process.exit(bad ? 1 : 0);

@@ -80,11 +80,11 @@ J('M0', HR, -510); J('M1', 505, -510); J('M2', 600, -510); J('O0', HR, -564, 8, 
 // block C: Mill Lane, x 697.5. W2 and D3 are low boxes, so that a van or a lorry fits between them
 J('M3', 697.5, -510); J('O3', 697.5, -564, 8, 6); J('D3', 697.5, -460, 9, 4.6); J('W2', 697.5, -437.04, 10, 7.2);
 R('H4', 'M0', { v: 14, kind: 'public' }); R('M0', 'O0', { v: 14, kind: 'public' }); R('O0', 'TOWN', { v: 14, kind: 'public' }); R('H4', 'W0', { v: 17, kind: 'public' }); R('W0', 'W1', { v: 17, kind: 'public' }); R('W1', 'W2', { v: 17, kind: 'public', via: [[620, -432]] }); R('W2', 'MWAY', { v: 17, kind: 'public', via: [[820, -445]] });
-// block D: Main Street west of Harbour Road (both ways), Schoolhouse Lane (one way south), Bell Row (one way east). Always here, used from OPEN_D on (townplan_d.js)
+// block D: Main Street west of Harbour Road Schoolhouse Lane, Bell Row, all both ways: with one-way lanes nobody could turn round at the west end, and the eastbound side of Main Street had no way in. Always here, used from OPEN_D on (townplan_d.js)
 J('V1', 322, -510, 9, 9); J('V2', 322, -430, 8, 8);
 const TS = { kind: 'town', lanes: [1.9], back: [1.9], v: 7.5 }; R('M0', 'M1', TS); R('M1', 'M2', TS); R('W0', 'D1', { ...TS, v: 6.5 }); R('D1', 'M1', { ...TS, v: 6.5 }); R('M1', 'O1', { ...TS, v: 6.5 }); R('W1', 'D2', { ...TS, v: 6.5 }); R('D2', 'M2', { ...TS, v: 6.5 }); R('M2', 'O2', { ...TS, v: 6.5 }); R('M2', 'M3', TS); R('W2', 'D3', { ...TS, v: 6.5 }); R('D3', 'M3', { ...TS, v: 6.5 }); R('M3', 'O3', { ...TS, v: 6.5 });
 R('O2', 'O1', { kind: 'town', lanes: [-1.1], back: [], v: 4.5 }); R('O1', 'O0', { kind: 'town', lanes: [-1.1], back: [], v: 4.5 }); R('D0', 'D1', { kind: 'town', lanes: [1], back: [], v: 4 }); R('D1', 'D2', { kind: 'town', lanes: [1], back: [], v: 4 }); R('O3', 'O2', { kind: 'town', lanes: [-1.1], back: [], v: 4.5 }); R('D2', 'D3', { kind: 'town', lanes: [1], back: [], v: 4 });
-R('V1', 'M0', TS); R('V1', 'V2', { kind: 'town', lanes: [0], back: [], v: 5 }); R('V2', 'H4', { kind: 'town', lanes: [-1], back: [], v: 5 });
+R('V1', 'M0', TS); R('V1', 'V2', { ...TS, v: 6 }); R('V2', 'H4', { ...TS, v: 6 });
 // the long public roads under their old names: whoever starts or ends at a portal need not know that junctions lie in between
 export const WHOLE = { 'H4>TOWN': ['H4', 'M0', 'O0', 'TOWN'], 'H4>MWAY': ['H4', 'W0', 'W1', 'W2', 'MWAY'] }; R('H0', 'COAST', { v: 12, kind: 'public', via: [[600, -62]] });
 // staff car park bays: nose at x, zn, pointing to dir (-1 north, 1 south); aisle = z of the lane that serves it. Bus stops: lay-bys at the kerb side of the lane
