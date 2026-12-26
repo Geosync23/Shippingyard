@@ -28,7 +28,7 @@ export class Manager {
   // the day is over: what the books say
   close(d) { const b = this.biz.books(d), s = rate(b, this.biz.tired); this.days.push({ ...b, ...s, wd: this.core.day % 7 }); return this.days.at(-1); }
   score() { return this.days.length ? this.days.reduce((a, d) => a + d.score, 0) / this.days.length : 0; }
-  finish(keep) { const b = this.biz; b.mine = false; b.focus = null; b.lorryLate = 0; if (!keep) b.own(); } }
+  finish(keep) { const b = this.biz; b.mine = false; b.focus = null; b.lorryLate = 0; if (keep) b.run.kept = true; else b.own(); } }
 // a day in marks 0..1: profit for every hundred taken, goods that were there, goods that were not wasted, time in the queue, how the team feels
 export function rate(b, tired) { const margin = b.takings ? b.profit / b.takings : 0, waste = b.lost / Math.max(1, b.takings), p = { profit: cl((margin - .24) / .19, 0, 1), service: cl((b.service - .9) / .08, 0, 1), waste: cl(1 - (waste - .03) / .07, 0, 1), queue: cl(1 - (b.queue - 2) / 4, 0, 1), team: cl(1.35 - tired * 1.35, 0, 1) }; return { parts: p, margin, score: p.profit * .34 + p.service * .2 + p.waste * .18 + p.queue * .16 + p.team * .12 }; }
 // the autopilot's evening: looks at the figures of the group and the weekday. skill 0..1

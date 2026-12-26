@@ -49,8 +49,11 @@ About 540 customers a day in the grocery (residents and visitors), 5,600 pieces,
 1. The picture does not show the price of the offer by itself (`biz.price(lot)`, `biz.run.offer`).
 2. A shop's own manager never changes prices.
 
-## Paused here (26 December): next steps in this order
-1. Checks that were still waiting for a slot: `tools/play.cjs` with `week:day` (412x915, `t=1092`, secs=330), `queue:milk`, then every town game with skill=.4 and quit=30 in both shapes; `tools/play/touch.cjs` with `eggs:small`, `oldest:dates`, `dawn:two`, `queue:first` (real touches, the bridge is `touched()` in `stage.js`, never run yet).
-2. 48 hours with port, hub and town, two seeds, on the newest code: `WITH=weather,harbour,crew,terminal,gate,customs,rail,road,hub,story,promenade,town tools/slot.sh node tools/tradetest.mjs 48 420 301` (and `48 900 302`).
-3. Manager: play `three` and `week` once with `tools/play/weektest.mjs`; the marks in `rate()` were set from two seeds and two days.
-4. After that: pictures of the offer and its price (shopview knows), the shop's own manager with prices of its own.
+## Paused here (26 December, second time): next steps in this order
+Done since the first pause: `week:day` played to the end by the autopilot (2 stars, .74), `queue:milk` too (2 stars, .80). New: a shop's own manager looks at every group each morning and moves price and quantity a little (`think()` in manage.js, 4 per cent a day at most, not when the player's ways are kept). It has run for one day only (seed 3), nothing wrong seen.
+1. Real touches: `tools/play/touch.cjs eggs:small 412x915 ...` stopped with "Cannot read properties of undefined (reading 'split')"; cause not looked for yet. The bridge is `touched()` in `stage.js`. Then `oldest:dates`, `dawn:two`, `queue:first`, `week:day`.
+2. Every town game with skill=.4 and quit=30, upright and sideways (`tools/play.cjs`), many in one page load with `tools/playmany.cjs`.
+3. `think()` over four days and a Sunday (stocktaking), all shops.
+4. 48 hours with port, hub and town, two seeds, one after the other: `WITH=weather,harbour,crew,terminal,gate,customs,rail,road,hub,story,promenade,town tools/slot.sh node tools/tradetest.mjs 48 420 301` (then `48 900 302`). The runs before the first pause were stopped, there is no result for this code.
+5. Manager: `three` and `week` with `tools/play/weektest.mjs`; the marks in `rate()` come from two seeds and two days.
+6. Pictures of the offer and its price (shopview knows).
