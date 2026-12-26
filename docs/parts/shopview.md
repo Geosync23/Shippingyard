@@ -1,5 +1,5 @@
 # Insides of the businesses (`src/view/town/shops/`)
-Ten shops, each its own small world. Plans come from trade (`src/shared/town/shops/`), goods from `src/goods/shelf.js`; this part draws rooms, furniture, machines, light and everything that makes a place somebody's.
+Seventeen businesses, each its own small world. Plans come from trade (`src/shared/town/shops/`), goods from `src/goods/shelf.js`; this part draws rooms, furniture, machines, light and everything that makes a place somebody's.
 
 ## How it is put together
 | File | What |
@@ -49,6 +49,25 @@ Ten shops, each its own small world. Plans come from trade (`src/shared/town/sho
 Longest script of the town in one frame while opening (busy machine, picture switched off): first frame 244 ms (camera jumped there in the same frame), then 62; second time 25; Mole End upstairs 33; a floor with homes 43.
 Tapping from above: a tap on the middle of a visible place on a shelf finds goods or furniture of the shop, or a person in front; never the building.
 
+## Block C: restaurant, picture house, clinic, library, clothes, gym, offices
+- **Plans** by shopview: `src/shared/town/shops/diner.js`, `cinema.js`, `blockc.js` (five in one file, seat lists explained at the top). Trade runs them. Check with `node --import ./tools/blockc.mjs tools/shopgrid.mjs <shop>`; only lying down in the three sick beds "cannot be reached" (walk to `from`).
+- **Several floors**: things, shelves, posts carry `f` and `lv` (same number). `plan.levels[i]` = {f, y, y0, from, rect, hole, stairs}. `steps2()` draws the stairs that go up from the open floor, or the hole with its railing. Stock and cages are drawn on the ground floor only.
+- **Hole in a floor**: `room.hole = [x0, z0, x1, z1]`, drawn by `ring()` in shop.js. The library is open from the hall to the dome: hole in the slabs (facades.js), in the flat roof (`parapet(.., {hole})`) and the drum without lids (blockc.js). From the gallery the hall below is a simple copy with the real tables, without people.
+- `fx.js`: `flames`, `mist`, `tank` (aquarium), `many(K, build, n)` = many equal small things in one call.
+- **The film**: `reel.js` paints adverts, twelve films and credits into a small canvas about twelve times a second and returns the colour of its light. `U.uFilm` (rgb, darkness), `U.uHall` (rectangle), `U.uFilmP` (screen) carry it into every material through `hallLight()` in kit.js, people included, without a lamp of three.js. From above the hall is never darker than half. `dispose()` puts the light out.
+- What follows the simulation: diner `meals`, `slips`, `fire`; cinema `show`, `popcorn`, people on seats (the seat folds down); curtains of the fitting rooms; machines in the gym; the birthday cake (`meeting.cake`). Not drawn yet: `story.title`, `lostT`, `files`, `trolley` of the library, `course`.
+- Small things to find: gull and mice (diner); cat in the last row, moth at the ghost light, mouse on the organ, cardboard monster (cinema); snail on duty, waving skeleton, walking teeth, bear (clinic); bookworm, pages that fly, a book that turns its pages in the evening (library); doll that moves when nobody looks, moth in a jumper (clothes); tortoise on the treadmill, hamster among the cups, ball (gym); pigeon of the internal mail, paper plane, cat on the copier (offices).
+- **Season**: `SEASON` in planogram.js names the goods on the shelf ends of the market.
+
+| Port page, with shadows | Triangles | Calls |
+|---|---|---|
+| Picture house during a film, from the front row | 781,000 | 217 |
+| The same from above | 650,000 | 284 |
+| The Slow Gull, evening | 689,000 to 752,000 | 207 to 217 |
+| Clinic, library, clothes, gym, offices | 379,000 to 659,000 | 134 to 200 |
+
+Opening, eleven floors, processor time of the longest step: 15 ms (library gallery), the others 7 to 12.
+
 ## Next steps
 1. Right over the fruit the page now draws 880,000 triangles and 215 calls (the market from 28 m: 756,000 and 244).
 2. The town without an open shop: see facades.md, costs.
@@ -60,5 +79,7 @@ Worth knowing: `closeWorld` hides port and landscape while the camera is inside 
 **Offer of the week**: `offer.js`, a board near the entrance with the article, its old price and today's (`biz.run.offer`, `biz.factor`). It looks for a free place 1.5 m behind the front, never in the way of the door; without one it hangs over the door. The furniture house has no offer (nothing there is cheap enough), nor have bakery, post and laundry.
 
 ## Open
+- The Slow Gull: at the inner door near the street the frame flickers through the wall when seen from the side.
+- Seen only alone or in passing: gym shop below, office hall, post room and archive, terrace of the diner, mice.
 - Goods in the bag after the till are not drawn one by one.
 - Not tested: a real phone.

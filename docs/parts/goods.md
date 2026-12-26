@@ -61,7 +61,7 @@ A command over about 130 KB does not start: write big files with the Write tool,
 ## Still weak
 - Crane legs and lamp posts may cross the picture for a moment. In the entrance of Linnet Court the canopy can hide the courier.
 - What goes into a pantry or cupboard is behind a door: the bubble marks it, the thing itself is not seen.
-- Of the season's goods only a few stand in shops (homewares, books, hardware): the market fills its shelves by its own rules (`rules.js`).
+- Season's goods stand in homewares, books, hardware and on three shelf ends of the market (`SEASON` in planogram.js).
 - A game that begins with `S.next(like)` gets no history; `S.next(null, id)` begins a certain one.
 
 ## Things of the season (`list6.js`)
@@ -77,3 +77,4 @@ A command over about 130 KB does not start: write big files with the Write tool,
 - `rows()` in rack.js may turn a thing by 90 degrees when it only fits that way (by trade).
 - Things longer than 60 cm keep 2,400 triangles in the finest shelf form (`large` in `making()`), so that chairs keep their legs.
 - The joint mesh of all far shelves (`mass`) waits for a picture with time to spare. A shelf that comes near folds up its triangles in it; before, everything was copied anew each time.
+- Whole fish are one body in three strips of colour (belly, bright line, back), no longer two bodies pushed into each other, whose edge was ragged.

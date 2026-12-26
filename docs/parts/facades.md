@@ -83,3 +83,4 @@ Longest steps by the clock of the thread itself (a busy machine does not falsify
 - Measured, whole page, 900x560, thousands of triangles / calls: Mill Lane to the west 765 / 235, block C from above 963 / 257, terrace in the evening on a phone screen 943 / 278, Main Street from the first block 930 / 245. Longest portion of work 16 ms (own time of the thread).
 - Not tested: a real phone (the longer window shader above all), sound.
 
+**Library, open to the dome** (by shopview): `slabs()` leaves a hole for s8, `parapet()` takes `hole`, the dome stands 10.2 m behind the front, over the well of the hall.
