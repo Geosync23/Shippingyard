@@ -70,3 +70,8 @@ Shelf (`slot`), machine, till or furniture (`fixture`, words in `src/ui/fixtures
 - Tests: `tools/doorstest.cjs` (five doors of all businesses with real taps, `long=1` = whole page in one picture).
 
 - **Sound in town** (`src/sound_town.js`): an opened house plays what goes on in it (voices by the number of guests, pans, drums, projector, pages, keys, thumps in the gym, till beeps, the bell over a small door), the pavement steps, sparrows, the clock of the post office on the hour and whoever plays on the green. The street outside is turned down while a house is open; parked cars are silent. `tools/soundlevel.cjs` measures how loud every place is (quay about -19 dB, street -21, inside about -28): it finds silence and noise, nobody has listened.
+
+## New houses (block D)
+What the interface needs for a new business, all in `src/ui`: a picture of its own in `OWN` (`bizpage.js`; without one the general page with plan, day, shelves and rota still works), a line per kind of thing (`fixtures.js`; `'hair:dryer'` when a word means something else in one house), moments (`moments.js`; they show only when the house is open). Done: hairdresser, school (open), pub (waits for READY_D, tried with `EARLY=d2`). Fire station: only the words for its things. Florist and vet: nothing yet.
+The map on the page Main Street cuts itself into strips between houses; a house away from the street gets its own strip with its name.
+`uitest` reports `cannot tap #film .end`: that is the tool waiting for the button to stand still on a slow machine. A direct tap ends the film (tried 26 December).
