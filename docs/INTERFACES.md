@@ -254,6 +254,7 @@ s.update(dt, near);  s.done;  s.dispose();                       builds itself i
 - Alone, without the port, 10 s: `tools/slot.sh node tools/shopview/shot.mjs grocery shots/you/x_ 1280x760 "pose(26,0,14,88,90,55)" "eye(17,3,1.7,8,12)"`.
 
 ## town, trade (`src/sim/town/trade/*`, plans `src/shared/town/shops/*`; owner: trade)
+- **Block D**: `biz.hair.visit(p, {r, k})`, `biz.school.attend(p, {r, now, club})`, `biz.pub.visit(p, {r})`, `biz.fire.turnout(call?)`; events `town.gossip {biz, text, who}`, `school.bell`, `town.alarm {what, where, x, z}`, `town.siren {v, on}`. `people.A.hair[i]` = a haircut (salon.js `packHair`), 0 = as born.
 - **Every business tells its day**: `biz.ui().lists.plan` [{clock, text, k 'open'|'close'|'delivery'|'order'|'bake'|'round'|'story'|'class'|'meeting'|'post'|'film'|'booking', done, items?, open? (today, no fixed hour), on?}], `.rota` [{title, from, to, on, n}], `.links` [{text, sub, sel}]. `trade.soldBy(item)` -> id of the shop that sells it, or null.
 - **Business** `sim.town.biz[id]`: `{id, name, plan, open, shelves, staff [{p, post, title, end}], back [{lot, n, k (cartons), per, at (stock place or prop)}], orders [{id, item, v, n, k, state 'sent'|'on the way', eta, by}], props, gear, spots, tills, till {takings, tickets, last}, day {customers, takings, sold, filled, waste, missing, hours[24]}, log, inside (Set of customers), ui()}`.
 - **Slot** (`shelves[k].slots[i]`): plan `{x, y, z, w, d, h, l, rx, form}` plus `{item, v, n, cap, list [{lot, n}], mark (50 = half price), ver}`.
