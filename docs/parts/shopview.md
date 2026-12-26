@@ -15,9 +15,13 @@ Seventeen businesses, each its own small world. Plans come from trade (`src/shar
 | `acts.js` | what hands do: goods fly into baskets and onto shelves, doors and lids open, oven boards, mixers, steam, sums on the tills |
 | `scenes.js` | one small scene for each shop: sparrow, cuckoo clock, cat on the sweeper, mouse, tube post, woodpecker, tin robot, duck, bear |
 | `tags.js` | price tags, one drawing call, painted when an item first appears |
+| `aloft.js` | what hangs overhead (beams, clouds, cloth, washing, `mobiles`, garlands, ropes), `pictures` on walls, `trail` on floors, `board` = words that follow the simulation |
+| `bits.js` | `pieces({sofa, wood, dark, a, b})`: some forty pieces of furniture in the colours of a shop |
+| `fx.js`, `reel.js` | flames, mist, aquarium, many small things; the films |
 | `<shop>.js` | the shop's own look: `look`, `rooms`, `shelfLook`, `art` (drawn signs), `things`, `shelves`, `dress(K)` |
 
 ## Rules that keep it together
+- No half-empty rooms: look at eye level at 412x915, where ceiling and floor fill two thirds of the picture. Ceilings get boards, beams and something that hangs; floors get furniture through the plan (`P.th(.., {use: []})`, so that nobody walks through it) and rugs. Check with `tools/shopgrid.mjs`.
 - A shelf is drawn from its record alone (`w, d, h, slots`): a shelf that moves in the plan moves in the picture. Slots count from the back edge; `mid()` turns them round the middle.
 - `K` in `dress(K)` is the shop: `K.B(x, z, kind)` builder for that part of the hall (`'floor'` no shadow, `'wall'` cut at `cut`, `'up'` and `'wallart'` only from inside), `K.put(u, v, dir, f)` in the frame of a small shop (u from the west wall, v from the street), `K.text`, `K.lamp`, `K.glow`, `K.move`.
 - A new shop: plan from trade, a file with these exports, one line in `index.js`.
@@ -55,7 +59,7 @@ Tapping from above: a tap on the middle of a visible place on a shelf finds good
 - **Hole in a floor**: `room.hole = [x0, z0, x1, z1]`, drawn by `ring()` in shop.js. The library is open from the hall to the dome: hole in the slabs (facades.js), in the flat roof (`parapet(.., {hole})`) and the drum without lids (blockc.js). From the gallery the hall below is a simple copy with the real tables, without people.
 - `fx.js`: `flames`, `mist`, `tank` (aquarium), `many(K, build, n)` = many equal small things in one call.
 - **The film**: `reel.js` paints adverts, twelve films and credits into a small canvas about twelve times a second and returns the colour of its light. `U.uFilm` (rgb, darkness), `U.uHall` (rectangle), `U.uFilmP` (screen) carry it into every material through `hallLight()` in kit.js, people included, without a lamp of three.js. From above the hall is never darker than half. `dispose()` puts the light out.
-- What follows the simulation: diner `meals`, `slips`, `fire`; cinema `show`, `popcorn`, people on seats (the seat folds down); curtains of the fitting rooms; machines in the gym; the birthday cake (`meeting.cake`). Not drawn yet: `story.title`, `lostT`, `files`, `trolley` of the library, `course`.
+- What follows the simulation: diner `meals`, `slips`, `fire`; cinema `show`, `popcorn`, people on seats (the seat folds down); curtains of the fitting rooms; machines in the gym; the birthday cake (`meeting.cake`). Also: waiting patients on the board over the reception, the story of the hour, umbrellas left behind (22 fit), returned books on the cart, open files as folders on the towers beside the desks (half on each office floor, eight always lie there), the gym's class, the meeting on the easel.
 - Small things to find: gull and mice (diner); cat in the last row, moth at the ghost light, mouse on the organ, cardboard monster (cinema); snail on duty, waving skeleton, walking teeth, bear (clinic); bookworm, pages that fly, a book that turns its pages in the evening (library); doll that moves when nobody looks, moth in a jumper (clothes); tortoise on the treadmill, hamster among the cups, ball (gym); pigeon of the internal mail, paper plane, cat on the copier (offices).
 - **Season**: `SEASON` in planogram.js names the goods on the shelf ends of the market.
 

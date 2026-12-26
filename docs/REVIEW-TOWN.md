@@ -20,7 +20,7 @@ Owner in brackets. Order: how much it disturbs.
 14. **Small words**: "1 plates ordered" (diner) [trade: done]; "Lantern Picture House ... 0 at work" style sentences for places without staff at that hour (laundry: "3 customers in the shop, 0 at work") [trade: done]; "Work: Popcorn" **done** (folk).
 15. **The first news line is a riddle.** On opening, "Sixpence did not come home for breakfast" hangs over the port for minutes, without a hint that Sixpence belongs to the town, and at first it could not be tapped; later in the day the line carried an arrow. Say "Main Street:" in front. (interface, paused)
 
-16. **The first look into a business often misses its life.** The library says "12 people" and shows an empty reading table; Ledger and Pine has 12 at their desks and opens on the bare hall, the desks are one floor up; the gym opens on its shop, the machines are upstairs; the market opens on shelf backs. Each business needs its best floor and best corner for the first picture (upper half of the screen, the card covers the rest). See: `?t=700`, Places, Linnet Library. [shopview]
+16. **The first look into a business often misses its life.** The library says "12 people" and shows an empty reading table; Ledger and Pine has 12 at their desks and opens on the bare hall, the desks are one floor up; the gym opens on its shop, the machines are upstairs; the market opens on shelf backs. Each business needs its best floor and best corner for the first picture (upper half of the screen, the card covers the rest). See: `?t=700`, Places, Linnet Library. **Done**: `firstLook()` in place.js goes to the floor and corner with the most people.
 
 ## Not yet "like the port, scaled"
 | Door | What is there | What is missing |

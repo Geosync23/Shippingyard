@@ -40,7 +40,8 @@ void shopPat(int t,vec3 P,vec3 N,inout vec3 c,inout float r,inout vec3 em){
  else if(t==19){c*=.9+.14*vn(vec2(q.x*70.,q.y*5.))*near+.06*vn(q*2.);r=.42+.15*vn(q*9.);}
 }`;
 export const LOCAL = { uOven: { value: 1 } }, UNI = { ...LAMPS, ...LOCAL };
-const PATCH = { key: 'shop', uniforms: UNI, fdecl: 'uniform float uOven;' + DECL, frag: 'if(vTag>.5)shopPat(int(vTag+.5),vWP,vON,diffuseColor.rgb,kR,kE);', emis: LAMP_EMIS };
+/* with the roof off the sun stands in the room: floors and tables must not mirror it */
+const PATCH = { key: 'shop', uniforms: UNI, fdecl: 'uniform float uOven;' + DECL, frag: 'if(vTag>.5)shopPat(int(vTag+.5),vWP,vON,diffuseColor.rgb,kR,kE);if(uLampDay<.45&&vON.y>.9)kR=max(kR,.84);', emis: LAMP_EMIS };
 // walls are taken off above CUT (metres, world) while one looks down into the shop
 // SIDE: heights of the four outside walls (south, north, west, east), BOX: x0, x1, z0, z1 of the opened building: the wall towards the camera sinks
 export const CUT = { value: 999 }, SIDE = { value: new THREE.Vector4(999, 999, 999, 999) }, BOX = { value: new THREE.Vector4() };
