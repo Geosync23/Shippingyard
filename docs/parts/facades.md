@@ -119,5 +119,6 @@ Closes Main Street in the west (x 289 to 308, axis z -510). Plan front 's' like 
 - **Cut-open houses** (`inside.js`): a shop is now drawn there by its own furniture functions (`shops/far.js`: `Rough` drops what is smaller than a hand, `farShop()` floors, lower walls, things, tills; `far(K, floor)` in the file of a business adds what is otherwise only in `dress`, for example the engine). One mesh of 11 to 30 thousand triangles, made in about half a second in portions of 3 ms. A row of houses is cut so that no neighbour with lower floors shows the boards of its next storey.
 - **`unite()`** (`sight.js`): standing pieces of one material get one common list of points at the start; `together()` in `close.js` draws those that are seen in one call (hill town, roads, hub outside).
 - **`Swarm`** (`swarm.js`): all small moving parts of the scenes in the street (tails, gates, bells, ropes) in one mesh; what moved is written anew. A scene that replaces its geometry needs `own: true`.
-- Main Street from Harbour Road to the west 254 -> 192 calls, from the east end 281 -> 238, both with the hotel in place.
+- Main Street from its west end (330, -512) 296 -> 192 calls, from Harbour Road to the west 254 -> 192, from the east end 281 -> 238, all with the hotel in place.
+- **Gardens** behind the houses of Schoolhouse Lane and Bell Row: `garden()` in `west.js`, six kinds (swing, vegetables, shed, something to jump on, a boat, washing and a grill).
 

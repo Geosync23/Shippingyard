@@ -56,3 +56,12 @@ Day and night, 412x915, from 420 m to 1.6 m, from inside under the roof. Not loo
 ## Changed by shopview while facades paused
 - `src/view/town/trees.js`: the trees of a cell grow in small portions (`*make`, `*grow`, at most 4 ms a picture, nearest cell first). One whole cell at once was the long first picture of the street. The plain crowns of a cell whose near trees stand use a second material (`ring`) that leaves out everything nearer than the fade; before, smooth crowns stood inside the leaves.
 - `src/view/town/index.js`: `V.pick` and `V.pos` ask the open room first; a shop that was left from inside gives port and landscape back.
+
+## Homely, and the night (26 December, afternoon)
+- `homely.js`: what the people have brought along. Kinds (`HOMELY`), drawings for the boards (`PICTURES`), cards (`CARDS`), flags and notes (`decor`). Places: block HOMELY in hubplan's `THINGS`, on ground where nobody walked in 19 hours. A lounge at x 640, z -279 (ping-pong, sofa of pallets, coffee cart, a magpie of cartons, a cat in a box), corners at the small sort, the packers' window and between the chutes, a birthday under the big loop.
+- Breaks: `pause()` in `sim/hub/staff.js` also sends people to these seats (`LOUNGE`) and to the table (`PONG`).
+- Light: `HUB_WARM` in `hublights.js` = warm lamps `[x, z, how far]`; by night the general light of the hall is lower and stands in pools under the ceiling lamps. The gate has its own light there too (`GLSL_GATE`: canopies and warm places).
+- The first sheet of lettering was full, so the boards in the hall had been blank. Everything from `props.js` and `homely.js` writes on a second one (`signsHome`).
+- At night, with the roof open, nothing in the hall throws moon shadows: overview 1.31 -> 0.63 million triangles.
+- Measured: overview by day 195 calls and .77 million; phone at night 124 to 230 calls, up to .98 million (the gate).
+
