@@ -7,6 +7,7 @@ Code: `src/play/port/<game>/`. Every game has four layers: **rules** (no picture
 | Nose to the wall (tug) | `tug` | `tug/water.js` | the ship's `track`, `boat.hand` | `tugtest.mjs`, `tugport.mjs` |
 | Last in, first out (stowage) | `stow` | `stow/plan.js` | `T.calls.bayFor`, `T.calls.fix` | `stowtest.mjs`, `stowport.mjs` |
 | Nothing is tied down (yard tractor) | `truck` | `truck/rig.js` | `vehicle.wheel`, `T.fleet.give` | `trucktest.mjs` |
+| Three people, one port (shift leader) | `lead` | `lead/rules.js` | faults of cranes, `vehicle.hold`, reefer alarms | `leadtest.mjs`, `leadport.mjs` |
 | Anything to declare (customs) | `customs` | `customs/cases.js` | `customs.settle` | `customstest.mjs` |
 
 In the browser: `DIST=dist-you tools/slot.sh node tools/play.cjs crane:hold 412x915 shots/you/x_ "t=600&run=20" secs=400 every=25 skill=.9`. Games with a ship coming in need `&due=F1.feeder` (or `B1.ocean`, `B2.panamax`).
@@ -40,6 +41,11 @@ In the browser: `DIST=dist-you tools/slot.sh node tools/play.cjs crane:hold 412x
 - Odd papers may have a good reason in the note. Later the note lies too (its numbers do not fit), and a few boxes are odd without a hint.
 - **Real**: the boxes are those that wait for their papers in the yard, with their real cargo, number and weight; what the player decides is written into their history. The hidden goods belong to the game: they come from the goods list and are not in the cargo of the simulation.
 
+## Shift leader
+- **Mechanic**: triage. Trouble comes up all over the port, three people with different hands are to be sent: the right one, the near one, or one who only makes it hold (half the time, comes back in seven of ten cases). Some things cannot wait (cold boxes, captains), some grow (a truck in its lane).
+- **Real**: the crane really stands, the truck really blocks its lane, the box really warms up, until somebody has been there. Leaving puts everything right at once.
+- **First idea, dropped**: a leader who shares out trucks and sets the speed of the cranes. Measured over two clock hours (seeds 7 and 11): 9 or 16 trucks on a ship moved 27 or 34 boxes and 37 or 42, cranes 30 % faster gave no clear gain. Good and bad leaders ended within a few boxes of each other: the cranes themselves are the limit.
+
 ## Balance (automatic players)
 | Game | good (.9) | average (.5) | clumsy (.1) | nothing | only full power |
 |---|---|---|---|---|---|
@@ -47,12 +53,17 @@ In the browser: `DIST=dist-you tools/slot.sh node tools/play.cjs crane:hold 412x
 | tug | .81 to .95 | .5 to .75 | .34 to .5 | not in, or a crash | crash, .34 |
 | stowage (rate) | .97 to 1 | .7 to .95 | 0 to .4 | - | - |
 | customs (points) | .80 to .95 | .68 to .78 | .36 to .4 (guessing) | .39 to .48 (waving all through) | .18 to .29 (opening all) |
+| shift leader (points) | .88 to .91 | .67 to .74 | .5 to .67 | 0 | .54 to .87 (only quick repairs) |
 Finishing is worth one star.
+
+## Real touches
+`DIST=dist-you tools/slot.sh node tools/play/touch.cjs crane:first 412x915 shots/you/x_ "t=600&run=20" skill=.8 secs=90` plays with fingers of the browser, sheets and buttons included. `skill=lazy` presses only the buttons of sheets, `quit=30` leaves through the break sheet. A game says where fingers belong through `K.wish()` while `K.probe` is set. **Run it after every change of controls or sheets**: the automatic player of `play.cjs` skips teaching sheets, and so a sheet that froze the game stayed unseen until this test.
+A new game stays hidden (`mood: '_'`) until it has been played this way; `play.cjs` and `touch.cjs` can start it all the same.
 
 ## Not tested
 A real phone, real thumbs, the sound. Teaching sheets are skipped by the automatic player.
 
 ## Next
-1. **Shift leader**: tried, not built. Rules were written with the levers the port has today: trucks per ship and the speed of the cranes. Measured over two clock hours (seeds 7 and 11, 18 drivers): 9 or 16 trucks on a ship = 27 or 34 boxes and 37 or 42; two trucks still moved 22 to 24; cranes 30 % faster = no clear gain. Good and bad leaders ended within a few boxes of each other, so decisions would not matter. First give the simulation levers that bite: gangs per bay, a third crane on a ship, a real lack of trucks, repair or go on slowly.
-2. Truck: queues at the crane are skipped behind a curtain. Better: fewer trucks sent ahead of the player.
-3. Twin lifts are not in the simulation, so not in the crane game either.
+1. Truck: queues at the crane are skipped behind a curtain. Better: fewer trucks sent ahead of the player.
+2. Twin lifts are not in the simulation, so not in the crane game either.
+3. The tug opens the page again for every level, because a ship has to be coming in.
