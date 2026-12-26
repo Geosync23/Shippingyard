@@ -79,7 +79,6 @@ Worth knowing: `closeWorld` hides port and landscape while the camera is inside 
 **Offer of the week**: `offer.js`, a board near the entrance with the article, its old price and today's (`biz.run.offer`, `biz.factor`). It looks for a free place 1.5 m behind the front, never in the way of the door; without one it hangs over the door. The furniture house has no offer (nothing there is cheap enough), nor have bakery, post and laundry.
 
 ## Open
-- The Slow Gull: at the inner door near the street the frame flickers through the wall when seen from the side.
-- Seen only alone or in passing: gym shop below, office hall, post room and archive, terrace of the diner, mice.
+- Not looked at closely: terrace of the diner, mice behind the booth.
 - Goods in the bag after the till are not drawn one by one.
 - Not tested: a real phone.
