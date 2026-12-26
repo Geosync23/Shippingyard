@@ -44,6 +44,7 @@ n4 with floor 2 open, whole page with shadows: 182 calls and 667,000 triangles f
 `homeroom.mjs`: a view may name a room, a kind of furniture (`stage`, `table`) or a discovery (`mouse`, yaw 90 = from the front), and another home before an `@`; `night` = 22:10.
 
 ## Next steps
-1. Not seen in a picture yet: bins being carried out, notices about birthdays and cats.
+1. Not seen in a picture yet: bins being carried out, coffee on the roof. Flat n9.2.1 (hats) has no free place for the thing of its job.
+4. Watering on the roof: the pose sits in the air (`operate`), folk knows.
 2. Opening: what is still above 25 ms on the busy machine are single models of bought things (yoga mat, toolbox, monstera), made by goods in portions of its own.
 3. A person asleep brings a blanket of its own that lies on the one of the bed.
