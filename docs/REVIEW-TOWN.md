@@ -73,6 +73,20 @@ Follow a package beyond the gate of the hub this time; the film in town; a real 
 ## What is very good
 Block D's shops inside, the pub at night, the sentences ("Question 1: How many gulls sit on the clock of the town hall? Now?"), the end of Follow a package (Hugo reads two hundred postcards), somebody's evening at home once one can see it.
 
+## The new games, first minute
+14:35 to 15:00, 412x915, start button, first note and the break sheet by real touches; the page of each game was opened by a command. Seen: what stands on the screen when one may begin, not whether the levels are fair. LINE
+
+Clear within ten seconds: **Turnout** (five things to put on, "What goes on first?"), **Lovely**, **By heart**, **Behind glass**, **The other sock**, **Round the corner**, **Counts to eight**, **One key is wrong**. The things to touch are big in all of them, and the break sheet with "Leave" always works.
+
+Mended: **It crackles**, **A colour in mind** and **What happened here** explained themselves over an empty table, before there was a radio, a wish or a file to look at; the note now comes with the first customer. The small words on the buttons of **Yard duty** are larger.
+
+Open:
+- **The last reel**: five instructions in one note (focus, lever, lacing, first mark, second mark), and all five controls at once in the first level. One after the other would do: focus first, the mark in the corner when it comes. [ui]
+- **The pass**: four rules in one note, and "free" on two black pans does not say that one begins by tapping a dish above; the hint in the corner does. Let the first dish blink. [ui]
+- **Yard duty**: the longest note of all, five signs in one sentence, and the header "Read it from the way they move" is a riddle. In the first break one single thing could happen, with the camera on it. [ui]
+- **The note hides what it talks about** in nearly every game: it lies in the middle of the screen, over the drawers, the drum, the window. It would explain more at the lower edge or with the thing itself above it. (`src/play/kit.js`) [ui]
+- **Long roads to the start**: Turnout waits for 17:30, One key is wrong for 20:15, Counts to eight for 17:24. In software drawing that took minutes, on a phone it is a matter of seconds, but it was not measured. [ui]
+
 ## Not looked at
-The new games beyond their first page and two short test runs; the florist and the vet (not open); rain, snow, sound, a real phone.
+The new games beyond their first minute; the florist and the vet (not open); rain, snow, sound, a real phone.
 
