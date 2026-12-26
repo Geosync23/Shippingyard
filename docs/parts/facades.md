@@ -30,3 +30,14 @@ Built in about .25 s at the start (this machine, quiet), a house near by 10 to 4
 - Hashes in the pane shader need `flat` varyings, or windows flicker in dots.
 - An instance with a mirrored scale turns its light around: turn it by 180 degrees instead.
 - Do not name a file `parts.js`: the solo pages of the helpers replace files of that name.
+
+## Also there
+- `treasures.js`: the one special thing of every house. `life.js`: sparrows, cats, soap bubbles, steam when it is colder than 10 degrees, bakery vent, thermometer with the real temperature. `neighbours.js`: the old houses within sight of Main Street; `world/hilltown.js` hands them over in `C.fine`, trees in `C.fineTrees`.
+- Houses near by are built in steps (`steps(b, X)`), some milliseconds a picture. While a floor is open the street takes its plain form, water and ships are not drawn, and rooms rise from the floor, nearest first.
+- Test without a browser: a scene in node builds everything, opens six floors and prints the longest steps (scratchpad/hubview/nodetown.mjs, not in the repository).
+
+## Next steps (stopped here)
+1. Look at pictures nobody has seen yet: back yards, roofs, the eight cottages from Orchard Lane, side walls, the join at Harbour Road and east of the arch, dusk and rain (scratchpad/hubview/round.sh makes thirty in one run).
+2. Seen but open: thin bright edges of cornices still look dotted from 40 m. The shop names of Hobb's Hardware and Bell Lane Pharmacy were moved to the left of the bays; not looked at since.
+3. Measure again in the browser: steps while a floor opens (shops and homes were changed after the last measurement), triangles with goods complete.
+4. The meadow east of the arch is bare: it waits for block C.
