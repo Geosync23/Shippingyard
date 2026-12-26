@@ -3,7 +3,7 @@ import { el, btn, live, esc, hm, dhm } from './dom.js';
 const say = (f, d) => { try { return f() ?? d; } catch { return d; } }, get = (k, d) => { try { return JSON.parse(localStorage.getItem('pl.' + k)) ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage.setItem('pl.' + k, JSON.stringify(v)); } catch { } };
 const END = { good: 'It ended well', friends: 'They are friends now', cool: 'They nod at each other again', faded: 'It came to nothing, for now' };
 export class Talk {
-  constructor(ui) { this.ui = ui; this.sim = ui.sim; this.read = new Map(); this.open = null; const S = this.S; if (!S) return; this.first = true; const L = get('talk', null); if (L?.length && S.resume) this.sim.core.run((function* () { yield 1.5; S.resume(L); })(), 'town talk goes on'); this.keep = () => { if (S.pack) put('talk', S.pack()); };
+  constructor(ui) { this.ui = ui; this.sim = ui.sim; this.read = new Map(); this.open = null; const S = this.S; if (!S) return; this.first = true; const L = get('talk', null); if (L?.length && S.resume) this.sim.core.run((function* () { yield 1.5; S.resume(L); /* on the same day the thread is already there */ for (const q of L) if (q.id != null) S.follow?.(q.id, true); })(), 'town talk goes on'); this.keep = () => { if (S.pack) put('talk', S.pack()); };
     this.sim.core.on('town.story', e => { const s = e.story; if (s?.followed) { this.keep(); this.sim.core.say('talk', `${s.title}: ${e.text}`, { kind: 'talk', id: s.id }); } this.dot(); }); addEventListener('visibilitychange', () => { if (document.hidden) this.keep(); }); }
   get S() { return this.sim.town?.folk?.days?.stories || null; }
   list() { return say(() => this.S.ui(), { now: [], old: [], heard: [] }); }
