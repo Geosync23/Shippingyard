@@ -1,9 +1,9 @@
 // THE INSIDE OF A HOME, built from its plan (src/shared/town/homes.js) and its state (sim.town.home[id]). make(E, plan, home, floor) -> {group, update(dt, near), dispose(), done}. World coordinates.
 // Two pictures: a simple one of the whole flat in one mesh (always there), and a fine one for each room, made when the camera first comes near. Work is cut into small pieces, about 7 ms a frame.
 import * as THREE from 'three';
-import { Builder } from '../../../kit.js'; import { homeMats, glassMat, TASTE, PAPER, m, PAT } from './mats.js'; import { WET } from './wet.js'; import { DRY } from './dry.js'; import { EXTRA } from './extra.js'; import { dress, HW } from './dress.js'; import { common } from './common.js';
+import { Builder } from '../../../kit.js'; import { homeMats, glassMat, TASTE, PAPER, m, PAT } from './mats.js'; import { WET } from './wet.js'; import { DRY } from './dry.js'; import { EXTRA } from './extra.js'; import { dress, HW } from './dress.js'; import { common } from './common.js'; import { stage, RAIL } from './stage.js';
 import * as B from './bits.js'; import { T_IN, T_OUT } from '../../../shared/town/homes.js'; import { BUILDING, floorY } from '../../../shared/townplan.js'; import { Stock } from '../../../goods/shelf.js'; import { BY_ID } from '../../../goods/catalog.js';
-const { F, col, cloth, PI, H, step } = B, PIECE = { ...WET, ...DRY, ...EXTRA }, V3 = new THREE.Vector3(), SINK = 1.1, NEAR = 9.5, FINE = 6.5; // metres to a room from which it is drawn finely, and with its smallest things
+const { F, col, cloth, PI, H, step } = B, PIECE = { ...WET, ...DRY, ...EXTRA, stage(b, t, S, X) { b.push(0, .018, 0, 0, Math.min(t.w / 1.5, t.d / 1.1)); stage(b, t, S, X); b.pop(); } }, V3 = new THREE.Vector3(), SINK = 1.1, NEAR = 9.5, FINE = 6.5; // metres to a room from which it is drawn finely, and with its smallest things
 // one stock of goods for each house that is open
 const WALLY = /^(picture\d+|wallclock|mirror|map|cuckoo\w*|poster\w*)$/, stocks = new Map(); function stockOf(E, b) { let s = stocks.get(b); if (!s) { const st = new Stock(E, { key: 'homegoods', emis: 'totalEmissiveRadiance+=diffuseColor.rgb*(.09+.3*uNight);' }); stocks.set(b, s = { st, n: 0, t: -1 }); } s.n++; return s; }
 const release = (b, s) => { if (--s.n <= 0) { s.st.dispose(); stocks.delete(b); } };
