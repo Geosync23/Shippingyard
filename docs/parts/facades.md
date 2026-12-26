@@ -47,7 +47,7 @@ Whole page, 900x560, shadows included, thousands of triangles / calls (26 Decemb
 | From the hill over town and port | 2166 / 689 | 1900 / 669 |
 | Main Street to the east | 1274 / 463 (not the first state) | 1233 / 453 |
 
-Longest steps by the clock of the thread itself (a busy machine does not falsify it, scratchpad/cpu.mjs): street 16 ms a picture, opening the market 16, homes 23.
+Longest steps by the clock of the thread itself (a busy machine does not falsify it, scratchpad/cpu.mjs): street 14 to 19 ms a picture; opening homes 12 to 21; opening the market 21 to 34 and 20 to 32 just after (one or two pictures, different ones each time, partly the clearing of memory). Four runs each.
 
 ## Pitfalls
 - Hashes in the pane shader need `flat` varyings, or windows flicker in dots.

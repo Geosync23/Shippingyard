@@ -56,3 +56,4 @@ A command over about 130 KB does not start: write big files with the Write tool,
 - `mass()`: from far above all racks in their simplest form (`lv` -1) are copied into one mesh, one drawing call for a whole shop. A change there waits up to a second; a rack that comes near leaves at once. `r.massed` = its own mesh is hidden.
 - `rows()` in rack.js may turn a thing by 90 degrees when it only fits that way (by trade).
 - Things longer than 60 cm keep 2,400 triangles in the finest shelf form (`large` in `making()`), so that chairs keep their legs.
+- The joint mesh of all far shelves (`mass`) waits for a picture with time to spare. A shelf that comes near folds up its triangles in it; before, everything was copied anew each time.

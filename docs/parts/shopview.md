@@ -50,7 +50,7 @@ Longest script of the town in one frame while opening (busy machine, picture swi
 Tapping from above: a tap on the middle of a visible place on a shelf finds goods or furniture of the shop, or a person in front; never the building.
 
 ## Next steps
-1. Right over the fruit the page was 27,000 triangles above the plan, and some views have 5 to 20 calls more than 260; measure again after the finer furniture and the packs of thin things.
+1. Right over the fruit the page now draws 880,000 triangles and 215 calls (the market from 28 m: 756,000 and 244).
 2. The town without an open shop: see facades.md, costs.
 3. The lamp map is written in portions (`lampSteps`); `light(true)` = slowly.
 4. A white burning spot was seen once in the post office, cause unknown; `render.js` stops such a pixel from glowing.
