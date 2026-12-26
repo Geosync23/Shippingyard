@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { U } from '../kit.js';
+import { U, GLSL_HALL } from '../kit.js';
 import { HEAD_Y } from './geo.js'; import { MASTS, OPS } from '../shared/layout.js'; import { GLSL_WORK } from '../shared/worklight.js';
 // iPos xyz,ry | iMisc height scale, girth, suitcase tilt 0..1, suitcase z | J0 hipL hipR kneeL kneeR | J1 shL shR elL elR | J2 lean twist headPitch headYaw | J3 rollL rollR rootPitch drop  (angles /PI)
 // iC1 packed skin,hair,top,bottom | iC2 packed accent, packed under-shirt, accessory bits, style (0..4095)+ .5 if eyes closed; style<0 = lens mode, flat colour taken from iC1.x
@@ -48,14 +48,14 @@ export function personMaterials() {
       .replace('#include <beginnormal_vertex>', 'vec3 rp=position,rn=normal;bool hid=pHidden();if(!hid)rig(rp,rn);vec3 objectNormal=normalize(rn);dress();')
       .replace('#include <begin_vertex>', 'vec3 transformed=hid?vec3(0.,-999.,0.):rp;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvW=transformed;if(hid)gl_Position=vec4(2.,2.,2.,1.);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'hallLight(vW,inverseTransformDirection(normal,viewMatrix),diffuseColor.rgb,outgoingLight);\n#include <opaque_fragment>').replace('#include <common>', `#include <common>
 varying vec3 vR;varying vec3 vC;varying vec3 vC2;varying vec3 vW;flat varying float vSl;flat varying float vStyle;flat varying float vBits;varying float vShade;flat varying float vIn;flat varying float vPart;flat varying float vGear;varying vec3 vC3;varying float vLit;uniform vec4 uCut;uniform float uTime,uNight,uStyle;uniform vec3 uGlow;
 bool bit(float b){return mod(floor(vBits/b),2.)>.5;}bool gear(float b){return mod(floor((vGear+.1)/b),2.)>.5;}
 vec3 kE=vec3(0.);
 float el(vec2 p,vec2 r){float k=length(p/r);float f=fwidth(k)+1e-4;return 1.-smoothstep(1.-f,1.+f,k);}
 float ln(float d,float w){float f=fwidth(d)+1e-5;return 1.-smoothstep(w,w+f,abs(d));}
 float lt(float d){float f=fwidth(d)+1e-5;return 1.-smoothstep(-f*.5,f*.5,d);}
-// a silver band with a contrast edge at height y
+${GLSL_HALL}// a silver band with a contrast edge at height y
 void band(inout vec3 c,float d,float w,vec3 edge){c=mix(c,edge,ln(d,w+.012));float b=ln(d,w);c=mix(c,vec3(.74,.76,.75),b);kE+=vec3(.62,.66,.68)*b;}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 vec3 c=vC;float pr=.82;vec3 R=vR;float st=floor(vStyle+.01),ts=mod(st,8.),seed=fract(st*.37123);bool shut=fract(vStyle)>.25;

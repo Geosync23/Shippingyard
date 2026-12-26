@@ -2,7 +2,9 @@
 import * as THREE from 'three';
 import { MASTS } from './shared/layout.js'; import { GLSL_HUB } from './shared/hublights.js'; import { GLSL_WORK, MAXWORK } from './shared/worklight.js';
 // uCut: how far the roof of a building is taken off (x = hub, y = operations building, z = workshop). uPool: strength of the light masts
-export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uStyle: { value: 0 }, uWet: { value: 0 }, uSnow: { value: 0 }, uGlow: { value: new THREE.Color(1, .8, .56) }, uCut: { value: new THREE.Vector4() }, uWork: { value: Array.from({ length: MAXWORK }, () => new THREE.Vector4()) } };
+export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uStyle: { value: 0 }, uWet: { value: 0 }, uSnow: { value: 0 }, uGlow: { value: new THREE.Color(1, .8, .56) }, uCut: { value: new THREE.Vector4() }, uWork: { value: Array.from({ length: MAXWORK }, () => new THREE.Vector4()) },
+  /* a dark hall with a picture on the wall: colour of the picture's light and how dark it is (w); x0, x1, z0, z1; the middle of the picture. Everybody who sits there is lit by it (view/town/shops/cinema.js) */ uFilm: { value: new THREE.Vector4() }, uHall: { value: new THREE.Vector4() }, uFilmP: { value: new THREE.Vector3() } };
+export const GLSL_HALL = 'uniform vec4 uFilm,uHall;uniform vec3 uFilmP;void hallLight(vec3 p,vec3 n,vec3 c,inout vec3 o){if(uFilm.w>.002&&p.x>uHall.x&&p.x<uHall.y&&p.z>uHall.z&&p.z<uHall.w){vec3 d=uFilmP-p;float l=length(d);o*=1.-uFilm.w*.95;o+=c*uFilm.rgb*(.12+max(dot(n,d/l),0.))*(14./(14.+l*l*.16));}}\n';
 // uNight 0 day..1 night; uStyle 0 real,1 clay,2 poster,3 blueprint; uSnow 0..1 snow on outdoor tops
 export const PAT = { none: 0, tile: 1, brick: 2, wood: 3, brushed: 4, concrete: 5, terrazzo: 6, roof: 7, grass: 8, asphalt: 9, fabric: 10, windows: 11, herring: 12, leaves: 13, sleepers: 14, water: 15 };
 // material descriptor: m(colorHex, {r:roughness, m:metalness, e:emissive strength (night-weighted), p:PAT, g:glass?, a:glass alpha, t:tag float})
@@ -41,7 +43,7 @@ attribute vec4 pbr;attribute float aTag;varying vec4 vPbr;varying vec3 vWP;varyi
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvPbr=pbr;vTag=aTag;vON=normal;vOP=position;${opts.vert || ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\nvec4 kwp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nkwp=instanceMatrix*kwp;\n#endif\nvWP=(modelMatrix*kwp).xyz;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec4 vPbr;varying vec3 vWP;varying vec3 vOP;varying vec3 vON;varying float vTag;uniform float uTime,uNight,uStyle,uSnow,uWet;uniform vec3 uGlow;uniform vec4 uCut;float kR;vec3 kE;${GLSL_PAT}${GLSL_MASTS}${GLSL_HUB}${GLSL_WORK}
+varying vec4 vPbr;varying vec3 vWP;varying vec3 vOP;varying vec3 vON;varying float vTag;uniform float uTime,uNight,uStyle,uSnow,uWet;uniform vec3 uGlow;uniform vec4 uCut;float kR;vec3 kE;${GLSL_PAT}${GLSL_MASTS}${GLSL_HUB}${GLSL_WORK}${GLSL_HALL}
 // light masts of the terminal: distance to the nearest one of the grid in layout.js
 float masts(vec2 p){float a=1e9,b=1e9;for(int i=0;i<NMX;i++)a=min(a,abs(p.x-MX[i]));for(int i=0;i<NMZ;i++)b=min(b,abs(p.y-MZ[i]));return exp(-(a*a+b*b)*.0011);}
 ${opts.fdecl || ''}`)
@@ -52,7 +54,7 @@ if(vPbr.w>.5)pattern(int(vPbr.w+.5),kP,vON,diffuseColor.rgb,kR,kE,uNight);
 if(uStyle>.5&&uStyle<1.5){float lm=dot(diffuseColor.rgb,vec3(.3,.6,.1));vec3 clay=mix(vec3(.50,.45,.40),vec3(.80,.76,.70),sqrt(lm));float sat=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb=mix(clay,diffuseColor.rgb*1.1,smoothstep(.32,.5,sat));kR=max(kR,.62);}
 ${opts.outdoor ? 'if(uSnow>.01){float sn=smoothstep(.45,.8,vON.y)*smoothstep(1.02-uSnow,1.25-uSnow,.35+vn(vWP.xz*.12)*.5+vn(vWP.xz*1.3)*.25);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.96),sn);kR=mix(kR,.8,sn);}' : ''}
 ${opts.frag || ''}`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(kR,.03,1.);')
+      .replace('#include <opaque_fragment>', 'hallLight(vWP,vON,diffuseColor.rgb,outgoingLight);\n#include <opaque_fragment>').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(kR,.03,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=(uStyle>.5&&uStyle<1.5)?0.:vPbr.y;')
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=kE+diffuseColor.rgb*vPbr.z*mix(.35,1.,uNight);
 { // pools of light under the masts at night (no real lights needed). Indoor places add their own light with opts.emis
