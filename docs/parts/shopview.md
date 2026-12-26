@@ -37,6 +37,13 @@ Ten shops, each its own small world. Plans come from trade (`src/shared/town/sho
 ## With the real simulation, still without the port
 `T0=640 tools/slot.sh node tools/shopview/shot.mjs grocery ...` runs the whole simulation from minute 640 with its people; `G.run(n)` lets n frames of .05 s pass, `SIM` is the simulation, `SH` the shop.
 
+## Next steps
+1. Measure the whole port page again with the grocery open from above (market close up, whole hall) and the laundry and book shop: last figures there are 850,000 and 600,000 triangles, 257 and 356 calls (plan: 900,000 and 260), taken before the last changes.
+2. Look in the port page at: tapping goods and machines, price tags of the day and offers, prices on the rim of the freezers, colour of the loaves. All of it builds, none of it was looked at there.
+3. Opening the grocery: one step may still pass 40 ms (see `goods()`, first fine shelves after `done`).
+4. The other shops at night in the port page; so far only in the viewer.
+5. A white burning spot was seen once in the post office, cause unknown; `render.js` now stops such a pixel from glowing.
+
 ## Open
 - Goods in the bag after the till are not drawn one by one.
 - Not tested: a real phone.
