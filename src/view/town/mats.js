@@ -48,7 +48,7 @@ export const wallMat = makeOpaque({ key: 'street', outdoor: true, uniforms: { ..
 export const showMat = makeOpaque({ key: 'streetshow', uniforms: T, fdecl: CUT_GLSL, params: { side: THREE.DoubleSide, alphaToCoverage: true }, frag: `if(uTS>.5&&townCut1(vWP)<98.||uTC2<90.&&vWP.x>uTB2.x&&vWP.x<uTB2.y&&vWP.z>uTB2.z-.1&&vWP.z<uTB2.w+.1)discard;${EDGE}${WALLS}diffuseColor.a=kA;`, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.72)*(.16+.62*uNight*uOpenH);' });
 export const glassMat = makeGlass({ key: 'street', uniforms: T, fdecl: CUT_GLSL, frag: EDGE + 'diffuseColor.a*=kA;' });
 // what one sees behind the display, by trade: its number times 100 lies on the seed of the pane. 0 = shelves full of packages or books
-export const SHOPLOOK = { grocery: 0, books: 0, library: 0, bakery: 1, homewares: 2, furniture: 3, pharmacy: 4, laundry: 5, hardware: 6, electronics: 7, post: 8, diner: 9, clothes: 10, clinic: 11, gym: 12, office: 13, cinema: 14, hair: 15, school: 13, pub: 16, florist: 17, fire: 17, vet: 11 };
+export const SHOPLOOK = { grocery: 0, books: 0, library: 0, bakery: 1, homewares: 2, furniture: 3, pharmacy: 4, laundry: 5, hardware: 6, electronics: 7, post: 8, diner: 9, clothes: 10, clinic: 11, gym: 12, office: 13, cinema: 14, hair: 15, school: 13, pub: 16, florist: 17, fire: 17, vet: 11, hotel: 16 };
 // back wall and side walls (u: along the wall, height over the floor) and one row of things in the middle of the room. f = size of a pixel
 const SHOPS_GLSL = `
 float dsk(vec2 p,vec2 c,float r,float f){return 1.-smoothstep(r-f,r+f,length(p-c));}
