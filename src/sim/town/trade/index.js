@@ -1,7 +1,7 @@
 // TRADE: the ten businesses of Main Street and the goods in them. sim.town.trade. Contract: docs/TOWN.md 2 and 3, notes: docs/parts/trade.md
 import { Lots } from './lots.js'; import { Shop } from './shop.js'; import { RULES } from './rules.js'; import { supply } from './supply.js'; import { visitors } from './visitors.js';
-import { grocery } from '../../../shared/town/shops/grocery.js'; import * as MAIN from '../../../shared/town/shops/main.js'; import { SHOPS, SHOP } from '../../../shared/townplan.js'; import { diner } from '../../../shared/town/shops/diner.js'; import { Diner } from './diner.js'; import { warmHomes } from '../../../shared/town/homes.js'; import { ADDRESS } from '../../../shared/addressbook.js';
-const PLANS = { grocery, ...MAIN, diner }, KIND = { diner: Diner };
+import { grocery } from '../../../shared/town/shops/grocery.js'; import * as MAIN from '../../../shared/town/shops/main.js'; import { SHOPS, SHOP } from '../../../shared/townplan.js'; import { diner } from '../../../shared/town/shops/diner.js'; import { Diner } from './diner.js'; import { cinema } from '../../../shared/town/shops/cinema.js'; import { Cinema } from './cinema.js'; import { warmHomes } from '../../../shared/town/homes.js'; import { ADDRESS } from '../../../shared/addressbook.js';
+const PLANS = { grocery, ...MAIN, diner, cinema }, KIND = { diner: Diner, cinema: Cinema };
 export const POSTS = Object.fromEntries(Object.entries(RULES).map(([k, r]) => [k, r.posts]));
 export function trade(sim, town) {
   const { core } = sim, T = { sim, town, core, POSTS, lots: new Lots(core), nOrder: 0, biz: town.biz, fresh: new Set(['fruit', 'veg', 'fish', 'flowers', 'dairy', 'deli']), street: false };
