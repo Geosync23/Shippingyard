@@ -19,8 +19,12 @@ export function makeCase(o) { const R = o.rng, pick = A => A[R() * A.length | 0]
 // what is left unexplained when one reads with care
 export const doubts = c => c.clues.filter(q => !q.fine);
 export class Shift { constructor(cases, minutes) { this.cases = cases; this.left = this.all = minutes; this.i = 0; this.log = []; } get cur() { return this.cases[this.i] || null; } get over() { return this.i >= this.cases.length || this.left <= 0; }
-  spend(m) { this.left -= m; } call(k) { const c = this.cur; if (c.asked) return null; c.asked = k; this.spend(COST.call); return c.ask[k]; } scan() { if (!this.cur.scanned) { this.cur.scanned = true; this.spend(COST.scan); } }
+  // the one box of a level that is different. Changes the case or the shift before it is laid on the desk; -> {who, text, opts?} or null
+  twist(k, rng) { const c = this.cur; if (k == 'tip') { c.tip = true; /* true or not: the caller is not always an honest man */ return { who: 'A voice on the telephone', text: `The next box, ${c.no}. Look closely. Do not say that I said it.` }; }
+    if (k == 'cat') { c.cat = { x: (rng() - .5) * .6, y: -.36, band: .5 }; return null; } if (k == 'cousin') return { who: 'A man with a very good coat', text: `${c.no} belongs to my cousin. The minister's cousin, too. Surely we need not look at everything?`, opts: ['Everybody waits for the same stamp', 'Of course not. Good day'] };
+    if (k == 'power') { this.dark = 2; return { who: 'Timo', text: 'The x-ray has tripped the fuse. For the next two boxes a picture takes twice as long. Sorry. It smells interesting in here.' }; } return null; }
+  spend(m) { this.left -= m; } get scanCost() { return COST.scan * (this.dark > 0 ? 2 : 1); } call(k) { const c = this.cur; if (c.asked) return null; c.asked = k; this.spend(COST.call); return c.ask[k]; } scan() { if (!this.cur.scanned) { this.cur.scanned = true; this.spend(this.scanCost); } }
   // mark: {x, y} in the picture (-.5..5) or null
   open(mark) { const c = this.cur, hit = c.bad && mark && c.hide && Math.hypot(mark.x - c.hide.x, mark.y - c.hide.y) < .17; this.spend(mark ? (hit || !c.bad ? COST.open : COST.search) : COST.search); return this.end(c.bad ? 'found' : 'nothing', hit); } release() { return this.end(this.cur.bad ? 'missed' : 'free'); }
-  end(r, hit) { const c = this.cur; c.done = r; this.log.push({ c, r, hit }); this.i++; return r; }
+  end(r, hit) { const c = this.cur; c.done = r; this.log.push({ c, r, hit }); this.i++; if (this.dark) this.dark--; return r; }
   score() { const V = { free: 1, found: 1, nothing: .25, missed: -.6 }; let s = 0; for (const l of this.log) s += V[l.r]; return Math.max(0, s) / this.cases.length + Math.max(0, this.left / this.all) * .06; } }
