@@ -57,5 +57,9 @@ Budget near Main Street with one building open: 900,000 triangles and 260 calls 
 ## 7. Time table
 1. Hour 1: plans, roads, first residents walking, grocery shell and one order from hub to shelf, fronts in simple form. 2. Then: one resident buys one thing, carries it home, uses it: the whole chain once. 3. Then all businesses, all homes. 4. Whole days with everything counted. 5. Beauty, close up. 6. The first town jobs (courier, grocery clerk, shelf filler, barista).
 
+## 8. Block C (from 26 December, 07:30)
+Seven more buildings east of Ropewalk, up to the new Mill Lane: a restaurant, a tailor and clothes shop, an office house with four floors and a post room, a clinic, a picture house, a gym, a library; 27 more homes, about 50 more residents. Plan: `src/shared/townplan_c.js`, kept apart until it stands.
+Order: 1. facades: streets as picture, seven fronts and yards, the arch moved, blending. 2. roads: streets into the network, walking grid, parking, deliveries. 3. The lead joins the plans; homes, folk and the address book take the new homes; trade and shopview make the businesses one by one, restaurant and picture house first. Everything in the quality and with the contracts of blocks A and B. They bring what the first ten lack: evenings (dinner, a film), health, work at desks, borrowed things.
+
 ## If it gets too much
 Fallback, agreed: the town becomes a page of its own. Port and hub are then replaced there by a small calculation with the real figures (what arrives when), and the ride in the van hides the change. To keep that door open: town code never reaches into port or hub internals, only through `courier`, `shop.pallet`, the portals and the lots' `from`.
