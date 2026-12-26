@@ -9,4 +9,5 @@ import './pass.js';
 import './reel.js';
 import './lovely.js';
 import './byheart.js';
+import './window.js';
 import './turnout.js';
