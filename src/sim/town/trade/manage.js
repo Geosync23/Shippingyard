@@ -11,7 +11,7 @@ export const manage = {
   factor(it) { return this.run.price[groupOf(it)] * (this.run.offer == it.id ? OFF : 1); },
   weight(k) { return k.it.pop * (this.rule.pull?.[k.dept] || 1) * Math.pow(this.run.price[groupOf(k.it)], -1.6) * (this.run.offer == k.item ? 5 : 1); },
   // how many come compared with an ordinary day: weekday, rain, prices, an offer in the window
-  draw() { const P = this.run.price, w = this.sim.weather; return WEEKDAY[this.core.day % 7] * (w?.rain > .15 ? .87 : 1) * Math.pow((P[0] + P[1] + P[2] + P[3]) / 4, -1.1) * (this.run.offer ? 1.05 : 1); },
+  draw() { const P = this.run.price, w = this.sim.weather; return WEEKDAY[this.core.day % 7] * (w?.rain > .15 ? .87 : 1) * Math.pow((P[0] + P[1] + P[2] + P[3]) / 4, -1.1) * (this.run.offer ? 1.05 : 1) * (this.shown ? .94 + .2 * this.shown.q : 1); /* shown = a window somebody has dressed (src/play/town/window.js): {q 0..1, items, sold, name} */ },
   costOf(l) { return l.cost ?? this.item(l.item).price * (l.from.kind == 'bake' ? .3 : .5); },
   // goods that nobody buys any more: thrown away, burnt, broken
   bin(l, n, how) { this.lots.used(l, n, how); this.day.waste += n; this.day.lost += n * this.costOf(l); },
