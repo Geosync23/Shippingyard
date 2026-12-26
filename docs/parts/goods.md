@@ -46,3 +46,11 @@ A command over about 130 KB does not start: write big files with the Write tool,
 2. Not run yet: sideways (915x412) to a home (seed 11) and from a shop (seed 7); a jar in a kitchen backwards in the page (`ui.story.open({kind: 'lot', id})`; good in node); somebody staying in for a followed parcel (`H.expects`, seeds 7 and 21); shop story in node with seeds 3, 11 and the bakery (seeds 5 and 7: 47 s and 159 s from shelf to used).
 3. Upright, seed 5, both ways reached the end before that change.
 4. Fish counter close up looks ragged; market seen from above was 954,550 triangles before the shops' limit of 270,000 for goods: measure again.
+
+## Work in small portions (written by shopview while goods paused)
+- `Stock.update(dt, eye)` never makes a whole model or picture at once. `go(key, start)` keeps **one** unfinished job (`st.job`), a generator: `making()` in lod.js (model of level 1 or 2) or `painting()` in models.js (front for the painted level). It is continued until `st.end` (`ms` after the start of the frame).
+- `warm()` of a rack asks for everything its next level needs. Until all is there, a new rack shows its simplest form, every other rack stays as it is, also when its goods have changed.
+- Things in hands (`Loose`) begin as what exists already and get the fine form later.
+- `melt()` finds the finest grid by halving; fronts are painted from the model with half the detail. `piece()` and `paint()` still work at once, for whoever needs that.
+- Measured in node on a machine three times overloaded, grocery: longest frame from 160 ms down to about 25 to 50 (`scratchpad/stk.mjs`, not in the repository).
+
