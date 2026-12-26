@@ -26,6 +26,6 @@ export const DISH = Object.fromEntries(DISHES.map(d => [d.id, d]));
 // drinks from the bar: what is poured out of which bottle
 export const POURS = [{ id: 'wineglass', name: 'A glass of wine', price: 5, needs: [['wine', .2]] }, { id: 'beer', name: 'A beer', price: 4, needs: [['beercan', 1]] }, { id: 'water', name: 'Water', price: 2, needs: [['water', .3]] }, { id: 'juice', name: 'Apple and ginger', price: 3.5, needs: [['ginger', .5]] }];
 // how many plates a normal day needs in stock, by item: worked out once
-export const PANTRY = (() => { const m = {}; for (const d of [...DISHES, ...POURS]) for (const [i, n] of d.needs) m[i] = (m[i] || 0) + n * (d.course == 'm' ? 7 : d.course ? 5 : 14); return m; })();
+export const PANTRY = (() => { const m = {}; for (const d of [...DISHES, ...POURS]) for (const [i, n] of d.needs) m[i] = (m[i] || 0) + n * (d.course == 'm' ? 15 : d.course ? 11 : 34); return m; })();
 // what the kitchen buys at the market across the street in the morning, and what comes from the boats
 export const MARKET = ['potatoes', 'onion', 'garlic', 'basil', 'lettuce', 'cherrytoms', 'carrots', 'mushrooms', 'pumpkin', 'pepperveg', 'lemon', 'apples'], BOATS = ['seabass', 'salmon', 'mussels', 'crab', 'herring', 'squid'], BAKER = ['sourdough', 'rye'];
