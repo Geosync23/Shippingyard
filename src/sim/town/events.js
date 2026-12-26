@@ -1,0 +1,19 @@
+// WHAT REALLY HAPPENS and is worth telling: ships, trailers and trains that are late, a fridge that gives up, a card from the courier, a storm, the cruise ship. Whoever was there remembers it (ties.js) and tells it on;
+// some of it starts a story (stories2.js) or gives an open one a turn. Nothing is invented here: every entry comes from an event of the simulation.
+import { SHOP, SHOPS } from '../../shared/townplan.js';
+export class Events {
+  constructor(D) { this.D = D; this.F = D.F; this.core = D.core; this.town = D.town; this.recent = []; this.seen = new Map(); this.n = 0; }
+  start() { const { core } = this; core.on('say', e => this.heard(e)); core.on('home.card', e => this.card(e)); core.on('cruise.in', b => this.spectacle(`${b.name}, which is taller than the church and has a slide`, .5)); core.on('cruise.out', b => this.spectacle(`${b.name}, which blew its horn for so long that the soup shook`, .4)); core.every(160, () => this.poll(), 'town events'); }
+  add(kind, text, o = {}) { const e = { clock: this.core.clock, kind, text, ...o }; this.recent.push(e); if (this.recent.length > 60) this.recent.shift(); this.n++; return e; }
+  last(kind, mins = 600, f) { return this.recent.findLast(e => e.kind == kind && this.core.clock - e.clock < mins && (!f || f(e))) || null; }
+  rem(r, kind, text, w) { return this.D.ties.remember(r, kind, text, w); }
+  // lines of the port and the hub. Those who are at work there just now take them home
+  heard(e) { const hub = e.kind == 'hub', port = /^(ship|crane|gate|rail|customs)$/.test(e.kind); if (!hub && !port || !/late|broke|empty|opens|rang|works again|sail|jam|leak/.test(e.text) || /^The .* is on its way/.test(e.text)) return; const t = e.text.replace(/\.$/, ''); this.add(hub ? 'hub' : 'port', t); const L = this.F.list.filter(r => r.at == 'away' && r.job.biz == (hub ? 'hub' : 'port')); if (!L.length) return; const r = L[this.n % L.length]; this.rem(r, 'work', `work, where they say “${t}”`, .5); }
+  // everybody who is outside sees it
+  spectacle(text, w) { this.add('sight', text); for (const r of this.F.list) if (r.at == 'street' && !r.child) this.rem(r, 'people', text, w); }
+  card(e) { const H = this.town.home[e.home]; if (!H?.people.length) return; this.add('card', e.home, { home: e.home }); const r = H.people.find(q => !q.child); if (r) this.rem(r, 'people', 'the courier, who comes exactly when one is out', .4); this.D.stories.onCard?.(H, r, e.parcel); }
+  poll() { const W = this.D.sim.weather, storm = W.storm || W.wind > 15; if (storm && !this.storm) { this.add('storm', 'storm'); for (const r of this.F.list) if (!r.child && (r.k + this.core.day) % 7 == 0) this.rem(r, 'people', 'the storm, in which a dustbin went for a walk', .4); } this.storm = storm;
+    for (const s of SHOPS) { const b = this.town.biz[s.id]; if (!b) continue; const B = b.broken; if (B && this.seen.get(s.id) != B) { this.seen.set(s.id, B); this.add('fridge', `the fridge at ${s.name}`, { biz: s.id, B }); const here = this.F.list.filter(r => r.at == 'work' && r.job.biz == s.id || r.at == 'shop' && [...b.inside].some(c => c.p === r.p)); for (const r of here) this.rem(r, 'food', `the fridge at ${s.name}, which has given up`, .6); this.D.stories.onFridge?.(s, b, B, here); } if (b.angry && this.seen.get('a' + s.id) != b.angry) { this.seen.set('a' + s.id, b.angry); for (const r of this.F.list) if (r.at == 'work' && r.job.biz == s.id) this.rem(r, 'work', `a customer at ${s.name} who wanted to speak to the manager, and to the manager's manager`, .5); } } }
+  // why somebody comes home late: the last thing that went wrong where they work
+  reason(r) { const e = this.last(r.job.biz == 'hub' ? 'hub' : 'port', 300, e => /late|broke|jam|leak/.test(e.text)); if (e && (r.job.biz == 'port' || r.job.biz == 'hub')) return `“${e.text}”`; return SHOP[r.job.biz] ? `the last customers at ${SHOP[r.job.biz].name}` : 'the bus, which had its own plans'; }
+}

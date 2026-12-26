@@ -9,7 +9,7 @@ const seedFor = (key, test) => { let s = 0; for (let i = 0; i < 400; i++) { s = 
 const CHILD = 1024;
 export class Folk {
   constructor(sim, town) { this.sim = sim; this.town = town; this.core = sim.core; this.list = []; this.byBody = new Map(); this.jobs = {}; this.visits = 0; this.bought = 0; this.lost = 0; this.needs = new Needs(this); this.days = new Days(this); }
-  start() { this.needs.start(); this.days.start(); }
+  start(o) { this.needs.start(); this.days.start(o); }
   // ---- households: made once, always the same for the same seed
   settle() { const S = this.core.seed, home = this.town.home, all = this.list; let k = 0;
     // how many, of what kind: household() of src/shared/town/homes.js, because beds and rooms are made for them
