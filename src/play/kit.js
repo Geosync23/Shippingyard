@@ -13,6 +13,7 @@ export function createPlay(ui) {
   // ---- memory
   const mem = {}; K.load = (k, d) => { try { const v = localStorage.getItem('pl.' + k); return v == null ? mem[k] ?? d : JSON.parse(v); } catch { return mem[k] ?? d; } }; K.save = (k, v) => { mem[k] = v; try { localStorage.setItem('pl.' + k, JSON.stringify(v)); } catch { } };
   K.stars = (id, opt) => { const S = K.load('stars', {}); if (opt != null) return S[id + '.' + opt] || 0; let n = S[id] || 0; for (const k in S) if (k.startsWith(id + '.')) n = Math.max(n, S[k]); return n; };
+  try { K.probe = +sessionStorage.getItem('pl.probe') || undefined; } catch { } /* tools/play/touch.cjs: also after the page has opened again */
   K.levels = g => { const L = typeof g.options == 'function' ? g.options(K) : g.options.map((o, i, A) => ({ locked: i > 0 && !K.stars(g.id, A[i - 1].id), ...o })); return L.map(o => ({ ...o, stars: o.stars ?? K.stars(g.id, o.id), locked: K.set.open ? false : !!o.locked })); };
   Object.defineProperty(K, 'port', { get: () => innerWidth < innerHeight }); K.held = k => keys[k] ? 1 : 0; K.keyHit = k => { if (hits[k]) { hits[k] = 0; return true; } return false; }; K.speed = n => { E.paused = !n; if (n) E.speed = n; };
   K.buzz = ms => { if (K.set.buzz) try { navigator.vibrate?.(ms); } catch { } }; K.sfx = n => { const S = ui.sound; if (!K.set.sfx || !S.on || !S.c || !SFX[n]) return; for (const [f, g, d, at = 0, ty] of SFX[n]) try { S.tone(f, f, g, d, ty || 'sine', S.m, at); } catch { } };
