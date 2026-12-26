@@ -78,3 +78,5 @@ Mistakes: a floor of a shop and a floor of the house had the same grid name, and
 The page opens at any minute. `before()` runs once after `stock()`: customers by the hour, takings, pieces, seen, lent, plates and so on for the hours the shop has been open, from `SOFAR` (one real day measured per shop, a little different every time). Goods for it are made and booked as sold in the same breath, the money comes from `visitors`: both checks stay at zero. The people of the film that is running are left out, they really sit there. When the rules of a shop change much, measure again (24 h from 5:30) and renew the row.
 `ui().lists` of every business also has `plan` (`agenda()`), `rota` and `links` (`ties()`: only ties that exist in the simulation, and residents who paid here, counted in `known()` by `money.sale`). `trade.soldBy(item)` = the shop that sells such a thing. Look at all of them without a page: `node tools/sofar.mjs 1000`.
 
+
+- Reported 26 December: the reach check (tools for shop plans) stops with an error in the laundry; the insurers' file towers always hold eight folders more than there are open files.
