@@ -1,7 +1,7 @@
 // THE MANAGER OF MARIGOLD MARKET, the rules: evenings with an order, prices, an offer and helpers; days with small decisions. Everything happens in the real shop (src/sim/town/trade/manage.js), this file only asks the questions and reads the books.
 // Without the theme: order under uncertainty, and spread too few hands over too many places while the day runs.
-import { GROUPS, HELP, WEEKDAY, groupOf } from '../../../sim/town/trade/manage.js'; import { DRINKS } from '../../../shared/town/drinks.js';
-export { GROUPS, HELP }; void DRINKS;
+import { GROUPS, HELP, WEEKDAY, groupOf } from '../../../sim/town/trade/manage.js'; 
+export { GROUPS, HELP };
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], EVENING = 1100, AIM = [.4, .6, .8, 1, 1.25, 1.55, 1.9], PRICE = [[.88, 'Cheap'], [1, 'Usual'], [1.12, 'Dear']];
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), clock = m => `${Math.floor(m / 60) % 24}:${String(Math.floor(m) % 60).padStart(2, '0')}`;
 export class Manager {
@@ -30,8 +30,8 @@ export class Manager {
   score() { return this.days.length ? this.days.reduce((a, d) => a + d.score, 0) / this.days.length : 0; }
   finish(keep) { const b = this.biz; b.mine = false; b.focus = null; b.lorryLate = 0; if (!keep) b.own(); } }
 // a day in marks 0..1: profit for every hundred taken, goods that were there, goods that were not wasted, time in the queue, how the team feels
-export function rate(b, tired) { const margin = b.takings ? b.profit / b.takings : 0, waste = b.lost / Math.max(1, b.takings), p = { profit: cl((margin - .16) / .22, 0, 1), service: cl((b.service - .92) / .07, 0, 1), waste: cl(1 - (waste - .025) / .08, 0, 1), queue: cl(1 - (b.queue - 1.5) / 4, 0, 1), team: cl(1.35 - tired * 1.35, 0, 1) }; return { parts: p, margin, score: p.profit * .34 + p.service * .2 + p.waste * .18 + p.queue * .16 + p.team * .12 }; }
+export function rate(b, tired) { const margin = b.takings ? b.profit / b.takings : 0, waste = b.lost / Math.max(1, b.takings), p = { profit: cl((margin - .24) / .19, 0, 1), service: cl((b.service - .9) / .08, 0, 1), waste: cl(1 - (waste - .03) / .07, 0, 1), queue: cl(1 - (b.queue - 2) / 4, 0, 1), team: cl(1.35 - tired * 1.35, 0, 1) }; return { parts: p, margin, score: p.profit * .34 + p.service * .2 + p.waste * .18 + p.queue * .16 + p.team * .12 }; }
 // the autopilot's evening: looks at the figures of the group and the weekday. skill 0..1
-export function advise(M, skill = 1, R = Math.random) { const S = M.state(), P = M.plan, w = WEEKDAY[M.tomorrow], no = () => (R() - .5) * (1 - skill) * 6; S.forEach((g, i) => { const base = i == 3 ? 3 : i == 1 ? 2.6 : 2.4; P.aim[i] = cl(Math.round(base + (w - 1) * 5 - (g.old > g.cap * .05 ? .8 : 0) + (i == 3 && M.late ? .6 : 0) + no()), 0, 6); P.price[i] = R() < skill ? (i == 3 || w > 1.1 ? 1.12 : 1) : [.88, 1, 1.12][R() * 3 | 0]; }); P.offer = R() < skill ? 1 : R() * 4 | 0; P.till = cl(Math.round((w > 1.05 ? 1 : 0) + no() * .4), 0, 2); P.fill = cl(Math.round((w > 1.2 ? 1 : 0) + no() * .4), 0, 2); }
+export function advise(M, skill = 1, R = Math.random) { const S = M.state(), P = M.plan, w = WEEKDAY[M.tomorrow], no = () => (R() - .5) * (1 - skill) * 6; S.forEach((g, i) => { const base = i == 3 ? 3 : i == 1 ? 2.6 : 2.4; P.aim[i] = cl(Math.round(base + (w - 1) * 5 - (g.old > g.cap * .05 ? .8 : 0) + (i == 3 && M.late ? .6 : 0) + no()), 0, 6); P.price[i] = R() < skill ? (w > 1.1 && i != 1 ? 1.12 : 1) : [.88, 1, 1.12][R() * 3 | 0]; }); P.offer = R() < skill ? 1 : R() * 4 | 0; P.till = cl(Math.round((w > 1.05 ? 1 : 0) + no() * .4), 0, 2); P.fill = cl(Math.round((w > 1.2 ? 1 : 0) + no() * .4), 0, 2); }
 // where the hands belong at this moment
-export const hands = (M, skill, R) => { const p = M.pulse(); if (R() > skill) return ['till', 'fill', 'rest', null][R() * 4 | 0]; return p.queue > 6 ? 'till' : p.tired > .45 && p.queue < 4 ? 'rest' : p.gaps > 14 ? 'fill' : null; };
+export const hands = (M, skill, R) => { const p = M.pulse(); if (R() > skill) return ['till', 'fill', 'rest', null][R() * 4 | 0]; return p.queue > 5 ? 'till' : p.tired > .45 && p.queue < 4 ? 'rest' : p.gaps > 14 ? 'fill' : null; };
