@@ -35,7 +35,8 @@ Sounds of the games were never heard. Nobody but the autopilot has played: how h
 ## Next, exactly
 1. `tools/playsmoke.cjs` (all games, both ways of holding the phone): everything passed upright; sideways "A week at the market" is still to be run (`sizes=915x412 t=1085 games=week`).
 2. `tools/playmany.cjs`, ten runs each: jam, van, label first/rain/old/rush, `parcel:door` (t=925, secs=700). Then tune the `score` lines.
-3. Real touches, `tools/play/touch.cjs`: jam:one, label:first, van:calm, parcel:door. The kit now lends `touched()` (town/stage.js) to every scene called `hub_*` or `story_*`, and sheets appear for this player too: built, never run.
+3. Real touches, `tools/play/touch.cjs`: jam:one passed (3 stars, sheets tapped away). Still to run: label:first, van:calm, parcel:door.
+   New and only built, never seen: `K.nap` now shows the real place in time-lapse above a plate, with small true questions (`story/quiz.js`) instead of a full blue sheet. Look at it both ways of holding the phone; `K.naps` lists the real seconds of every wait: none may be over 15. Longest are "Stack, gate, lorry, door" and "The van leaves for Main Street"; if they are too long, put a small job in the middle.
 4. Story: play glass, gift and the customs officer inside a whole story; look at the first cut (`story_open`) and the choice of a place at home; `courier_door` of roads may replace `story_door`.
 5. Cards: tap "See its journey" (shelf, kitchen) and "Follow something from the shelf" once in the page: written, not seen.
 6. A shift at the hub that strings the three jobs together · stars on the cards of the places.
