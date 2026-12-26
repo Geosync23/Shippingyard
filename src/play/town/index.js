@@ -13,5 +13,6 @@ import './window.js';
 import './carry.js';
 import './paint.js';
 import './radio.js';
+import './piano.js';
 import './turnout.js';
 import './yard.js';
