@@ -17,7 +17,7 @@ export const PLACE = {
   choices: [
     { go: 'watch', pic: 'look', color: '#17639a', name: 'Watch the port', line: 'No goal and no hurry. Pick a moment, zoom in, tap anything' },
     { go: 'play', pic: 'play', color: '#7b3240', name: 'Play', line: 'Take over a real job, here and now. The port carries on around you', need: () => GAMES.some(g => g.mood != '_') },
-    { act: 'story', pic: 'parcel', color: '#a8431a', name: 'Follow a package', line: 'One thing, from the ship to the van. You go with it', need: ui => S(ui).story?.next && S(ui).story?.follow },
+    { act: 'story', pic: 'parcel', color: '#a8431a', name: 'Follow a package', line: 'One thing, from the ship to the door. You go with it', need: ui => S(ui).story?.next && S(ui).story?.follow },
     { go: 'how', pic: 'ask', color: '#1f7450', name: 'How it works', line: 'Six short pages, then you know your way about a port' },
     { go: 'set', pic: 'set', color: '#43525e', name: 'Settings', line: 'Picture, news line, looking about' }],
   how: [
