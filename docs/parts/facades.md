@@ -28,6 +28,7 @@ Owner: facades. Contract: docs/TOWN.md. What others can call: INTERFACES.md, "to
 Built in about .25 s at the start (this machine, quiet), a house near by 10 to 40 ms. Triangles near: 9,000 to 49,000 a house, street 150,000 in squares of 38 m. Far version of everything: 46,000.
 
 **What is drawn when** (`levels` in index.js): further than 165 m, or from above with nothing near, the whole town is one mesh. Near versions within 115 m, small things of houses within 56 m, of the street within 38 m, displays behind shop windows within 80 m. The landscape round about: `src/view/close.js` draws large meshes in squares, leaves out the sea when none is in the picture, and the containers with their shadows when none stand in the picture or in the lit square.
+`src/view/sight.js` helps it: `Pools` (all groups of trees in the picture become one call for each shape), `Joined` (far houses in one call), `plain()` (port and hub from the town: made once at the start from everything larger than a metre, 40,000 instead of 260,000 triangles) and `Skyline`: for whoever stands in the street it knows for every half degree how high the houses reach; what lies lower behind them is not drawn. `unseen` things go to layer 9, nobody's `visible` is touched. New static parts of the port that are only shown near by must go through `V.near(..)`, or they stay in the plain form.
 
 Whole page, 900x560, shadows included, thousands of triangles / calls (26 December, no shop open):
 | View | Before | After |
@@ -59,8 +60,11 @@ Longest steps by the clock of the thread itself (a busy machine does not falsify
 - Houses near by are built in steps (`steps(b, X)`), some milliseconds a picture. While a floor is open the street takes its plain form, water and ships are not drawn, and rooms rise from the floor, nearest first.
 - Test without a browser: a scene in node builds everything, opens six floors and prints the longest steps (scratchpad/hubview/nodetown.mjs, not in the repository).
 
+## Small scenes
+`joys.js`, twelve of them: hens, a bear on the swing, the swing behind the laundry, a frog, the snail race (one lap a day, another winner each day), a cat under a book, a hedgehog on the lawn robot (evenings), a paper boat (rain), a lost balloon, a duck and her five, a squirrel, the gnome with a bite. One entry = place, radius, parts, step(o, dt, t, near). `V.joys.L` for pictures. They are ornaments: the simulation does not know them. A tap does not find them yet (`find(x, z)` is ready).
+
 ## Yards
-`YARDS` in yards.js has one entry for each house: hens behind the bakery, a glasshouse, a reading garden with a hammock, the shared garden of Linnet Court, a basket behind the furniture house and the sardine works, a pond with herbs, a bicycle shelter at the post office, washing and swings, a saw bench, table tennis. `V` = {a, c: free strip in x, at(v): metres from the back wall, len, flat(material, x0, x1, v0, v1)}. The strip of the lorry stays free. Hens and other things there do not move.
+`YARDS` in yards.js has one entry for each house: hens behind the bakery, a glasshouse, a reading garden with a hammock, the shared garden of Linnet Court, a basket behind the furniture house and the sardine works, a pond with herbs, a bicycle shelter at the post office, washing and swings, a saw bench, table tennis. `V` = {a, c: free strip in x, at(v): metres from the back wall, len, flat(material, x0, x1, v0, v1)}. The strip of the lorry stays free.
 
 ## Next steps
 1. Still above the goal of 1.2 million and 300 calls: standing in Main Street (trees of the hills: about 100 calls) and the view from the hill over town and port (port 260,000, ships 160,000, Signal lane 140,000 right beside the camera). There the port needs a plain far version.

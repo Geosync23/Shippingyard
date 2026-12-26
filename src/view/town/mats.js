@@ -2,11 +2,11 @@
 // Tags (t): 20 clapboard, 21 shingles, 22 brick, 23 granite blocks, 24 slates, 25 brick pavement, 26 asphalt, 27 granite setts, 28 lawn, 29 planks, 30 lamp (night), 31 shop light (opening hours), 32 roof gravel, 33 copper gone green, 34 canvas
 import * as THREE from 'three'; import { U, makeOpaque, makeGlass, m, PAT } from '../../kit.js'; import { T as WT } from '../world/mats.js';
 // what is taken off: box of the open building, height of the cut, heights of its four walls (south, north, west, east), shop display off
-export const T = { uTB: { value: new THREE.Vector4(1, 0, 1, 0) }, uTC: { value: 99 }, uTW: { value: new THREE.Vector4(99, 99, 99, 99) }, uTB2: { value: new THREE.Vector4(1, 0, 1, 0) }, uTC2: { value: 99 }, uTS: { value: 0 }, uOpenH: { value: 1 } };
-export const CUT_GLSL = `uniform vec4 uTB,uTW,uTB2;uniform float uTC,uTC2,uTS,uOpenH;
+export const T = { uTB: { value: new THREE.Vector4(1, 0, 1, 0) }, uTC: { value: 99 }, uTW: { value: new THREE.Vector4(99, 99, 99, 99) }, uTB2: { value: new THREE.Vector4(1, 0, 1, 0) }, uTC2: { value: 99 }, uTX2: { value: new THREE.Vector2() } /* how far cornices stand out at the sides: 0 where a neighbour begins */, uTS: { value: 0 }, uOpenH: { value: 1 } };
+export const CUT_GLSL = `uniform vec4 uTB,uTW,uTB2;uniform vec2 uTX2;uniform float uTC,uTC2,uTS,uOpenH;
 float townCut1(vec3 p){if(p.x<uTB.x-1.3||p.x>uTB.y+1.3||p.z<uTB.z-2.7||p.z>uTB.w+2.7||uTC>90.)return 99.;if((p.x<uTB.x||p.x>uTB.y)&&(p.z<uTB.z||p.z>uTB.w||p.y<.8))return 99.;float h=uTC;if(p.z>uTB.w-.34)h=min(h,uTW.x);if(p.z<uTB.z+.34)h=min(h,uTW.y);if(p.x<uTB.x+.34)h=min(h,uTW.z);if(p.x>uTB.y-.34)h=min(h,uTW.w);return h;}
 // second box: a house that stands between the camera and what one looks at
-float townCut(vec3 p){float h=townCut1(p);if(uTC2<90.&&p.x>uTB2.x&&p.x<uTB2.y&&p.z>uTB2.z-1.2&&p.z<uTB2.w+1.2)h=min(h,uTC2);return h;}
+float townCut(vec3 p){float h=townCut1(p);if(uTC2<90.&&p.x>uTB2.x-uTX2.x&&p.x<uTB2.y+uTX2.y&&p.z>uTB2.z-1.2&&p.z<uTB2.w+1.2)h=min(h,uTC2);return h;}
 `;
 const EDGE = `float kA=1.;if(min(uTC,uTC2)<90.){float hc=townCut(vWP);if(vWP.y>hc-.3){kA=1.-clamp((vWP.y-hc)/max(fwidth(vWP.y),1e-4)+.5,0.,1.);if(kA<=.01)discard;}}`;
 const WALLS = `

@@ -57,6 +57,8 @@ Tapping from above: a tap on the middle of a visible place on a shelf finds good
 
 Worth knowing: `closeWorld` hides port and landscape while the camera is inside a shop. A shop that is closed from inside gets no more updates, so the street gives them back (before `opening(dt)` in `V.update`).
 
+**Offer of the week**: `offer.js`, a board near the entrance with the article, its old price and today's (`biz.run.offer`, `biz.factor`). It looks for a free place 1.5 m behind the front, never in the way of the door; without one it hangs over the door. The furniture house has no offer (nothing there is cheap enough), nor have bakery, post and laundry.
+
 ## Open
 - Goods in the bag after the till are not drawn one by one.
 - Not tested: a real phone.
