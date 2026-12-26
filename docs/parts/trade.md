@@ -40,7 +40,11 @@ About 540 customers a day in the grocery (residents and visitors), 5,600 pieces,
 - A method and a job with the same name (`canteen` in the hub) replace each other silently.
 - Shelf caps are those of a real shop: judge fill by cartons missing, not by percent, or nothing is ever filled.
 
+## Newer parts
+- `hands.js`: the bar (`biz.bar.q`, drinks in `src/shared/town/drinks.js`), quality of bread (`lot.q`), a cage at night, rolls by bicycle (a baker, between seven and eight, about nine homes), `fame` .6 to 1.4 (moves the number of guests, forgets 15 % a day).
+- `manage.js`: `run` = {aim, price for four groups, offer}, `tune`, `help`, `focus` (till, fill, rest), `tired`, half price, neighbours' table, dealer, parties, offer of the week (Monday, on the shelf heads), shoplifting (`shop.mercy`, three kind ways out), stocktaking on Sunday evening, `books()`.
+- Quick goods are ordered by what was sold (`sku.avg`). Weekdays differ (`WEEKDAY`).
+
 ## Weak points, next steps
-1. The bakery's bicycle does not bring loaves yet (`roads.bike`, `roads.cycle` are ready).
-2. No theft, no weekly offers, no stocktaking.
-3. Five games use the shops (docs/parts/games-town.md); what is baked, brewed or filled there does not go into the real shop yet, only the till does real work.
+1. The picture does not show the price of the offer by itself (`biz.price(lot)`, `biz.run.offer`).
+2. A shop's own manager never changes prices.

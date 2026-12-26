@@ -77,7 +77,7 @@ Run it with skill .9 (wins), .4 (gets through, not three stars), `none` (loses o
 | Eggs last | people | `src/play/town/till.js` | four levels; job `shop.till`, real customers |
 | Oldest in front | think | `src/play/town/shelf.js` | four levels |
 | Before dawn | hands | `src/play/town/baker.js` | four levels |
-| A week at the market | run | `src/play/town/week.js` | three levels |
+| The keys to the market | run | `src/play/town/week.js` | three levels: a day, three days, a week, in the real shop |
 
 | One ordinary day | live | `src/play/town/life.js`, `life/day.js`, `life/minis.js`, `rules/life.js` (folk) | three real residents a day: supper for three on a small purse, the morning before a late shift, somebody upstairs. `node tools/town/lifetest.mjs old\|shift\|heart skill seed` plays it without a page |
 ## Ideas
