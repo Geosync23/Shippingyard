@@ -9,7 +9,8 @@
 - **Money** (`money.js`): one `move()` for everything, `check()` must be 0. Wages come out of the till at the end of a shift (port, hub and other employers: from outside), rent on Monday, power bill on Wednesday, pension on Thursday at the post office, pocket money on Saturday. Who is short buys only the basic things, drinks no coffee outside, borrows, breaks the tin.
 - **Small children** (under 8) are never alone: `gather()` in `Days.out` takes along whoever would stay behind; somebody brings them to the bus and meets them. The child hangs on the hand (`sitAt`), so it goes wherever the grown-up goes. One parent always works by day.
 - **Ties**: one record for two people. Liking grows with talks and help and falls with quarrels. **Memory**: up to 26 things of the last two weeks that really happened (`remember`). A talk (`exchange`) tells the most interesting one the other does not know; the other keeps it and tells it on.
-- **Stories**: crush, bicycle in the hall, loan, lost cat, bad knee, surprise party, at most five at a time, each a task that gives people errands and writes down what came of it. Presents, soup, loans in them are real. Good, friendly and cool ends.
+- **Cards** (`tales.js`): a tie keeps the last five things that really happened between two people (`fact`), and the card says one of them ("Sat at Theo's table yesterday and stayed longer than planned"); without a fresh fact a sentence that fits likes, work or distance, always the same for the same pair and never twice on one card. `tale(r)`: one or two sentences from story, memory, money, ties.
+- **Stories**: crush, bicycle in the hall, music through the floor, a postcard in a book, one long table, loan, lost cat, bad knee, surprise party, at most five at a time, each a task that gives people errands and writes down what came of it. Presents, soup, loans in them are real. Good, friendly and cool ends.
 - **Closed floors cost nothing**: a walk indoors is a waiting time of the same length, `r.pos` says where somebody is. Opened floors show people where they are.
 - **The game** gets the very list the simulation chooses from, adds a few cards of its own, and pumps time itself (`sim.advance`): fast while something is done, slowly while one thinks, not at all during a small game.
 
@@ -23,7 +24,7 @@ A day: about 550 meals, 700 packs, 750 trips, 60 visits, 600 real pieces of news
 - Households must exist before any other part of the town starts (`settle()` in `index.js`).
 
 ## Tests
-`node tools/town/days.mjs hours start day [full]` with `LOOK=n4:1` (opens floors, prints jumps), `WHO="Name"`, `HUNGRY=1`, `PLACED=1`, `MONEY=1`, `STORY=1`, `COST=1`, `SEED=n`; it always prints children alone, people who do not get on, goods and money that do not add up. `tools/town/liferules.mjs`, `tools/town/lifetest.mjs`. Pictures: `tools/town/look.sh name 1100x760 "t=1140&run=60" js...` (`see(r)`, `until(f, minutes)`).
+`node tools/town/days.mjs hours start day [full]` with `LOOK=n4:1` (opens floors, prints jumps), `WHO="Name"`, `HUNGRY=1`, `PLACED=1`, `MONEY=1`, `STORY=1`, `COST=1`, `SEED=n`; it always prints children alone, people who do not get on, goods and money that do not add up. `tools/town/liferules.mjs`, `tools/town/lifetest.mjs`; the game by real touches in the page: `DIST=dist-you tools/slot.sh node tools/town/lifetouch.cjs old|shift|heart 412x915 shots/you/x_ [quit=5]`. Pictures: `tools/town/look.sh name 1100x760 "t=1140&run=60" js...` (`see(r)`, `until(f, minutes)`).
 
 ## Next
-Roof garden and washing lines of Linnet Court, illness, clothes that wear out, a second generation of stories (a lodger, a garden prize, a feud about marmalade).
+Roof garden and washing lines of Linnet Court, illness, clothes that wear out, more stories (a lodger, a garden prize).
